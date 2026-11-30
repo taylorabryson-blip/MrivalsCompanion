@@ -1,0 +1,16 @@
+{
+  "name": "World Engine",
+  "short_name": "World Engine",
+  "description": "Conquer the real Earth: grow an economy, build cities and ports, raise armies.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#08121b",
+  "theme_color": "#08121b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
