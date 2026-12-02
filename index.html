@@ -788,9 +788,9 @@ const CAMPAIGNS = [
 ];
 
 /* ------------------------- Players & research ------------------------- */
-const DIFF = [ { grow:0.85, gold:0.8, sci:0.75, agg:2.4, think:30, peace:1200, chance:0.3, vsYou:1.7 },
-               { grow:1, gold:1, sci:1, agg:1.8, think:20, peace:700, chance:0.4, vsYou:1.25 },
-               { grow:1.15, gold:1.25, sci:1.25, agg:1.35, think:14, peace:350, chance:0.55, vsYou:1 } ];
+const DIFF = [ { grow:0.7, gold:0.8, sci:0.75, agg:2.4, think:30, peace:1200, chance:0.3, vsYou:1.7 },
+               { grow:0.9, gold:1, sci:1, agg:1.8, think:20, peace:700, chance:0.4, vsYou:1.25 },
+               { grow:1.0, gold:1.25, sci:1.25, agg:1.35, think:14, peace:350, chance:0.55, vsYou:1 } ];
 // id, name, branch, cost, requires (techs from any branch: "combined paths"), effect
 const TECH = [
   ["banking","Banking","Economy",3000,[],"+15% gold. Build Banks"],
@@ -870,7 +870,7 @@ const SPEC = { finance:{ label:"Global Financial Center", good:"+10% gold", bad:
   military:{ label:"Military Power", good:"+10% army growth", bad:"−10% gold", gold:0.9, army:1.1 }, culture:{ label:"Cultural Superpower", good:"Culture spreads 50% faster", bad:"Attacks cost 10% more", atk:1.1 },
   agri:{ label:"Agricultural Exporter", good:"+10% population limit", bad:"−10% science", pop:1.1, sci:0.9 } };
 const specMul = (p, k) => { const s = p.spec && SPEC[p.spec]; let v = s && s[k] != null ? s[k] : 1; if (p.spec === "finance" && k === "gold" && p.warsWith.size) v *= 0.85 / 1.1; return v; };
-const maxPop = p => { ensure(p); return Math.floor((2 * (Math.pow(p.hab, 0.6) * 1000 + 50000 * Math.min(1, p.hab / 60)) + p.popB + (p.cp.popAdd || 0) + (projDone(p, "megacity") ? 2e6 : 0)) * (has(p, "agri") ? 1.1 : 1) * (has(p, "greenrev") ? 1.2 : 1) * specMul(p, "pop") * cpMul(p, "pop") * resMul(p, "pop")); };
+const maxPop = p => { ensure(p); return Math.max(20000, Math.floor((2 * (Math.pow(p.hab, 0.6) * 1000 + 50000 * Math.min(1, p.hab / 60)) + p.popB + (p.cp.popAdd || 0) + (projDone(p, "megacity") ? 2e6 : 0)) * (has(p, "agri") ? 1.1 : 1) * (has(p, "greenrev") ? 1.2 : 1) * specMul(p, "pop") * cpMul(p, "pop") * resMul(p, "pop"))); };
 const goldRate = p => { ensure(p); return 0.1 * Math.pow(Math.max(0, p.workers), 0.75) * (p.human ? 1 : DIFF[G.diff].gold) * (1 + p.facB * (p.spec === "manufacturing" ? 1.25 : 1) * (projDone(p, "grid") ? 1.5 : 1) + p.bankB)
   * (has(p, "banking") ? 1.15 : 1) * (has(p, "markets") ? 1.15 : 1) * (has(p, "electric") ? 1.1 : 1) * (has(p, "centralbank") ? 1.05 : 1) * (has(p, "corporations") ? 1.15 : 1) * (projDone(p, "grid") ? 1.2 : 1)
   * (1 + Math.min(5, p.perk.palace ? p.allies.size : 0) * 0.05) * momMul(p, "gold") * specMul(p, "gold") * cpMul(p, "gold") * resMul(p, "gold"); };
@@ -1018,12 +1018,12 @@ const terrMul = (a, t) => { const tt = TERR[t], k = TERR_TECH[tt]; return (1 + (
 const atkMul = a => (has(a, "drill") ? 0.9 : 1) * (has(a, "rifles") ? 0.85 : 1) * (a.perk && a.perk.arsenal ? 0.9 : 1) * (a.perk && a.perk.academy ? 0.95 : 1) * momMul(a, "atk") * specMul(a, "atk") * cpMul(a, "atk") * resMul(a, "atk");
 const warKey = (a, b) => a < b ? a + "|" + b : b + "|" + a;
 const hostile = (a, b) => G.wars.has(warKey(a.id, b.id));
-function attack(a, d, troops, fromBoat){
+function attack(a, d, troops, fromBoat, aim){
   troops = Math.floor(troops); if (troops < 1 || !a.alive) return false;
   if (d && (allied(a, d) || d === a || !d.alive)) return false;
   if (!fromBoat){ if (a.troops < troops) troops = Math.floor(a.troops); a.troops -= troops; }
   const did = d ? d.id : -1, ex = G.attacks.find(x => !x.done && x.a === a.id && x.d === did);
-  if (ex) ex.troops += troops; else G.attacks.push({ id:++G.aid, a:a.id, d:did, troops, t0:G.tick });
+  if (ex){ ex.troops += troops; if (aim != null) ex.aim = aim; } else G.attacks.push({ id:++G.aid, a:a.id, d:did, troops, t0:G.tick, aim:aim == null ? null : aim });
   if (d){ relAdd(d.id, a.id, -25); d.lastHit = G.tick; d.lastBy = a.id;
     if (!ex && !hostile(a, d)) a.rep.aggr += 1;
     if (!ex && !a.warsWith.has(d.id)){ a.warsWith.add(d.id); d.warsWith.add(a.id); if (a.human) milestone("Went to war with " + d.name); else if (d.human) milestone(a.name + " went to war with you"); }
@@ -1042,18 +1042,19 @@ function stepAttack(A){
     if (b < N - W){ const n = b + W; if (owner[n] === dv && land[n] && mark[n] !== stamp){ mark[n] = stamp; cand[nc++] = n; } } }
   if (!nc){ a.troops += A.troops; A.done = true; return; }
   let cost, loss = 0;
-  if (!d) cost = (18 + Math.pow(a.tiles, 0.42)) * (has(a, "mech") ? 0.7 : 1);
+  if (!d) cost = (12 + Math.pow(a.tiles, 0.38)) * (has(a, "mech") ? 0.7 : 1);
   else { const dens = d.troops / Math.max(1, d.tiles); cost = Math.max(14, dens * 2.1) * (has(d, "rifles") ? 1.1 : 1); loss = dens * 0.95; }
   cost *= atkMul(a);
   const surplus = A.troops / Math.max(1, cost * nc);                  // overwhelming force pushes faster
-  const k = Math.max(1, Math.ceil(nc * (d ? 0.03 : 0.07) * MAPSPEED * Math.min(3, 1 + Math.sqrt(surplus) * 0.4) * (has(a, "mech") ? 1.5 : 1) * (projDone(a, "rail") ? 1.4 : 1) * armUp(a, "motor", 1.25) * armUp(a, "armor", 1.4)));
+  const k = Math.max(1, Math.ceil(nc * (d ? 0.045 : 0.11) * MAPSPEED * Math.min(3.5, 1 + Math.sqrt(surplus) * 0.45) * (has(a, "mech") ? 1.5 : 1) * (projDone(a, "rail") ? 1.4 : 1) * armUp(a, "motor", 1.25) * armUp(a, "armor", 1.4)));
   if (A.troops < cost){
     if (d){ d.troops = Math.max(0, d.troops - A.troops * 0.4); if (a.id === G.human && !A.took) note("Your attack on " + d.name + " was repelled", "war"); }
     A.done = true; return; }
   const av = a.id + 1, lib = a.cp.liberate && d && a.cp.libFrom && a.cp.libFrom.includes(d.name) ? a.cp.liberate : 0;
+  const ax = A.aim != null ? A.aim % W : -1, ay = A.aim != null ? (A.aim / W) | 0 : 0, aw = 6 / Math.max(6, Math.sqrt(nc) * 2);   // steer toward where you tapped
   for (let j = 0; j < nc; j++){ const t = cand[j], x = t % W; let s = 0;
     if (x > 0 && owner[t - 1] === av) s++; if (x < W - 1 && owner[t + 1] === av) s++; if (t >= W && owner[t - W] === av) s++; if (t < N - W && owner[t + W] === av) s++;
-    score[j] = s + rnd() * 1.6 - (T_DEF[TERR[t]] - 1) * 1.2; }
+    score[j] = s + rnd() * 1.6 - (T_DEF[TERR[t]] - 1) * 1.2 - (ax >= 0 ? Math.hypot(x - ax, ((t / W) | 0) - ay) * aw : 0); }
   const idx = Array.from({ length:nc }, (_, j) => j); if (k < nc) idx.sort((p, q) => score[q] - score[p]);
   for (let j = 0; j < Math.min(k, nc); j++){ const t = cand[idx[j]]; const c = cost * terrMul(a, t) * (d ? defMod(t, d, a) : 1); if (A.troops < c) break;
     A.troops -= c; if (d) d.troops = Math.max(0, d.troops - loss); setOwner(t, av); if (!j) A.lt = t; a.conquered++; A.took = (A.took || 0) + 1; if (lib){ A.troops += lib; a.gold += a.cp.libGold || 0; } }
@@ -1484,7 +1485,7 @@ function tick(){ if (!G || G.phase !== "play") return; G.tick++;
   const D = DIFF[G.diff];
   for (const p of P){ if (!p.alive) continue; const mx = maxPop(p), pop = p.troops + p.workers;
     if (pop > mx){ const f = 1 - Math.min(0.02, (pop - mx) / pop); p.troops *= f; p.workers *= f; }
-    else { const g = (10 + Math.pow(pop, 0.73) / 4) * (1 - pop / mx) * (p.human ? 1 : D.grow) * growMul(p); p.troops += g * p.ratio * (1 + p.barB) * specMul(p, "army"); p.workers += g * (1 - p.ratio);
+    else { const g = (4 + Math.pow(pop, 0.64) / 5) * (1 - pop / mx) * (p.human ? 1 : D.grow) * growMul(p); p.troops += g * p.ratio * (1 + p.barB) * specMul(p, "army"); p.workers += g * (1 - p.ratio);
       const want = (p.troops + p.workers) * p.ratio, s = (want - p.troops) * 0.003; if (s > 0 ? p.workers > s : p.troops > -s){ p.troops += s; p.workers -= s; } }
     p.gold += goldRate(p); stepResearch(p); stepProject(p); if (p.armsQ) stepArms(p);
     if (p.cultures.length && (G.tick + p.id) % 20 === 0) cultureStep(p);
@@ -2162,7 +2163,7 @@ function tap(t){ if (!G || (G.over && !G.watch)) return; closeSheet();
   const d = v ? P[v - 1] : null; if (d && allied(h, d)) return toast("You're allied with " + d.name + ". Hold to see options.");
   const n = sendAmt(); if (n < 10) return toast("Not enough troops yet");
   if (d && G.camp && !hostile(h, d) && !G.warned){ G.warned = true; toast("You're not at war with " + d.name + ". Tap again to attack anyway."); return; }
-  if (reachableByLand(h, t)){ attack(h, d, n); SFX.play("attack", 150); haptic("light"); toast((d ? "Attacking " + d.name : "Expanding") + " with " + fmt(n) + " troops"); }
+  if (reachableByLand(h, t)){ attack(h, d, n, false, t); SFX.play("attack", 150); haptic("light"); toast((d ? "Attacking " + d.name : "Expanding") + " with " + fmt(n) + " troops"); }
   else if (airbaseFor(h, t)){ const why = airdrop(h, t, n); if (!why){ SFX.play("launch", 300); haptic("light"); } toast(why || "Airdrop on the way" + (d ? " to " + d.name : "")); }
   else { const why = boat(h, t, n); if (!why){ SFX.play(hasArm(h, "navy") ? "horn" : "boat"); haptic("light"); } toast(why || "Boat launched with " + fmt(n) + " troops" + (d ? " toward " + d.name : "")); }
   UI.ops(); }
