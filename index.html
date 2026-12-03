@@ -119,7 +119,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .seg button[aria-pressed="true"]{background:rgba(255,255,255,.16);font-weight:650}
 .timerow{justify-content:space-between;flex-wrap:nowrap}
 #date{font-size:13px;color:var(--muted);font-weight:600;padding-right:4px}
-.dock{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .dock button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:6px 4px;border-radius:12px}
 .dock svg{width:20px;height:20px}
 .dock span{font-size:11.5px;font-weight:600}
@@ -183,6 +183,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .actions{display:flex;flex-direction:column;gap:8px}
 .actions button{min-height:46px;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
 .actions button span:last-child{font:600 12px var(--mono);opacity:.85}
+.actions button span small{display:block;font:400 11.5px var(--sans,inherit);color:var(--muted);margin-top:3px;line-height:1.3}
+.actions button span:first-child{flex:1;min-width:0}
+.actions button span:last-child{flex:none;text-align:right}
 
 .techs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tech{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:9px 10px;min-height:78px}
@@ -286,6 +289,48 @@ h3{font:650 12px/1 var(--font);letter-spacing:.12em;text-transform:uppercase;col
   #banner{bottom:calc(var(--sab) + 12px)}
 }
 @media (prefers-reduced-motion:reduce){ #toast,#feed div{transition:none} }
+
+/* buildings list */
+.tabs.scrolly{flex:none;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+.tabs.scrolly button{flex:none;padding:0 12px}
+.bgroup{flex:none;display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.bghead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bghead h3{margin:0}
+.bghead h3 span{font:600 12px var(--mono);color:var(--muted);margin-left:4px}
+button.small{min-height:34px;padding:0 12px;font-size:12.5px;border-radius:10px;flex:none}
+.brow{flex:none;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);cursor:pointer;min-height:52px}
+.brow:active{background:rgba(255,255,255,.09)}
+.brow .bimg{margin:-6px 0 -6px -4px}
+.brow .bn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.brow .bn b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .bn small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .bmax{font:600 12px var(--mono);color:var(--ally);padding:0 8px}
+/* research tree */
+.chips.rbr{flex:none;display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;margin:10px 0 4px;scrollbar-width:none}
+.chips.rbr .chip{flex:none;min-height:34px;padding:0 12px;border-radius:17px;font-size:12.5px}
+.chips.rbr .chip b{font:600 11px var(--mono);opacity:.7;margin-left:2px}
+.chips.rbr .chip.av:not([aria-pressed=true])::after{content:"";display:inline-block;width:6px;height:6px;border-radius:3px;background:#b98cff;margin-left:6px;vertical-align:middle}
+.ttree{flex:none;position:relative;display:flex;flex-direction:column;gap:30px;padding:12px 0 6px}
+.ttree .tlinks{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.tlinks path{fill:none;stroke:rgba(255,255,255,.16);stroke-width:2}
+.tlinks path.open{stroke:#b98cff;stroke-width:2.2}
+.tlinks path.done{stroke:rgba(95,208,138,.7);stroke-width:2.2}
+.trow{display:flex;justify-content:center;gap:10px;position:relative;z-index:1}
+.tnode{flex:1 1 0;max-width:180px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:10px;border-radius:14px;min-height:96px}
+.tnode strong{font-size:13px;line-height:1.2}
+.tnode em{font-style:normal;font-size:10.5px;color:#e8c27a;line-height:1.2}
+.tnode small{font-size:11px;color:var(--muted);line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tnode .st{margin-top:auto;font:600 11.5px var(--mono);color:var(--gold)}
+.tnode.done{border-color:rgba(95,208,138,.45);background:rgba(95,208,138,.1)}
+.tnode.done .st{color:var(--ally)}
+.tnode.cur{border-color:#b98cff;background:rgba(185,140,255,.16);box-shadow:inset 0 0 0 1px #b98cff}
+.tnode.av{border-color:rgba(185,140,255,.5)}
+.tnode.lock{opacity:.48}
+.tnode.done:disabled{opacity:1}
+.chips.rbr .chip[aria-pressed=true]{background:#fff;color:#0b1218;border-color:#fff}
+.actions button.primary small{color:rgba(8,20,30,.72)}
+.actions button.primary span:last-child{opacity:1}
+.tnode.lock .st{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -323,6 +368,7 @@ h3{font:650 12px/1 var(--font);letter-spacing:.12em;text-transform:uppercase;col
     <button id="resBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/></svg><span>Research</span><span class="mini"><b id="resBar"></b></span><i class="dot hide" id="resDot"></i></button>
     <button id="tradeBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 17h13l3-5H6zM8 12V6h6v6M11 6V3"/><path d="M2 21c2 0 2-1.5 4-1.5S8 21 10 21s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/></svg><span>Trade</span><small id="tradeCnt" class="num">0 of 0</small></button>
     <button id="projBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6"/></svg><span>Projects</span><span class="mini"><b id="projBar"></b></span></button>
+    <button id="bldBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9l4-3v15M9 21V4l6 3v14M15 21v-9l4 2v7"/></svg><span>Buildings</span><small id="bldSub" class="num">0</small></button>
     <button id="natBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Nation</span><small id="natSub">—</small></button>
   </nav>
 </div>
@@ -541,6 +587,7 @@ const SOUNDS = {
   alert:(s, t) => { s.tone(t, { type:"square", f0:440, dur:0.12, vol:0.07, lp:1500 }); s.tone(t + 0.16, { type:"square", f0:330, dur:0.16, vol:0.07, lp:1500 }); },
   launch:(s, t) => { s.tone(t, { type:"sawtooth", f0:180, f1:900, dur:1.3, vol:0.09, atk:0.2, lp:2400 }); s.noise(t, { f0:2500, dur:1.4, vol:0.2, atk:0.3, hp:true }); },
   boom:(s, t) => { s.noise(t, { f0:2400, f1:60, dur:3.2, vol:1, atk:0.005 }); s.tone(t, { f0:62, f1:28, dur:2.6, vol:0.9, atk:0.005 }); s.noise(t + 0.25, { f0:700, f1:80, dur:2.2, vol:0.5 }); },
+  emp:(s, t) => { s.tone(t, { type:"square", f0:2400, f1:40, dur:1.4, vol:0.12, lp:5000 }); s.noise(t, { f0:6000, f1:200, dur:1.6, vol:0.4, hp:true }); s.tone(t + 0.3, { type:"sawtooth", f0:60, dur:1.2, vol:0.08, lp:300 }); },
   capture:(s, t) => { s.tone(t, { type:"triangle", f0:660, dur:0.12, vol:0.1 }); s.tone(t + 0.1, { type:"triangle", f0:990, dur:0.2, vol:0.1 }); },
   win:(s, t) => [523, 659, 784, 1046, 1318].forEach((f, i) => s.tone(t + i * 0.13, { type:"triangle", f0:f, dur:0.6, vol:0.13 })),
   lose:(s, t) => [392, 330, 262, 196].forEach((f, i) => s.tone(t + i * 0.22, { type:"triangle", f0:f, dur:0.6, vol:0.12 })) };
@@ -814,8 +861,8 @@ const TECH = [
   ["electric","Electricity","Science",30000,["method"],"+10% gold. Level 3 factories and universities"],
   ["computing","Computing","Science",70000,["electric","centralbank"],"+15% science. Build Tech Hubs. Hospital Lv 3"],
   ["rocketry","Rocketry","Science",70000,["electric"],"Build Missile Silos"],
-  ["fission","Nuclear Fission","Science",150000,["rocketry"],"Atom bombs"],
-  ["fusion","Thermonuclear Weapons","Science",260000,["fission"],"Hydrogen bombs"],
+  ["fission","Nuclear Fission","Science",150000,["rocketry"],"Tactical nukes and atom bombs. With Computing: EMP warheads"],
+  ["fusion","Thermonuclear Weapons","Science",260000,["fission"],"Hydrogen bombs. With Biotechnology: cobalt bombs"],
   ["drill","Drilled Infantry","Military",3000,[],"Attacks 10% cheaper. Build Barracks"],
   ["rifles","Rifled Muskets","Military",10000,["drill"],"Attacks 15% cheaper; your land 10% harder to take. Barracks Lv 2"],
   ["mountain","Mountain Troops","Military",10000,["drill"],"Mountains and hills cost 60% less extra to attack"],
@@ -949,7 +996,12 @@ const CATS = [["Economy", ["city","factory","bank","hospital","nuclear"]], ["Res
 const bName = (type, L) => { const r = G && G.camp && G.camp.rename && G.camp.rename.b && G.camp.rename.b[type]; return (r && r[L - 1]) || BT[type].names[L - 1]; };
 const CITY_POP = [250e3, 600e3, 1.2e6], CITY_SCI = [0.5, 1, 2], FAC = [0.08, 0.16, 0.28], UNI_SCI = [2, 4, 7], HUB_SCI = [6, 12], BANK = [0.05, 0.1, 0.16], HOSP = [0.15, 0.3, 0.5],
   BAR = [0.1, 0.2, 0.3], FORT_M = [2, 3, 4.5], FORT_R = [12, 14, 18], AIR_R = [70, 100, 140], SHIELD_R = [40, 60], SHIELD_P = [0.6, 0.85], CULT_R = [10, 14, 20];
-const NUKE = { atom:{ name:"Atom bomb", cost:750e3, r:9, tech:"fission" }, hydrogen:{ name:"Hydrogen bomb", cost:5e6, r:22, tech:"fusion" } };
+// warheads. scar: how much of the land's value is lost for good; ruin: farmland and forest destroyed permanently
+const NUKE = { tactical:{ name:"Tactical nuke", cost:300e3, r:5, tech:"fission", kill:0.06, scar:0.15, ruin:0, fall:150, flash:0.5, desc:"Small yield for the front line" },
+  atom:{ name:"Atom bomb", cost:750e3, r:9, tech:"fission", kill:0.12, scar:0.35, ruin:0.5, fall:255, flash:1, desc:"Destroys a city and the land around it" },
+  emp:{ name:"EMP warhead", cost:1.2e6, r:24, tech:"computing", req2:"fission", kill:0, scar:0, ruin:0, fall:0, flash:0.7, emp:true, desc:"Knocks out a nation's economy, defenses and weapons for 2 minutes; kills no one" },
+  hydrogen:{ name:"Hydrogen bomb", cost:5e6, r:22, tech:"fusion", kill:0.25, scar:0.5, ruin:0.7, fall:255, flash:1.4, desc:"Wipes out a region" },
+  cobalt:{ name:"Cobalt bomb", cost:8e6, r:16, tech:"fusion", req2:"biotech", kill:0.3, scar:0.85, ruin:1, fall:255, slow:true, flash:1.2, desc:"Salted warhead: poisons the land for generations" } };
 const buildCost = (p, type) => { const B = BT[type], n = p.n[type] || 0; return Math.round((type === "silo" ? B.base : type === "post" ? Math.min(B.cap, B.base + B.add * n) : Math.min(B.cap, B.base * Math.pow(B.grow, n))) * resMul(p, "build")); };
 const upCost = (type, lvl) => BT[type].base * (lvl === 2 ? 2 : 5);
 const wetTile = t => { if (RIVER[t] || coast[t]) return true; let w = false; each4(t, n => { if (RIVER[n] || !land[n]) w = true; }); return w; };
@@ -1024,6 +1076,18 @@ function build(p, t, type){ const why = canBuild(p, t, type); if (why) return wh
 function canUpgrade(p, b){ const B = BT[b.type]; if (b.lvl >= B.names.length) return "Fully upgraded";
   const r = B.req[b.lvl]; if (r && !allowedTech(r)) return "Not available in this era"; if (r && !has(p, r)) return "Research " + tName(r); const c = upCost(b.type, b.lvl + 1); if (p.gold < c) return "Need " + fmt(c) + " gold"; return null; }
 function upgrade(p, b){ const why = canUpgrade(p, b); if (why) return why; p.gold -= upCost(b.type, b.lvl + 1); b.lvl++; p.bdirty = true; if (p.human && b.lvl === 3) milestone("Raised a " + bName(b.type, 3)); return null; }
+
+// bulk upgrade: cheapest first, as many as the treasury allows. Returns how many and what it cost
+function upgradePlan(p, list){ const lv = new Map(list.map(b => [b, b.lvl])), ok = b => { const L = lv.get(b), B = BT[b.type]; if (L >= B.names.length) return false; const r = B.req[L]; return !r || (allowedTech(r) && has(p, r)); };
+  const all = list.filter(ok).length; let g = p.gold, n = 0, spent = 0;
+  for (let guard = 0; guard < 500; guard++){ let best = null, bc = Infinity; for (const b of list) if (ok(b)){ const c = upCost(b.type, lv.get(b) + 1); if (c < bc){ bc = c; best = b; } }
+    if (!best || bc > g) break; g -= bc; spent += bc; n++; lv.set(best, lv.get(best) + 1); }
+  return { n, spent, all }; }
+function upgradeMany(p, list){ let n = 0, spent = 0, guard = 0;
+  for (;;){ const q = list.filter(b => !canUpgrade(p, b)).sort((x, y) => upCost(x.type, x.lvl + 1) - upCost(y.type, y.lvl + 1)); if (!q.length || guard++ > 500) break;
+    const b = q[0], c = upCost(b.type, b.lvl + 1); if (upgrade(p, b)) break; n++; spent += c; }
+  return { n, spent }; }
+const myBuildings = p => G.buildings.filter(b => b.o === p.id);
 
 /* ----------------------------- Attacks ----------------------------- */
 const CAP_R2 = Math.pow(Math.max(6, 12 * Math.sqrt(LAND / 155000)), 2);   // the capital's surroundings
@@ -1191,34 +1255,55 @@ const atWar = (a, b) => G.attacks.some(A => !A.done && ((A.a === a.id && A.d ===
 function dependence(q, p){ const tin = q.tradeIn.get(p.id) || 0, rd = resDep(q, p) * 0.6; if (!tin) return rd; let all = 0; q.tradeIn.forEach(v => all += v); return Math.max(rd, tin / (goldRate(q) * 600 + all)); }
 
 /* ------------------------------ Nukes ------------------------------ */
-function nukeBlock(a, kind){ const K = NUKE[kind]; if (!allowedTech(K.tech)) return "Not in this era"; if (!has(a, K.tech)) return "Research " + tName(K.tech); if (!a.n.silo) return "Build a missile silo first"; if (satOf(a, "uranium") < 0.5) return "Need uranium: hold or import it"; if (a.gold < K.cost) return "Need " + fmt(K.cost) + " gold"; return null; }
+function nukeBlock(a, kind){ const K = NUKE[kind], J = jointFor(a), pt = J ? P[J.a === a.id ? J.b : J.a] : null, hasT = k => has(a, k) || (pt && has(pt, k));
+  if (a.empUntil > G.tick) return "Your grid is down from an EMP"; if (!allowedTech(K.tech)) return "Not in this era"; if (!hasT(K.tech)) return "Research " + tName(K.tech); if (K.req2 && !hasT(K.req2)) return "Research " + tName(K.req2);
+  if (!a.n.silo && !(pt && pt.n.silo)) return "Build a missile silo first"; if (!K.emp && satOf(a, "uranium") < 0.5 && !(pt && satOf(pt, "uranium") >= 0.5)) return "Need uranium: hold or import it"; if (a.gold < K.cost * (jointFor(a) ? 0.5 : 1)) return "Need " + fmt(K.cost) + " gold"; return null; }
+// a joint program lets two allies launch together, splitting the cost
+const jointFor = a => G.joint && G.joint.until > G.tick && (G.joint.a === a.id || G.joint.b === a.id) ? G.joint : null;
 function nuke(a, t, kind){ const K = NUKE[kind], why = nukeBlock(a, kind); if (why) return why;
   const v = owner[t]; if (v && allied(a, P[v - 1])) return "You can't nuke an ally";
-  const silos = G.buildings.filter(b => b.type === "silo" && b.o === a.id), s = silos.reduce((m, b) => b.cd < m.cd ? b : m); if (s.cd > G.tick) return "Silo reloading";
-  a.gold -= K.cost; s.cd = G.tick + 80; a.rep.nukes++; const dist = Math.hypot(s.t % W - t % W, ((s.t / W) | 0) - ((t / W) | 0));
-  G.missiles.push({ a:a.id, from:s.t, to:t, t0:G.tick, dur:Math.round(25 + dist * 0.12), kind });
-  if (a.id === G.human){ SFX.play("launch"); haptic("heavy"); milestone("Launched a " + K.name.toLowerCase()); }
-  if (v && v - 1 === G.human){ note(a.name + " launched a " + K.name.toLowerCase() + " at you!", "war"); SFX.play("launch"); SFX.play("alert", 0); }
+  const J0 = jointFor(a), J = J0 && v - 1 === J0.foe ? J0 : null, partner = J ? P[J.a === a.id ? J.b : J.a] : null;
+  if (J0 && !J && !a.n.silo) return "The joint warhead can only hit " + P[J0.foe].name;
+  let silos = G.buildings.filter(b => b.type === "silo" && (b.o === a.id || (partner && b.o === partner.id))); if (!silos.length) return "No silo available";
+  const s = silos.reduce((m, b) => b.cd < m.cd ? b : m); if (s.cd > G.tick) return "Silo reloading";
+  if (J && partner){ a.gold -= K.cost / 2; partner.gold -= Math.min(partner.gold, K.cost / 2); G.joint = null; partner.rep.nukes++; } else a.gold -= K.cost;
+  s.cd = G.tick + 80; a.rep.nukes++; const dist = Math.hypot(s.t % W - t % W, ((s.t / W) | 0) - ((t / W) | 0));
+  G.missiles.push({ a:a.id, from:s.t, to:t, t0:G.tick, dur:Math.round(25 + dist * 0.12), kind, joint:partner ? partner.id : null });
+  if (a.id === G.human){ SFX.play("launch"); haptic("heavy"); milestone("Launched a " + K.name.toLowerCase() + (partner ? " jointly with " + partner.name : "")); }
+  else if (partner) note(a.name + " and " + partner.name + " launched a joint " + K.name.toLowerCase(), "war");
+  if (v && v - 1 === G.human){ note(a.name + (partner ? " and " + partner.name : "") + " launched a " + K.name.toLowerCase() + " at you!", "war"); SFX.play("launch"); SFX.play("alert", 0); }
   return null; }
+// permanent damage to a tile: lower habitability, and possibly its farmland or forest gone for good
+function scarTile(t, k, ruin, slow){ HAB[t] *= 1 - Math.min(0.95, k); G.scars = G.scars || {}; const sc = G.scars[t] || [1, 0]; sc[0] *= 1 - Math.min(0.95, k);
+  if (ruin && RES[t] && (RES[t] <= 2 || slow)){ sc[1] = RES[t]; RES[t] = 0; rcvClear(t); } if (slow) sc[2] = 1; G.scars[t] = sc; }
 function stepMissiles(){ for (let i = G.missiles.length - 1; i >= 0; i--){ const m = G.missiles[i]; if (G.tick - m.t0 < m.dur) continue; G.missiles.splice(i, 1); detonate(m); } }
 function intercepted(m){ const v = owner[m.to]; if (!v) return false; const d = ensure(P[v - 1]), x = m.to % W, y = (m.to / W) | 0;
+  if (d.empUntil > G.tick) return false;   // EMP knocked out the shield grid
   let pr = projDone(d, "space") ? 0.3 : 0; for (const s of d.shields){ const dx = s.x - x, dy = s.y - y; if (dx * dx + dy * dy <= s.r2) pr = Math.max(pr, s.pr); }
   return rnd() < pr; }
 function detonate(m){ const K = NUKE[m.kind], R = K.r, x0 = m.to % W, y0 = (m.to / W) | 0, hit = new Map(), a = P[m.a];
   if (intercepted(m)){ G.blasts.push({ x:x0 + 0.5, y:y0 + 0.5, r:R * 0.25, t0:G.tick, air:true }); const v = owner[m.to];
     if (v - 1 === G.human || a.id === G.human){ note("Missile defense shot down a " + K.name.toLowerCase() + (v ? " over " + P[v - 1].name : ""), v - 1 === G.human ? "good" : "war"); SFX.play("capture"); } return; }
-  G.blasts.push({ x:x0 + 0.5, y:y0 + 0.5, r:R, t0:G.tick });
+  G.blasts.push({ x:x0 + 0.5, y:y0 + 0.5, r:R, t0:G.tick, kind:m.kind, nuke:true });
   const sx = cam.x + (x0 + 0.5) * cam.s, sy = cam.y + (y0 + 0.5) * cam.s, onScreen = sx > -80 && sy > -80 && sx < VW + 80 && sy < VH + 80;
-  if (onScreen){ bump(m.kind === "hydrogen" ? 30 : 20); SFX.play("boom", 0); haptic("boom"); } else if (a.id === G.human){ bump(5); SFX.play("boom", 0); }
+  if (onScreen){ bump(K.emp ? 8 : 14 + R); SFX.play(K.emp ? "emp" : "boom", 0); haptic("boom"); } else if (a.id === G.human){ bump(5); SFX.play(K.emp ? "emp" : "boom", 0); }
+  if (K.emp){ const seen = new Set(); for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++){ if (dx * dx + dy * dy > R * R) continue; const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= W || y >= H) continue; const o = owner[y * W + x]; if (o) seen.add(o); }
+    seen.forEach(o => { const d = P[o - 1]; if (d.id === a.id) return; d.empUntil = G.tick + 1200; d.nukedUntil = Math.max(d.nukedUntil || 0, G.tick + 1200); G.flights = G.flights.filter(f => f.a !== d.id); G.boats.forEach(b => { if (b.a === d.id) b.troops *= 0.7; });
+      relAdd(d.id, a.id, -40); if (d.human) note(a.name + "'s EMP knocked out your grid: economy, shields and weapons are down", "war"); }); a.rep.nukes--; return; }
   for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++){ const d2 = dx * dx + dy * dy; if (d2 > R * R) continue; const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= W || y >= H) continue;
-    const t = y * W + x; if (!land[t]) continue; fallout[t] = 255; G.fall.add(t); dirty(t); const o = owner[t];
-    if (o){ hit.set(o, (hit.get(o) || 0) + 1); setOwner(t, 0); } }                     // the blast leaves no-man's-land anyone can claim
-  hit.forEach((n, o) => { const d = P[o - 1], share = n / Math.max(1, d.tiles + n), kill = Math.min(0.85, share * 3 + (m.kind === "hydrogen" ? 0.25 : 0.12));
-    d.troops *= 1 - kill; d.workers *= 1 - kill * 0.8; d.gold *= 0.85; d.nukedUntil = G.tick + (m.kind === "hydrogen" ? 2400 : 1500);   // the economy crashes
-    G.attacks.forEach(A => { if (!A.done && A.a === d.id) A.troops *= 0.5; });
+    const t = y * W + x; if (!land[t]) continue; fallout[t] = Math.max(fallout[t], K.fall); G.fall.add(t); dirty(t); const o = owner[t];
+    if (o){ hit.set(o, (hit.get(o) || 0) + 1); setOwner(t, 0); }                     // the blast leaves no-man's-land anyone can claim
+    // collateral: the land itself is worth less from now on; farmland and forest near ground zero are ruined for good
+    const core = 1 - Math.sqrt(d2) / R; scarTile(t, K.scar * (0.5 + core * 0.5), K.ruin > 0 && core > 1 - K.ruin, K.slow); }
+  if (K.ruin) heatReset();
+  if (m.kind === "cobalt" || m.kind === "hydrogen") for (const t of G.fall){ const dx = t % W - x0, dy = ((t / W) | 0) - y0; if (dx * dx + dy * dy <= R * R) fallout[t] = 255; }
+  // the world reacts: every nation thinks less of whoever used it
+  P.forEach(q => { if (q.alive && q !== a && !hit.has(q.id + 1)) relAdd(q.id, a.id, m.joint != null ? -15 : -25); });
+  hit.forEach((n, o) => { const d = P[o - 1], share = n / Math.max(1, d.tiles + n), kill = Math.min(0.85, share * 3 + K.kill);
+    d.troops *= 1 - kill; d.workers *= 1 - kill * 0.8; d.gold *= 0.85; d.nukedUntil = G.tick + (m.kind === "tactical" ? 600 : m.kind === "atom" ? 1500 : 2400);   // the economy crashes
+    G.attacks.forEach(A => { if (!A.done && A.a === d.id) A.troops *= m.kind === "tactical" ? 0.75 : 0.5; });
     if (d.id !== a.id){ relAdd(d.id, a.id, -100); d.lastHit = G.tick; d.lastBy = a.id; }
     if (d.tiles === 0 && d.alive) eliminate(d, a); });
-  P.forEach(p => { if (p.id !== a.id && !hit.has(p.id + 1)) relAdd(p.id, a.id, -15); });
   if (a.id === G.human) note(K.name + " hit " + (hit.size ? [...hit.keys()].map(o => P[o - 1].name).join(", ") : "empty land"), "war"); }
 
 /* ---------------------------- Diplomacy ---------------------------- */
@@ -1397,9 +1482,35 @@ function aiBuild(p){ const D = G.diff; ensure(p); if ((p.nextBuild || 0) > G.tic
     const A = G.attacks.find(x => !x.done && x.d === p.id); if (A){ const foe = P[A.a]; for (const b of p.border){ let f = false; each4(b, n => { if (owner[n] === foe.id + 1) f = true; }); if (f){ if (tryAt("post", sampleSpot(p, b))) return; break; } } } }
   if (D >= 1 && can("silo") && p.tiles > (D === 2 ? 1500 : 4000) * (LAND / 155000) && p.n.silo === 0 && p.gold >= buildCost(p, "silo")) { for (let k = 0; k < 6; k++) if (tryAt("silo", sampleSpot(p))) return; }
   if (!p.proj.cur && p.gold > 2e6 && rnd() < 0.05){ const opts = PROJECTS.filter(pr => !projBlock(p, pr.id)); if (opts.length) startProject(p, opts[(rnd() * opts.length) | 0].id); }
-  if (p.n.silo && has(p, "fission") && p.gold >= NUKE.atom.cost + 2e5 && rnd() < (D === 2 ? 0.5 : 0.2)){
-    const foe = p.lastBy != null && G.tick - p.lastHit < 400 ? P[p.lastBy] : null;
-    if (foe && foe.alive && !allied(p, foe)){ const tgt = G.buildings.filter(b => b.o === foe.id && b.type === "city"); const t = tgt.length ? tgt[rnd() * tgt.length | 0].t : sampleSpot(foe); if (t >= 0) nuke(p, t, has(p, "fusion") && p.gold > 6e6 ? "hydrogen" : "atom"); } } }
+  aiNuke(p, D); }
+// nuclear restraint: most leaders never press the button. Only a desperate, hawkish nation that is losing badly to a stronger enemy will,
+// and even then it reaches for a small tactical warhead on the front first. Fallout ruins land they may want back.
+function aiNuke(p, D){ if (!p.n.silo || !has(p, "fission") || p.empUntil > G.tick || G.tick - (p.lastNuke || -1e9) < 3000) return;
+  const foe = p.lastBy != null && G.tick - p.lastHit < 600 ? P[p.lastBy] : null; if (!foe || !foe.alive || allied(p, foe) || !hostile(p, foe)) return;
+  const L = leaderOf(p), hawk = L.trait === "ambitious" || L.trait === "proud" || L.dip <= 3, losing = p.peakTiles ? 1 - p.tiles / p.peakTiles : 0, outmatched = powerOf(foe) / Math.max(1, powerOf(p));
+  const pariah = P.filter(q => q.alive && q !== p && q.rep.nukes > 0).includes(foe);   // a nuclear aggressor invites retaliation
+  if (!pariah && (losing < 0.35 || outmatched < 1.3)) return; if (!hawk && !pariah && losing < 0.6) return;
+  if (rnd() > (D === 2 ? 0.05 : D === 1 ? 0.025 : 0.01) * (L.trait === "cautious" || L.trait === "honorable" ? 0.3 : 1)) return;
+  // a front-line tactical strike on the enemy army first; only the truly desperate use city-killers
+  const desperate = losing > 0.7 && L.dip <= 3, kind = desperate && has(p, "fusion") && p.gold > NUKE.hydrogen.cost + 1e6 ? "hydrogen" : desperate && p.gold > NUKE.atom.cost + 3e5 ? "atom" : "tactical";
+  if (p.gold < NUKE[kind].cost + 1e5) return;
+  let t = -1; if (kind === "tactical"){ const mil = G.buildings.filter(b => b.o === foe.id && (b.type === "barracks" || b.type === "post" || b.type === "airbase" || b.type === "silo"));
+    if (mil.length) t = mil[rnd() * mil.length | 0].t; else for (const b of foe.border){ let f = false; each4(b, n => { if (owner[n] === p.id + 1) f = true; }); if (f){ t = b; break; } }
+    if (t < 0) t = sampleSpot(foe); }
+  else { const tgt = G.buildings.filter(b => b.o === foe.id && (b.type === "silo" || b.type === "barracks" || b.type === "city")); t = tgt.length ? tgt[rnd() * tgt.length | 0].t : sampleSpot(foe); }
+  if (t >= 0 && !nuke(p, t, kind)){ p.lastNuke = G.tick; note(leaderName(p) + " of " + p.name + " broke the nuclear taboo against " + foe.name, "war"); } }
+// rare joint strike: two top powers, allies with skilled diplomats, facing a common enemy strong enough to threaten them both
+function jointCandidates(){ const live = P.filter(q => q.alive), top = live.slice().sort((a, b) => powerOf(b) - powerOf(a)).slice(0, Math.max(3, Math.ceil(live.length * 0.12)));
+  const out = []; for (const a of top) for (const b of top){ if (a.id >= b.id || !allied(a, b) || leaderOf(a).dip < 7 || leaderOf(b).dip < 7) continue;
+    if (!has(a, "fission") && !has(b, "fission")) continue; if (!a.n.silo && !b.n.silo) continue;
+    const foe = live.find(e => e !== a && e !== b && hostile(a, e) && hostile(b, e) && powerOf(e) > Math.max(powerOf(a), powerOf(b)) * 0.45); if (foe) out.push([a, b, foe]); }
+  return out; }
+function stepJointNuke(){ if (G.joint && G.joint.until > G.tick || G.tick - (G.lastJoint || -1e9) < 9000 || rnd() > 0.04) return;
+  const c = jointCandidates().filter(([a, b]) => !a.human && !b.human); if (!c.length) return; const [a, b, foe] = c[(rnd() * c.length) | 0];
+  if (a.gold + b.gold < NUKE.atom.cost * 1.3) return; const shooter = a.n.silo && has(a, "fission") ? a : b, other = shooter === a ? b : a;
+  G.joint = { a:shooter.id, b:other.id, foe:foe.id, until:G.tick + 300 }; G.lastJoint = G.tick;
+  const tgt = G.buildings.filter(x => x.o === foe.id && (x.type === "silo" || x.type === "barracks")), t = tgt.length ? tgt[rnd() * tgt.length | 0].t : sampleSpot(foe);
+  if (t >= 0 && !nuke(shooter, t, "atom")){ note(shooter.name + " and " + other.name + " launched a joint nuclear strike on " + foe.name, "war"); if (G.human >= 0) SFX.play("alert", 0); } else G.joint = null; }
 // each AI has a temperament from its leader: how soon it turns to war, and how lopsided the odds must be
 function aiMind(p){ if (p.mind) return p.mind; const L = leaderOf(p), D = DIFF[G.diff];
   const aggr = { ambitious:1.4, proud:1.2, greedy:1.1, pragmatic:1, honorable:0.75, cautious:0.55 }[L.trait] || 1;
@@ -1553,14 +1664,14 @@ function tick(){ if (!G || G.phase !== "play") return; G.tick++;
   stepBoats(); stepRoutes(); stepMissiles(); stepLoans(); stepFlights();
   for (const p of P) if (p.alive && !p.human && (G.tick + p.id) % D.think === 0) aiThink(p);
   if (G.tick % 50 === 0){ for (let i = 0; i < REL.length; i++) REL[i] += REL[i] > 0 ? -1 : REL[i] < 0 ? 1 : 0; P.forEach(p => { if (p.allies && p.rep && has(p, "diplomacy")) P.forEach(q => { if (q !== p && q.alive && !hostile(p, q) && rnd() < 0.2) relAdd(q.id, p.id, 1); }); }); }
-  if (G.tick % 10 === 0) stepAllyHelp(); if (G.tick % 20 === 0) stepMusic(); if (G.tick % 50 === 25) stepLeaderAsks();
+  if (G.tick % 10 === 0) stepAllyHelp(); if (G.tick % 300 === 150) stepJointNuke(); if (G.tick % 20 === 0) stepMusic(); if (G.tick % 50 === 25) stepLeaderAsks();
   if (G.tick % 50 === 0 || G.tick === 2){ resStep(); if (G.tick % 300 === 0) noteDeps(); stepEmbargoOffers(); }
   if (G.tick % 300 === 0) periodic();
   if (G.tick % 300 === 150) checkAch();
   if (G.tick % 1800 === 900 && !G.camp) intelBriefing();
   if (G.tick % 30 === 0 && G.fall.size){ const rad = new Map();
     for (const t of G.fall){ const f = fallout[t] / 255; const o = owner[t]; if (o) rad.set(o, (rad.get(o) || 0) + f * 2); each4(t, u => { const v = owner[u]; if (v) rad.set(v, (rad.get(v) || 0) + f); });
-      fallout[t] = Math.max(0, fallout[t] - 6); dirty(t); if (!fallout[t]) G.fall.delete(t); }
+      fallout[t] = Math.max(0, fallout[t] - (G.scars && G.scars[t] && G.scars[t][2] ? 1 : 6)); dirty(t); if (!fallout[t]) G.fall.delete(t); }
     rad.forEach((r, o) => { const p = P[o - 1]; if (!p.alive) return; const k = Math.min(0.03, r / Math.max(30, p.tiles) * 0.4); p.troops *= 1 - k; p.workers *= 1 - k * 1.3;
       if (p.human && k > 0.004 && G.tick % 300 === 0) note("Radiation sickness is killing your people near the fallout zone", "war"); }); }
   if (G.camp) campaignTick(); else if (G.tick % 10 === 0) checkWin(); }
@@ -1576,7 +1687,7 @@ function freshName(used){ for (let k = 0; ; k++){ const s = SYL2, short = rnd() 
     const base = n.toLowerCase(), suf = s[2].find(x => base.endsWith(x)); used.suf = used.suf || {};
     if (used.has(base) || (k < 200 && (used.suf[suf] || 0) >= 2) || n.length < 4) continue;   // no repeats, and no more than two names sharing an ending
     used.add(base); used.suf[suf] = (used.suf[suf] || 0) + 1; return FORMS[rnd() * FORMS.length | 0].replace("{n}", n); } }
-function blankGame(mode, diff){ P = []; NP = 0; REL = null; owner.fill(0); fallout.fill(0); pathCache.clear(); holdCache.clear();
+function blankGame(mode, diff){ P = []; NP = 0; REL = null; owner.fill(0); fallout.fill(0); resetScars(); pathCache.clear(); holdCache.clear();
   G = { v:4, map:MAPID, mode, diff, tick:0, phase:"play", human:-1, speed:1, over:false, attacks:[], boats:[], routes:[], missiles:[], blasts:[], flights:[], buildings:[], bmap:new Map(), fall:new Set(), trade:0, prompt:null,
     aid:0, rid:0, bfsTick:-1, wars:new Set(), embargo:new Map(), loans:[], newLand:[], timeline:[], camp:null, cs:null, allowTech:null, allowB:null, day0:dayNum(2026, 11, 30), dpt:1, yearOnly:false, famineUntil:0, allyCount:0 }; }
 function initRel(){ NP = P.length; REL = new Int8Array(NP * NP); }
@@ -1680,6 +1791,13 @@ const rcv = document.createElement("canvas"); rcv.width = W; rcv.height = H;
   for (const t of RLIST){ const col = RDEF[RK[RES[t] - 1]].col, x = t % W, y = (t / W) | 0, k = t * 4, stripe = (x + y) % 4 === 0;
     d[k] = stripe ? col[0] * 0.6 : col[0]; d[k + 1] = stripe ? col[1] * 0.6 : col[1]; d[k + 2] = stripe ? col[2] * 0.6 : col[2]; d[k + 3] = 200; }
   c.putImageData(im, 0, 0); })();
+const RES0 = RES.slice();
+function rcvClear(t){ const c = rcv.getContext("2d"); c.clearRect(t % W, (t / W) | 0, 1, 1); }
+const heatReset = () => { for (const k in HEAT) if (k.startsWith(MAPID + ":")) delete HEAT[k]; };
+// a fresh game starts from untouched land; a loaded game re-applies its nuclear scars
+function resetScars(){ for (let t = 0; t < N; t++) if (land[t]){ HAB[t] = habAt(t); if (RES[t] !== RES0[t]){ RES[t] = RES0[t]; if (RES[t]){ const c = rcv.getContext("2d"), col = RDEF[RK[RES[t] - 1]].col, x = t % W, y = (t / W) | 0;
+  c.fillStyle = "rgba(" + col.join(",") + ",0.78)"; c.fillRect(x, y, 1, 1); } } } heatReset(); }
+function applyScars(sc){ for (const k in sc){ const t = +k, s = sc[k]; HAB[t] *= s[0]; if (s[1] && RES[t]){ RES[t] = 0; rcvClear(t); } } heatReset(); }
 const resName = t => RES[t] ? RDEF[RK[RES[t] - 1]].name : "";
 
 // ---- holdings, needs, imports ----
@@ -1998,6 +2116,14 @@ Object.assign(TALK, {
     odds:(h, d) => Math.max(0.03, Math.min(0.9, (h.troops / Math.max(1, d.troops) - 1) * 0.35 + (d.peakTiles ? (1 - d.tiles / d.peakTiles) * 0.6 : 0) + (leaderOf(d).dip - 5) * 0.03)),
     yes:(h, d) => { makePeace(h, d); const n = cedeLand(d, h, landAsk(d) * 2); return "Peace, and " + n + " tiles are yours"; },
     line:[ "Enough. Take the land and leave us in peace.", "You've won this round. The border districts are yours." ], no:[ "We'd sooner fight to the last.", "You haven't beaten us yet." ] } });
+TALK.jointNuke = { label:e => "Propose a joint nuclear strike on " + e.name, base:0, money:0, war:1,
+  can:(h, d, e) => e && allied(h, d) && hostile(h, e) && hostile(d, e) && leaderOf(d).dip >= 7 && !(G.joint && G.joint.until > G.tick) && (has(h, "fission") || has(d, "fission")) && (h.n.silo || d.n.silo) && jointCandidatesFor(h, d, e) ? null : "no",
+  odds:(h, d, e) => Math.max(0.03, Math.min(0.55, 0.06 + (leaderOf(d).dip - 7) * 0.08 + rel(d.id, h.id) / 400 + (powerOf(e) > powerOf(d) ? 0.12 : 0) - (h.rep.nukes > 0 ? 0.2 : 0) - (leaderOf(d).trait === "cautious" ? 0.1 : 0))),
+  yes:(h, d, e) => { G.joint = { a:h.id, b:d.id, foe:e.id, until:G.tick + 1800 }; return "Joint warhead ready for 3 minutes: launch at " + e.name + " from a nation's sheet, cost split 50/50"; },
+  line:[ "Together, then. History will judge us both.", "If it must be done, we do it as one. Our codes are ready." ], no:[ "No. We won't cross that line, not even for you.", "The world would never forgive us. Find another way." ] };
+// only top powers with a dangerous common enemy qualify
+function jointCandidatesFor(h, d, e){ const live = P.filter(q => q.alive).sort((a, b) => powerOf(b) - powerOf(a)), n = Math.max(3, Math.ceil(live.length * 0.12)), top = new Set(live.slice(0, n));
+  return top.has(h) && top.has(d) && powerOf(e) > Math.max(powerOf(h), powerOf(d)) * 0.5; }
 const techCost = k => { const T = TECH.find(x => x[0] === k); return T ? T[3] : 10000; };
 /* ------------------------------ Music ------------------------------
    Procedural soundtracks, synthesized live (no files, works offline). Each campaign and map has its own:
@@ -2226,10 +2352,18 @@ function drawWorld(){ const s = cam.s;
     ctx.fillStyle = "rgb(" + c.join(",") + ")"; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = b.a === hid ? "#fff" : "rgba(0,0,0,.6)"; ctx.stroke();
     if (s >= 1.4){ ctx.font = "600 10px -apple-system,system-ui,sans-serif"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.strokeText(fmt(b.troops), x, y - r - 6); ctx.fillStyle = "#fff"; ctx.fillText(fmt(b.troops), x, y - r - 6); } }
   for (const m of G.missiles){ const k = Math.min(1, (G.tick - m.t0 + acc) / m.dur), x0 = X(m.from % W + .5), y0 = Y(((m.from / W) | 0) + .5), x1 = X(m.to % W + .5), y1 = Y(((m.to / W) | 0) + .5);
-    const lift = Math.hypot(x1 - x0, y1 - y0) * 0.35 + 30, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 - lift, q = (u, a, b, c) => (1 - u) * (1 - u) * a + 2 * (1 - u) * u * b + u * u * c;
-    ctx.beginPath(); ctx.setLineDash([4, 5]); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy, x1, y1); ctx.strokeStyle = "rgba(255,93,74,.45)"; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
-    ctx.beginPath(); ctx.arc(q(k, x0, cx, x1), q(k, y0, cy, y1), 4, 0, 7); ctx.fillStyle = "#ffdf6e"; ctx.fill();
-    ctx.beginPath(); ctx.arc(x1, y1, NUKE[m.kind].r * s, 0, 7); ctx.strokeStyle = "rgba(255,93,74,.7)"; ctx.lineWidth = 1.5; ctx.stroke(); }
+    const lift = Math.hypot(x1 - x0, y1 - y0) * 0.35 + 30, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 - lift, q = (u, a, b, c) => (1 - u) * (1 - u) * a + 2 * (1 - u) * u * b + u * u * c, C = NUKECOL[m.kind] || NUKECOL.atom;
+    ctx.beginPath(); ctx.setLineDash([3, 6]); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy, x1, y1); ctx.strokeStyle = "rgba(255,93,74,.28)"; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]);
+    // exhaust trail: a smoke ribbon that thickens and fades behind the warhead
+    for (let n = 16; n >= 0; n--){ const u = Math.max(0, k - n * 0.018), px = q(u, x0, cx, x1), py = q(u, y0, cy, y1), f = 1 - n / 16;
+      ctx.beginPath(); ctx.arc(px, py, 1.5 + n * 0.55, 0, 7); ctx.fillStyle = "rgba(220,215,205," + (0.05 + f * 0.22) + ")"; ctx.fill(); }
+    const hx = q(k, x0, cx, x1), hy = q(k, y0, cy, y1), pul = 0.6 + 0.4 * Math.sin(frame * 0.5);
+    const hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, 12); hg.addColorStop(0, "rgba(255,255,230,1)"); hg.addColorStop(0.35, "rgba(" + C.core + "," + (0.8 * pul) + ")"); hg.addColorStop(1, "rgba(" + C.core + ",0)");
+    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hx, hy, 12, 0, 7); ctx.fill();
+    // target reticle tightens as it closes in
+    const rr = NUKE[m.kind].r * s, spin = frame * 0.03; ctx.save(); ctx.translate(x1, y1); ctx.rotate(spin); ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.arc(0, 0, Math.max(8, rr), 0, 7); ctx.strokeStyle = "rgba(" + C.core + "," + (0.45 + 0.35 * pul) + ")"; ctx.lineWidth = 1.6; ctx.stroke(); ctx.setLineDash([]);
+    const ir = Math.max(6, rr * (1 - k * 0.7)); for (let a = 0; a < 4; a++){ ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(ir, 0); ctx.lineTo(ir + 7, 0); ctx.stroke(); } ctx.restore(); }
   // aircraft on strike missions
   for (const f of G.flights){ const k = Math.min(1, (G.tick - f.t0 + acc) / f.dur), x = X(f.x0 + (f.x1 - f.x0) * k), y = Y(f.y0 + (f.y1 - f.y0) * k), ang = Math.atan2(f.y1 - f.y0, f.x1 - f.x0), sz = Math.max(30, Math.min(70, s * 7));
     for (let j = 0; j < (f.kind === "fighter" ? 3 : 1); j++){ const off = (j - 1) * sz * 0.45, ox = -Math.sin(ang) * off - Math.cos(ang) * Math.abs(off) * 0.6, oy = Math.cos(ang) * off - Math.sin(ang) * Math.abs(off) * 0.6;
@@ -2238,12 +2372,7 @@ function drawWorld(){ const s = cam.s;
   if (s >= 1.6) for (const A of G.attacks){ if (A.done || A.lt == null) continue; const a = P[A.a], u = hasArm(a, "armor") ? "tank" : hasArm(a, "motor") ? "truck" : null; if (!u) continue;
     const x = X(A.lt % W + 0.5), y = Y(((A.lt / W) | 0) + 0.5); if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) continue;
     const ang = Math.atan2(((A.lt / W) | 0) + 0.5 - (a.sy / Math.max(1, a.tiles)), A.lt % W + 0.5 - a.sx / Math.max(1, a.tiles)); unitSprite(u, x, y, Math.max(22, Math.min(48, s * 5)), ang, a.col.join(","), true); }
-  for (let i = G.blasts.length - 1; i >= 0; i--){ const b = G.blasts[i], k = (G.tick - b.t0 + acc) / 40; if (k > 1){ G.blasts.splice(i, 1); continue; }
-    const r = Math.max(30, b.r * s) * (0.6 + k * 1.1);
-    if (k < 0.15){ ctx.fillStyle = "rgba(255,255,240," + (0.5 - k * 3) + ")"; ctx.fillRect(0, 0, VW, VH); }
-    ctx.beginPath(); ctx.arc(X(b.x), Y(b.y), r * 1.15, 0, 7); ctx.strokeStyle = "rgba(255,220,180," + (0.8 * (1 - k)) + ")"; ctx.lineWidth = 3; ctx.stroke();
-    const gr = ctx.createRadialGradient(X(b.x), Y(b.y), 0, X(b.x), Y(b.y), r); gr.addColorStop(0, "rgba(255,250,220," + (1 - k) + ")"); gr.addColorStop(0.5, "rgba(255,150,60," + (0.8 * (1 - k)) + ")"); gr.addColorStop(1, "rgba(255,60,30,0)");
-    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(X(b.x), Y(b.y), r, 0, 7); ctx.fill(); }
+  for (let i = G.blasts.length - 1; i >= 0; i--){ const b = G.blasts[i]; if (!drawBlast(b)) G.blasts.splice(i, 1); }
   const boxes = []; const order = P.filter(p => p.alive && p.tiles).sort((a, b) => b.tiles - a.tiles);
   for (const p of order){ const fs = Math.min(26, Math.sqrt(p.tiles) * s * 0.34); if (fs < 8.5 && !(p.human && fs > 5)) continue;
     const x = X(p.lx), y = Y(p.ly); if (x < -100 || y < -40 || x > VW + 100 || y > VH + 40) continue;
@@ -2255,6 +2384,15 @@ function drawWorld(){ const s = cam.s;
   if (hoverT >= 0 && land[hoverT]){ const x = X(hoverT % W), y = Y((hoverT / W) | 0); ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, Math.max(3, s), Math.max(3, s)); } }
 
 /* ============================== Input ============================== */
+// tapping the drawn tower itself (it stands above its tile) opens that building
+function spriteAt(px, py){ if (!G || G.phase !== "play" || SET.layer) return null; const s = cam.s; if (s < 1.8) return null; let best = null, by = -1e9;
+  const big = s >= 4.5 && SPR.complete && SPR.naturalWidth, w = Math.min(70, Math.max(26, s * 5.2)), hgt = w * SPR_H / SPR_W, r = Math.max(14, Math.min(11, Math.max(5, s * 2)) * 1.6);
+  for (const b of G.buildings){ const x = cam.x + (b.t % W + 0.5) * s, y = cam.y + (((b.t / W) | 0) + 0.5) * s;
+    const hit = big ? px >= x - w * 0.42 && px <= x + w * 0.42 && py >= y - hgt * 0.78 && py <= y + w * 0.26 : (px - x) * (px - x) + (py - y) * (py - y) <= r * r;
+    if (hit && y > by){ by = y; best = b; } }
+  return best; }
+function tapBuilding(b){ const h = me(); if (!h || !h.alive || G.over) return; closeSheet();
+  if (b.o === h.id){ SFX.play("tap"); haptic("light"); return openSheet({ kind:"bld", b }); } tap(b.t); }
 const toTile = (x, y) => { const gx = Math.floor((x - cam.x) / cam.s), gy = Math.floor((y - cam.y) / cam.s); return gx < 0 || gy < 0 || gx >= W || gy >= H ? -1 : gy * W + gx; };
 (function(){ const pts = new Map(); let drag = null, pinch = null, lp = 0, lpDone = false;
   cv.addEventListener("pointerdown", e => { pts.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch(_){} anim = null; lpDone = false; clearTimeout(lp);
@@ -2267,7 +2405,7 @@ const toTile = (x, y) => { const gx = Math.floor((x - cam.x) / cam.s), gy = Math
     else if (pts.size === 2 && pinch){ const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
       cam.x += mx - pinch.mx; cam.y += my - pinch.my; if (pinch.d > 0) zoomAt(mx, my, d / pinch.d); else clampCam(); pinch = { d, mx, my }; } });
   const up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); clearTimeout(lp);
-    if (!pts.size){ if (drag && !drag.moved && !lpDone && e.type === "pointerup" && e.button !== 2){ const t = toTile(e.clientX, e.clientY); if (t >= 0) tap(t); } drag = null; pinch = null; }
+    if (!pts.size){ if (drag && !drag.moved && !lpDone && e.type === "pointerup" && e.button !== 2){ const sb = spriteAt(e.clientX, e.clientY); if (sb){ tapBuilding(sb); } else { const t = toTile(e.clientX, e.clientY); if (t >= 0) tap(t); } } drag = null; pinch = null; }
     else if (pts.size === 1){ pinch = null; const p = [...pts.values()][0]; drag = { x:p[0], y:p[1], moved:true }; } };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); cv.addEventListener("pointerleave", () => hoverT = -1);
   cv.addEventListener("wheel", e => { e.preventDefault(); anim = null; zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016))); }, { passive:false });
@@ -2297,6 +2435,58 @@ function tap(t){ if (!G || (G.over && !G.watch)) return; closeSheet();
   else { const why = boat(h, t, n); if (!why){ SFX.play(hasArm(h, "navy") ? "horn" : "boat"); haptic("light"); } toast(why || "Boat launched with " + fmt(n) + " troops" + (d ? " toward " + d.name : "")); }
   UI.ops(); }
 
+
+// ---- nuclear detonation: flash, fireball, shockwaves, rising mushroom cloud, lingering ash and a scorched glow ----
+const NUKECOL = { tactical:{ core:"255,190,90", glow:"255,120,40", cloud:"120,105,95", flash:"255,245,225" }, atom:{ core:"255,200,110", glow:"255,110,40", cloud:"135,115,100", flash:"255,250,235" },
+  hydrogen:{ core:"255,235,190", glow:"255,90,60", cloud:"150,130,120", flash:"255,255,250" }, cobalt:{ core:"200,255,160", glow:"90,230,120", cloud:"95,120,95", flash:"225,255,220" },
+  emp:{ core:"160,220,255", glow:"80,150,255", cloud:"0,0,0", flash:"200,230,255" } };
+const hash1 = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+function drawBlast(b){ const life = b.air ? 30 : b.kind === "tactical" ? 90 : b.kind === "emp" ? 70 : 160, k = (G.tick - b.t0 + acc) / life; if (k > 1) return false;
+  const s = cam.s, x = cam.x + b.x * s, y = cam.y + b.y * s, R = Math.max(26, b.r * s), C = NUKECOL[b.kind] || NUKECOL.atom, seed = b.t0 * 7 + b.x;
+  if (b.air){ const r = R * (0.5 + k * 1.5); ctx.beginPath(); ctx.arc(x, y - R * 0.6, r * 0.5, 0, 7); ctx.fillStyle = "rgba(255,230,180," + (1 - k) * 0.8 + ")"; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y - R * 0.6, r, 0, 7); ctx.strokeStyle = "rgba(120,200,255," + (1 - k) + ")"; ctx.lineWidth = 2; ctx.stroke(); return true; }
+  const fl = NUKE[b.kind] ? NUKE[b.kind].flash : 1;
+  // 1. flash: the whole screen whites out, then a lingering tint
+  if (k < 0.06){ ctx.fillStyle = "rgba(" + C.flash + "," + Math.min(0.85, fl * 0.75) * (1 - k / 0.06) + ")"; ctx.fillRect(0, 0, VW, VH); }
+  if (b.kind === "emp") return drawEmp(b, k, x, y, R, C, seed);
+  ctx.save(); ctx.globalCompositeOperation = "lighter";
+  // 2. ground glow / scorch that cools from white to deep red
+  const gk = Math.min(1, k * 1.6), gr0 = R * (0.4 + gk * 0.8), g = ctx.createRadialGradient(x, y, 0, x, y, gr0);
+  g.addColorStop(0, "rgba(" + C.core + "," + 0.9 * (1 - k) + ")"); g.addColorStop(0.5, "rgba(" + C.glow + "," + 0.55 * (1 - k) + ")"); g.addColorStop(1, "rgba(" + C.glow + ",0)");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, gr0, gr0 * 0.55, 0, 0, 7); ctx.fill(); ctx.restore();
+  // 3. shockwaves: two rings racing outward across the ground
+  for (let w = 0; w < 2; w++){ const wk = (k - w * 0.06) / 0.4; if (wk <= 0 || wk > 1) continue; const rr = R * (0.3 + wk * 2.2);
+    ctx.beginPath(); ctx.ellipse(x, y, rr, rr * 0.55, 0, 0, 7); ctx.strokeStyle = "rgba(255,240,220," + (1 - wk) * (w ? 0.35 : 0.7) + ")"; ctx.lineWidth = (w ? 2 : 4) * (1 - wk) + 1; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(x, y, rr * 0.96, rr * 0.53, 0, 0, 7); ctx.strokeStyle = "rgba(" + C.cloud + "," + (1 - wk) * 0.4 + ")"; ctx.lineWidth = 6 * (1 - wk) + 1; ctx.stroke(); }
+  // 4. mushroom cloud: stem climbs, cap billows out and darkens as the fireball inside cools
+  const Rv = Math.max(R, b.kind === "tactical" ? 45 : b.kind === "hydrogen" || b.kind === "cobalt" ? 95 : 70), rise = Math.min(1, k / 0.35), H = Rv * (b.kind === "tactical" ? 1.5 : 2.3) * (0.25 + 0.75 * (1 - Math.pow(1 - rise, 2))), fade = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4, heat = Math.max(0, 1 - k * 2.2);
+  const capY = y - H, capW = Rv * (0.4 + rise * 0.6), capH = capW * 0.6, stemW = capW * 0.26;
+  const sg = ctx.createLinearGradient(x, y, x, capY); sg.addColorStop(0, "rgba(" + C.cloud + "," + 0.7 * fade + ")"); sg.addColorStop(1, "rgba(" + mixCol(C.cloud, C.glow, heat * 0.6) + "," + 0.95 * fade + ")");
+  ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(x - stemW * 1.6, y); ctx.quadraticCurveTo(x - stemW * 0.5, (y + capY) / 2, x - stemW, capY + capH * 0.3);
+  ctx.lineTo(x + stemW, capY + capH * 0.3); ctx.quadraticCurveTo(x + stemW * 0.5, (y + capY) / 2, x + stemW * 1.6, y); ctx.closePath(); ctx.fill();
+  // ring of skirt cloud around the stem (the condensation collar)
+  if (rise > 0.5){ const ry = y - H * 0.45; ctx.beginPath(); ctx.ellipse(x, ry, capW * 0.6, capH * 0.18, 0, 0, 7); ctx.fillStyle = "rgba(235,230,225," + 0.35 * fade * Math.min(1, (rise - 0.5) * 4) + ")"; ctx.fill(); }
+  for (let n = 0; n < 14; n++){ const a = (n / 14) * Math.PI * 2 + hash1(seed + n) * 0.4, pr = capW * (0.32 + hash1(seed + n * 3) * 0.22) * (0.8 + rise * 0.2);
+    const px = x + Math.cos(a) * capW * 0.62, py = capY + Math.sin(a) * capH * 0.5 - k * Rv * 0.15;
+    const cg = ctx.createRadialGradient(px, py - pr * 0.3, 0, px, py, pr); cg.addColorStop(0, "rgba(" + mixCol(C.core, C.cloud, 1 - heat) + "," + fade + ")"); cg.addColorStop(0.7, "rgba(" + C.cloud + "," + 0.75 * fade + ")"); cg.addColorStop(1, "rgba(" + C.cloud + ",0)");
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(px, py, pr, 0, 7); ctx.fill(); }
+  const core = ctx.createRadialGradient(x, capY, 0, x, capY, capW * 0.9); core.addColorStop(0, "rgba(" + mixCol("255,255,230", C.glow, 1 - heat) + "," + (0.4 + heat * 0.6) * fade + ")"); core.addColorStop(0.6, "rgba(" + C.glow + "," + 0.5 * heat * fade + ")"); core.addColorStop(1, "rgba(" + C.cloud + ",0)");
+  ctx.fillStyle = core; ctx.beginPath(); ctx.ellipse(x, capY, capW * 0.9, capH * 0.85, 0, 0, 7); ctx.fill();
+  // 5. ash and embers drifting downwind
+  if (k > 0.15) for (let n = 0; n < 26; n++){ const t0 = hash1(seed + n * 11), ak = (k - 0.15 - t0 * 0.2) / 0.65; if (ak < 0 || ak > 1) continue;
+    const ax = x + (hash1(seed + n * 5) - 0.3) * capW * 2 + ak * Rv * 0.9, ay = capY + capH * 0.5 + ak * H * (0.5 + hash1(seed + n) * 0.5);
+    ctx.fillStyle = n % 4 ? "rgba(" + C.cloud + "," + 0.5 * (1 - ak) + ")" : "rgba(" + C.glow + "," + 0.8 * (1 - ak) + ")"; ctx.fillRect(ax, ay, 2, 2); }
+  return true; }
+const mixCol = (a, b, f) => { const A = a.split(",").map(Number), B = b.split(",").map(Number); return A.map((v, i) => Math.round(v + (B[i] - v) * f)).join(","); };
+// EMP: no fire, just a blue pulse and lightning crawling over the grid
+function drawEmp(b, k, x, y, R, C, seed){ ctx.save(); ctx.globalCompositeOperation = "lighter";
+  for (let w = 0; w < 3; w++){ const wk = (k - w * 0.12) / 0.6; if (wk <= 0 || wk > 1) continue; const rr = R * wk * 1.1;
+    ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.strokeStyle = "rgba(" + C.core + "," + (1 - wk) * 0.8 + ")"; ctx.lineWidth = 3 + (1 - wk) * 5; ctx.stroke(); }
+  const g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, "rgba(" + C.glow + "," + 0.35 * (1 - k) + ")"); g.addColorStop(1, "rgba(" + C.glow + ",0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill();
+  ctx.strokeStyle = "rgba(210,240,255," + (1 - k) * 0.9 + ")"; ctx.lineWidth = 1.5;
+  for (let n = 0; n < 9; n++){ if (hash1(seed + n + (frame >> 2)) < 0.45) continue; let a = hash1(seed + n * 3) * Math.PI * 2, px = x, py = y; ctx.beginPath(); ctx.moveTo(px, py);
+    for (let st = 0; st < 7; st++){ a += (hash1(seed + n * 13 + st + (frame >> 2)) - 0.5) * 1.1; px += Math.cos(a) * R / 7; py += Math.sin(a) * R / 7; ctx.lineTo(px, py); } ctx.stroke(); }
+  ctx.restore(); return true; }
 
 /* =============================== UI =============================== */
 const UI = { atk:30, toastT:0, lbOpen:false, sheet:null, bcat:"Economy", ntab:"overview",
@@ -2331,6 +2521,7 @@ const UI = { atk:30, toastT:0, lbOpen:false, sheet:null, bcat:"Economy", ntab:"o
     $("resDot").classList.toggle("hide", !!cur || !TECH.some(t => canResearch(h, t.id)));
     $("tradeCnt").textContent = myRoutes(h).length + " of " + h.slots;
     $("projBar").style.width = h.proj.cur ? Math.min(100, h.proj.prog / PK[h.proj.cur].cost * 100) + "%" : "0%";
+    { const mb = myBuildings(h), up = mb.filter(b => !canUpgrade(h, b)).length, tx = mb.length + (up ? " · " + up + "↑" : ""); if ($("bldSub").textContent !== tx) $("bldSub").textContent = tx; }
     $("natSub").textContent = h.spec ? SPEC[h.spec].label.split(" ").slice(-1)[0] : repTag(h).label.split(" ")[0];
     if (G.trade){ note("Trade income +" + fmt(G.trade) + " gold", "gold"); G.trade = 0; }
     UI.ops(); if (UI.sheet) UI.refreshSheet(false); } };
@@ -2421,7 +2612,11 @@ function sheetHTML(){ const h = me(), S = UI.sheet; if (!h || !S) return null; e
   } else if (S.kind === "nation"){ const t = S.t, v = owner[t], d = v ? P[v - 1] : null; if (!d || !d.alive || d === h) return null; ensure(d);
     const ally_ = allied(h, d), war = atWar(h, d) || hostile(h, d), n = sendAmt(), byLand = reachableByLand(h, t), air = !byLand && airbaseFor(h, t), tag = repTag(d), depT = dependence(d, h), depM = dependence(h, d), emb = embargoed(h, d);
     live.dl = pct(d.tiles / LAND * 100); live.da = fmt(d.troops); live.dg = fmt(d.gold); live.dt = d.tech.size + ""; live.send = fmt(n) + " troops";
-    const nb = k => { const why = nukeBlock(h, k); return '<button data-a="' + k + '"' + (why ? " disabled" : "") + "><span>" + NUKE[k].name + " here</span><span>" + (why ? esc(why.replace("Need ", "")) : fmt(NUKE[k].cost)) + "</span></button>"; };
+    const J = jointFor(h), jt = J && d && d.id === J.foe;
+    const nb = k => { const why = nukeBlock(h, k), c = NUKE[k].cost * (jt ? 0.5 : 1); return '<button data-a="' + k + '"' + (why ? " disabled" : "") + "><span>" + NUKE[k].name + (jt ? " (joint)" : "") + "<small>" + NUKE[k].desc + "</small></span><span>" + (why ? esc(why.replace("Need ", "")) : fmt(c)) + "</span></button>"; };
+    // researched warheads, plus the next one to aim for; everything else stays out of the way
+    const nks = Object.keys(NUKE).filter(k => allowedTech(NUKE[k].tech)), ready = nks.filter(k => has(h, NUKE[k].tech) && (!NUKE[k].req2 || has(h, NUKE[k].req2))), nextK = nks.find(k => !ready.includes(k));
+    const nukeRow = nks.length && (ready.length || h.n.silo || jt) ? '<h3>Nuclear</h3><p class="hint" style="margin:0 0 8px">Fallout scars land for good: farmland and forest near ground zero never recover, and every nation will remember who fired.</p><div class="actions">' + ready.concat(nextK && !ready.length ? [nextK] : []).map(nb).join("") + "</div>" : "";
     html = "<header><h2>" + esc(d.name) + '</h2><button class="x" aria-label="Close">×</button></header><div class="chips">' + (ally_ ? '<span class="chip ally">Ally</span>' : "") + (war ? '<span class="chip war">At war</span>' : "") + (emb ? '<span class="chip war">Embargo</span>' : "") +
       (rel(d.id, h.id) < -40 ? '<span class="chip war">Hostile to you</span>' : rel(d.id, h.id) > 30 ? '<span class="chip ally">Friendly</span>' : "") + '<span class="chip' + (tag.bad ? " war" : "") + '">' + tag.label + "</span>" + (d.spec ? '<span class="chip">' + SPEC[d.spec].label + "</span>" : "") + "</div>" +
       leaderCard(d, h) + '<button class="primary" data-talkopen="' + d.id + '">Talk to ' + esc(leaderTitle(d) + " " + leaderOf(d).last) + "</button>" +
@@ -2436,20 +2631,26 @@ function sheetHTML(){ const h = me(), S = UI.sheet; if (!h || !S) return null; e
         (emb ? "" : '<button data-a="embargo"' + (has(h, "law") ? "" : " disabled") + "><span>Embargo</span><span>" + (has(h, "law") ? (resDepList(d, h).length ? "cuts their " + resDepList(d, h).slice(0, 2).map(x => RDEF[x[0]].name.toLowerCase()).join(" and ") : "cut all trade for 4 min") : "needs " + esc(tName("law"))) + "</span></button>") +
         '<button data-a="lend"' + (h.n.bank ? "" : " disabled") + "><span>Lend 500K gold</span><span>" + (h.n.bank ? "repaid with interest" : "needs a bank") + "</span></button>" +
         '<button data-a="borrow"><span>Ask for a loan</span><span>repay 130%</span></button></div>' +
-      "<h3>Covert and nuclear</h3><div class=\"actions\">" + (() => { const why = upriseBlock(h, d); return '<button data-a="uprise"' + (why ? " disabled" : "") + "><span>Incite an uprising here</span><span>" + esc(why || fmt(upriseCost(h)) + " · ties down their army") + "</span></button>"; })() + '<button data-a="spy"' + (has(h, "espionage") ? "" : " disabled") + "><span>Sabotage their research</span><span>" + (has(h, "espionage") ? "200K" : "needs " + esc(tName("espionage"))) + "</span></button>" +
-        (ally_ ? "" : nb("atom") + nb("hydrogen")) + "</div>";
+      "<h3>Covert</h3><div class=\"actions\">" + (() => { const why = upriseBlock(h, d); return '<button data-a="uprise"' + (why ? " disabled" : "") + "><span>Incite an uprising here</span><span>" + esc(why || fmt(upriseCost(h)) + " · ties down their army") + "</span></button>"; })() + '<button data-a="spy"' + (has(h, "espionage") ? "" : " disabled") + "><span>Sabotage their research</span><span>" + (has(h, "espionage") ? "200K" : "needs " + esc(tName("espionage"))) + "</span></button>" +
+        "</div>" + (ally_ ? "" : nukeRow);
   } else if (S.kind === "talk"){ html = talkHTML(h, P[S.d]);
+  } else if (S.kind === "blist"){ html = buildingsHTML(h);
   } else if (S.kind === "research"){ const cur = h.res.cur, rate = sciRate(h) * 10;
     live.sci = "+" + fmt(rate) + "/s"; live.bank = fmt(h.res.bank);
     html = '<header><h2>Research</h2><button class="x" aria-label="Close">×</button></header><p class="sub">' + age(h) + ' · science <b data-live="sci"></b>' + (cur ? "" : ' · <b data-live="bank"></b> waiting to be spent') + "</p>";
     if (cur){ const pr = Math.min(1, (h.res.prog[cur] || 0) / TK[cur].cost); live.pw = pr * 100 + "%"; live.pt = Math.floor(pr * 100) + "%";
       html += '<div class="rowcard" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;justify-content:space-between"><b>' + esc(tName(cur)) + '</b><span class="gold" data-live="pt"></span></div><div class="pbar"><b data-livew="pw"></b></div><small>' + esc(TK[cur].text) + "</small></div>"; }
-    else html += '<p class="hint" style="margin:0">Pick a technology. Science earned while nothing is selected is banked and applied when you choose. Some technologies combine two branches.</p>';
-    for (const br of BRANCHES){ const list = TECH.filter(t => t.branch === br && allowedTech(t.id)); if (!list.length) continue;
+    else if (UI.rview === "list") html += '<p class="hint" style="margin:0">Pick a technology. Science earned while nothing is selected is banked and applied when you choose. Some technologies combine two branches.</p>';
+    const brs = BRANCHES.filter(br => TECH.some(t => t.branch === br && allowedTech(t.id)));
+    html += '<div class="tabs">' + ['<button data-rview="tree" aria-pressed="' + (UI.rview !== "list") + '">Tree</button>', '<button data-rview="list" aria-pressed="' + (UI.rview === "list") + '">List</button>'].join("") + "</div>";
+    if (UI.rview !== "list"){ if (!brs.includes(UI.rbr)) UI.rbr = brs.find(br => TECH.some(t => t.branch === br && allowedTech(t.id) && canResearch(h, t.id))) || brs[0];
+      html += '<div class="chips rbr">' + brs.map(br => { const l = TECH.filter(t => t.branch === br && allowedTech(t.id)), d = l.filter(t => has(h, t.id)).length, av = l.some(t => canResearch(h, t.id));
+        return '<button class="chip' + (av ? " av" : "") + '" data-rbr="' + br + '" aria-pressed="' + (UI.rbr === br) + '">' + esc(br) + " <b>" + d + "/" + l.length + "</b></button>"; }).join("") + "</div>" + techTreeHTML(h, UI.rbr); }
+    else for (const br of BRANCHES){ const list = TECH.filter(t => t.branch === br && allowedTech(t.id)); if (!list.length) continue;
       html += "<h3>" + br + '</h3><div class="techs">' + list.map(t => { const done = has(h, t.id), on = cur === t.id, ok = canResearch(h, t.id), pr = h.res.prog[t.id] || 0, cross = t.req.some(r => TK[r].branch !== br);
       const st = done ? "Done" : on ? "Researching" : ok ? fmt(t.cost) + (pr ? " · " + Math.floor(pr / t.cost * 100) + "% saved" : "") : "Needs " + t.req.filter(r => !has(h, r)).map(tName).join(" + ");
       return '<button class="tech' + (done ? " done" : on ? " cur" : ok ? "" : " lock") + '" data-t="' + t.id + '"' + (done || !ok ? " disabled" : "") + "><strong>" + esc(tName(t.id)) + (cross ? " ⟡" : "") + '</strong><span class="st">' + esc(st) + "</span><small>" + esc(t.text) + "</small></button>"; }).join("") + "</div>"; }
-    html += '<p class="fine">⟡ marks combined technologies that need research from two branches.</p>';
+    html += '<p class="fine">' + (UI.rview === "list" ? "⟡ marks combined technologies that need research from two branches." : "Lines show what unlocks what. A tag like “+ Law” means it also needs research from another branch.") + "</p>";
   } else if (S.kind === "trade"){ const mine = myRoutes(h), inc = G.routes.filter(r => r.dst.o === h.id), cands = routeCands(h).slice(0, 6), full = mine.length >= h.slots;
     html = '<header><h2>Trade & resources</h2><button class="x" aria-label="Close">×</button></header><div class="tabs"><button data-ttab="routes" aria-pressed="' + (UI.ttab !== "res") + '">Routes</button><button data-ttab="res" aria-pressed="' + (UI.ttab === "res") + '">Resources</button></div>';
     if (UI.ttab === "res") html += resSheetHTML(h); else {
@@ -2493,6 +2694,14 @@ function bindSheet(){ const s = $("sheet"), h = me(), S = UI.sheet; const x = s.
   s.querySelectorAll("[data-b]").forEach(b => b.onclick = () => { const why = build(h, S.t, b.dataset.b); if (why){ toast(why); haptic("light"); return; } SFX.play("build"); haptic("medium"); toast(bName(b.dataset.b, 1) + " built"); closeSheet(); });
   s.querySelectorAll("[data-up]").forEach(b => b.onclick = () => { const why = upgrade(h, S.b); if (why){ toast(why); return; } SFX.play("upgrade"); haptic("medium"); toast("Upgraded to " + bName(S.b.type, S.b.lvl)); UI.refreshSheet(true); });
   s.querySelectorAll("[data-buildhere]").forEach(b => b.onclick = () => { const alt = sampleNear(h, S.b.t); UI.sheet = { kind:"build", t:alt >= 0 ? alt : S.b.t }; UI.refreshSheet(true); });
+  s.querySelectorAll("[data-rview]").forEach(b => b.onclick = () => { UI.rview = b.dataset.rview; haptic("light"); UI.refreshSheet(true); });
+  s.querySelectorAll("[data-rbr]").forEach(b => b.onclick = () => { UI.rbr = b.dataset.rbr; haptic("light"); UI.refreshSheet(true); });
+  s.querySelectorAll("[data-blcat]").forEach(b => b.onclick = () => { UI.blcat = b.dataset.blcat; haptic("light"); UI.refreshSheet(true); });
+  s.querySelectorAll("[data-bgo]").forEach(b => b.onclick = e => { const bb = G.bmap.get(+b.dataset.bgo); if (!bb) return; haptic("light"); lookAt(bb.t % W + 0.5, ((bb.t / W) | 0) + 0.5, Math.max(cam.s, 6)); openSheet({ kind:"bld", b:bb }); });
+  s.querySelectorAll("[data-bup]").forEach(b => b.onclick = e => { e.stopPropagation(); const bb = G.bmap.get(+b.dataset.bup); if (!bb) return; const why = upgrade(h, bb); if (why){ toast(why); return; } SFX.play("upgrade"); haptic("medium"); UI.refreshSheet(true); });
+  s.querySelectorAll("[data-bulk]").forEach(b => b.onclick = () => { const k = b.dataset.bulk, list = myBuildings(h).filter(x => k === "*" ? blInCat(x.type) : x.type === k), r = upgradeMany(h, list);
+    if (!r.n){ toast("Nothing you can afford to upgrade yet"); return; } SFX.play("upgrade"); haptic("heavy"); toast(r.n + " upgrade" + (r.n > 1 ? "s" : "") + " done for " + fmt(r.spent)); UI.refreshSheet(true); });
+  const tree = s.querySelector(".ttree"); if (tree) requestAnimationFrame(() => treeLinks(tree));
   s.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { if (startResearch(h, b.dataset.t)){ SFX.play("tap"); haptic("light"); toast("Researching " + tName(b.dataset.t)); UI.refreshSheet(true); } });
   s.querySelectorAll("[data-cut]").forEach(b => b.onclick = () => { G.routes = G.routes.filter(r => r.id !== +b.dataset.cut); haptic("light"); UI.refreshSheet(true); });
   s.querySelectorAll("[data-new]").forEach(b => b.onclick = () => { const c = UI.cands[+b.dataset.new]; if (!c) return; const why = makeRoute(h, c.src, c.dst); if (why){ toast(why); return; } SFX.play("coin"); haptic("medium"); toast("Trade route opened with " + P[c.dst.o].name); UI.refreshSheet(true); });
@@ -2514,6 +2723,41 @@ function sampleNear(h, t){ for (let r = 4; r < 12; r++) for (let k = 0; k < 24; 
 function openSheet(S){ UI.sheet = S; $("sheet")._sig = null; UI.refreshSheet(true); }
 function closeSheet(){ $("sheet").classList.add("hide"); UI.sheet = null; }
 function openBuild(t){ const h = me(); const b = nearBuilding(h.id, t, cam.s >= 1.8 ? Math.max(1.5, 12 / cam.s) : 1.5); if (b) return openSheet({ kind:"bld", b }); openSheet({ kind:"build", t }); }
+function openBuildings(){ if (me()) openSheet({ kind:"blist" }); }
+$("bldBtn").onclick = () => { haptic("light"); openBuildings(); };
+const blInCat = type => !UI.blcat || UI.blcat === "All" || (CATS.find(c => c[0] === UI.blcat) || [0, []])[1].includes(type);
+const placeOf = t => { const c = CTRY[t] && MAPDATA.countries[CTRY[t] - 1]; return c ? c[0] : TNAME[TERR[t]]; };
+// every building you own in one scrollable list, with bulk upgrades per type and for everything at once
+function buildingsHTML(h){ const all = myBuildings(h);
+  let html = '<header><h2>Your buildings</h2><button class="x" aria-label="Close">×</button></header>';
+  if (!all.length) return html + '<p class="hint">You have no buildings yet. Tap your land to build.</p>';
+  const cats = ["All"].concat(CATS.filter(([c, l]) => all.some(b => l.includes(b.type))).map(c => c[0])); if (!cats.includes(UI.blcat)) UI.blcat = "All";
+  const shown = all.filter(b => blInCat(b.type)), plan = upgradePlan(h, shown), maxed = shown.filter(b => b.lvl >= BT[b.type].names.length).length;
+  html += '<p class="sub">' + all.length + " buildings · " + maxed + " fully upgraded in this view</p>";
+  if (cats.length > 2) html += '<div class="tabs scrolly">' + cats.map(c => '<button data-blcat="' + c + '" aria-pressed="' + (UI.blcat === c) + '">' + esc(c) + "</button>").join("") + "</div>";
+  html += '<div class="actions"><button class="primary" data-bulk="*"' + (plan.n ? "" : " disabled") + "><span>Upgrade all I can afford" + "<small>" + (plan.n ? plan.n + " upgrade" + (plan.n > 1 ? "s" : "") + ", cheapest first" : plan.all ? "Not enough gold for the next upgrade" : "Nothing left to upgrade here") + "</small></span><span>" + (plan.n ? fmt(plan.spent) : "") + "</span></button></div>";
+  const types = [...new Set(shown.map(b => b.type))].sort((a, b) => CATS.findIndex(c => c[1].includes(a)) - CATS.findIndex(c => c[1].includes(b)) || a.localeCompare(b));
+  for (const k of types){ const list = shown.filter(b => b.type === k).sort((a, b) => b.lvl - a.lvl), pl = upgradePlan(h, list);
+    html += '<div class="bgroup"><div class="bghead"><h3>' + esc(bName(k, 1)) + " <span>" + list.length + "</span></h3>" + (pl.all ? '<button class="small" data-bulk="' + k + '"' + (pl.n ? "" : " disabled") + ">" + (pl.n ? "Upgrade " + pl.n + " · " + fmt(pl.spent) : "Upgrade all") + "</button>" : "") + "</div>";
+    html += list.map(b => { const L = b.lvl, max = L >= BT[k].names.length, why = max ? null : canUpgrade(h, b), sk = sprKey(k, L);
+      return '<div class="brow" data-bgo="' + b.t + '" role="button" tabindex="0">' + (sk >= 0 ? '<i class="bimg" style="background-position:-' + sk * 44 + 'px 0"></i>' : '<i class="bimg emo">' + (EMO[k] || "") + "</i>") +
+        "<span class=\"bn\"><b>" + esc(bName(k, L)) + "</b><small>Lv " + L + " of " + BT[k].names.length + " · " + esc(placeOf(b.t)) + "</small></span>" +
+        (max ? '<span class="bmax">Max</span>' : '<button class="small" data-bup="' + b.t + '"' + (why ? " disabled" : "") + ">" + (why && !/^Need/.test(why) ? esc(why.replace("Research ", "Needs ")) : "↑ " + fmt(upCost(k, L + 1))) + "</button>") + "</div>"; }).join("") + "</div>"; }
+  return html; }
+// research as a branching tree: tiers by how deep each technology sits in its branch, lines from what it needs
+function techTreeHTML(h, br){ const list = TECH.filter(t => t.branch === br && allowedTech(t.id)), ids = new Set(list.map(t => t.id)), depth = {};
+  const dep = t => depth[t.id] != null ? depth[t.id] : (depth[t.id] = t.req.filter(r => ids.has(r)).reduce((m, r) => Math.max(m, dep(TK[r]) + 1), 0));
+  list.forEach(dep); const tiers = []; list.forEach(t => (tiers[depth[t.id]] = tiers[depth[t.id]] || []).push(t)); const cur = h.res.cur;
+  return '<div class="ttree"><svg class="tlinks" aria-hidden="true"></svg>' + tiers.map(row => '<div class="trow">' + row.map(t => { const done = has(h, t.id), on = cur === t.id, ok = canResearch(h, t.id), pr = h.res.prog[t.id] || 0;
+    const cross = t.req.filter(r => !ids.has(r)), st = done ? "✓ Done" : on ? "Researching" : ok ? fmt(t.cost) + (pr ? " · " + Math.floor(pr / t.cost * 100) + "%" : "") : "Locked";
+    return '<button class="tnode' + (done ? " done" : on ? " cur" : ok ? " av" : " lock") + '" data-t="' + t.id + '" data-req="' + t.req.filter(r => ids.has(r)).join(",") + '"' + (done || !ok ? " disabled" : "") + "><strong>" + esc(tName(t.id)) + "</strong>" +
+      (cross.length ? '<em>+ ' + cross.map(r => esc(tName(r))).join(" + ") + "</em>" : "") + "<small>" + esc(t.text) + '</small><span class="st">' + esc(st) + "</span></button>"; }).join("") + "</div>").join("") + "</div>"; }
+function treeLinks(tree){ const svg = tree.querySelector(".tlinks"), R = tree.getBoundingClientRect(); if (!svg || !R.width) return; svg.setAttribute("width", R.width); svg.setAttribute("height", R.height); let out = "";
+  tree.querySelectorAll(".tnode").forEach(n => { const req = n.dataset.req; if (!req) return; const b = n.getBoundingClientRect(), x1 = b.left + b.width / 2 - R.left, y1 = b.top - R.top;
+    req.split(",").forEach(r => { const m = tree.querySelector('.tnode[data-t="' + r + '"]'); if (!m) return; const a = m.getBoundingClientRect(), x0 = a.left + a.width / 2 - R.left, y0 = a.bottom - R.top, my = (y0 + y1) / 2;
+      const cls = n.classList.contains("done") ? "done" : m.classList.contains("done") ? "open" : "lock";
+      out += '<path class="' + cls + '" d="M' + x0 + " " + y0 + " C" + x0 + " " + my + " " + x1 + " " + my + " " + x1 + " " + y1 + '"/>'; }); });
+  svg.innerHTML = out; }
 function openResearch(){ if (me()) openSheet({ kind:"research" }); }
 function openTrade(){ if (me()) openSheet({ kind:"trade" }); }
 function openProjects(){ if (me()) openSheet({ kind:"projects" }); }
@@ -2550,11 +2794,11 @@ function talkHTML(h, d){ if (!d || !d.alive) return "<header><h2>Gone</h2><butto
   let know = theirT.map(k => myT.length ? B("swapTech", [k, myT[0]]) : "").join("") + myT.map(k => B("sellTech", k)).join("");
   let offer = '<button data-gift="1"' + (h.gold < 100e3 ? " disabled" : "") + '><span>Send a gift</span><span>100K · warms relations</span></button>' + grudges.map(e => B("help", e)).join("") + theirFoes.map(e => '<button data-fundwar="' + e.id + '" data-amt="250000"' + (h.gold < 250e3 ? " disabled" : "") + "><span>Fund their war against " + esc(e.name) + "</span><span>250K</span></button>" +
     '<button data-fundwar="' + e.id + '" data-amt="1000000"' + (h.gold < 1e6 ? " disabled" : "") + "><span>Bankroll it</span><span>1M</span></button>").join("");
-  const threat = B("tribute");
+  const threat = B("tribute"), nuc = myFoes.map(e => B("jointNuke", e)).join("");
   return "<header><h2>" + esc(d.name) + '</h2><button class="x" aria-label="Close">×</button></header>' + leaderCard(d, h) +
     (R ? '<div class="bubble' + (R.ok ? " yes" : R.wait ? "" : " no") + '"><p>“' + esc(R.text) + "”</p>" + (R.got ? "<small>" + esc(R.got) + "</small>" : "") + "</div>" : '<p class="hint" style="margin:0">Their answer depends on how they feel about you, their diplomacy, their temperament, what you offer and the favours you\'ve done them.</p>') +
     (ask ? '<h3>Ask</h3><div class="actions">' + ask + "</div>" : "") + (land ? '<h3>Land</h3><div class="actions">' + land + "</div>" : "") +
-    (treaties ? '<h3>Treaties</h3><div class="actions">' + treaties + "</div>" : "") + (know ? '<h3>Knowledge</h3><div class="actions">' + know + "</div>" : "") + (offer ? '<h3>Offer</h3><div class="actions">' + offer + "</div>" : "") + (threat ? '<h3>Threaten</h3><div class="actions">' + threat + "</div>" : "") +
+    (treaties ? '<h3>Treaties</h3><div class="actions">' + treaties + "</div>" : "") + (know ? '<h3>Knowledge</h3><div class="actions">' + know + "</div>" : "") + (offer ? '<h3>Offer</h3><div class="actions">' + offer + "</div>" : "") + (threat ? '<h3>Threaten</h3><div class="actions">' + threat + "</div>" : "") + (nuc ? '<h3>Nuclear</h3><div class="actions">' + nuc + "</div>" : "") +
     '<button data-talkback="1">Back to ' + esc(d.name) + "</button>"; }
 function strikeBtns(h, t){ let o = "";
   if (hasArm(h, "fighter")){ const cd = (h.strikeCd || 0) - G.tick, rng = airRange(h, t); o += '<button data-a="strike"' + (cd > 0 || !rng ? " disabled" : "") + "><span>Air strike</span><span>" + (!rng ? "out of range" : cd > 0 ? "rearming " + Math.ceil(cd / 10) + "s" : fmt(STRIKE_COST)) + "</span></button>"; }
@@ -2615,7 +2859,7 @@ function rle(arr){ const out = []; const v = n => { do { let b = n & 127; n = Ma
   let s = ""; for (let i = 0; i < out.length; i += 8192) s += String.fromCharCode.apply(null, out.slice(i, i + 8192)); return btoa(s); }
 function save(){ if (!G || G.phase !== "play" || G.over) return false;
   const data = { v:4, map:MAPID, at:Date.now(), G:{ mode:G.mode, diff:G.diff, tick:G.tick, human:G.human, aid:G.aid, rid:G.rid, camp:G.camp ? G.camp.id : null, cs:G.cs ? { ev:G.cs.ev, flags:G.cs.flags, done:G.cs.done } : null,
-      day0:G.day0, dpt:G.dpt, yearOnly:G.yearOnly, famineUntil:G.famineUntil, allyCount:G.allyCount, wars:[...G.wars], embargo:[...G.embargo], treaties:G.treaties || [], favor:G.favor || {}, deals:G.deals || [], access:G.access || {}, loans:G.loans, newLand:G.newLand, timeline:G.timeline, lastIntel:G.lastIntel || null },
+      day0:G.day0, dpt:G.dpt, yearOnly:G.yearOnly, famineUntil:G.famineUntil, allyCount:G.allyCount, wars:[...G.wars], embargo:[...G.embargo], treaties:G.treaties || [], favor:G.favor || {}, deals:G.deals || [], access:G.access || {}, scars:G.scars || {}, fall:[...G.fall].map(t => [t, fallout[t]]), loans:G.loans, newLand:G.newLand, timeline:G.timeline, lastIntel:G.lastIntel || null },
     owner:rle(owner),
     P:P.map(p => ({ arms:p.arms, armsQ:p.armsQ, name:p.name, human:p.human, alive:p.alive, troops:p.troops, workers:p.workers, gold:p.gold, ratio:p.ratio, col:p.col, allies:[...p.allies], lastHit:p.lastHit, lastBy:p.lastBy, conquered:p.conquered, peakTiles:p.peakTiles,
       tech:[...p.tech], res:p.res, rep:p.rep, mom:p.mom, proj:p.proj, talent:p.talent, spec:p.spec, cp:p.cp, lent:p.lent, startTiles:p.startTiles, warsWith:[...p.warsWith], techDay:p.techDay || null, capital:p.capital })),
@@ -2631,6 +2875,7 @@ function load(){ const d = readSave(); if (!d || d.v !== 4 || d.map !== MAPID) r
   d.P.forEach(q => { const p = newPlayer(q.name, q.human, q.col); Object.assign(p, { alive:q.alive, troops:q.troops, workers:q.workers, gold:q.gold, ratio:q.ratio, allies:new Set(q.allies), lastHit:q.lastHit, lastBy:q.lastBy, conquered:q.conquered || 0, peakTiles:q.peakTiles || 0,
     tech:new Set(q.tech || []), arms:q.arms || [], armsQ:q.armsQ || null, strikeCd:0, bombCd:0, res:q.res, rep:q.rep || p.rep, mom:q.mom || p.mom, proj:q.proj || p.proj, talent:q.talent || 1, spec:q.spec || null, cp:q.cp || {}, lent:q.lent || 0, startTiles:q.startTiles || 0, warsWith:new Set(q.warsWith || []), techDay:q.techDay || undefined, capital:q.capital != null ? q.capital : -1 }); });
   initRel(); const r = new Uint8Array(NP * NP); decodeRLE(d.rel, r); for (let i = 0; i < r.length; i++) REL[i] = r[i] - 128;
+  G.scars = g.scars || {}; applyScars(G.scars); (g.fall || []).forEach(([t, f]) => { fallout[t] = f; G.fall.add(t); dirty(t); });
   decodeRLE(d.owner, owner); rebuildTerritory();
   d.b.forEach(([type, t, o, lvl]) => { const b = { type, t, o, lvl:lvl || 1, cd:0 }; G.buildings.push(b); G.bmap.set(t, b); P[o].n[type]++; });
   P.forEach(p => p.bdirty = true);
@@ -2719,7 +2964,7 @@ if (BOOT && BOOT.action === "start" && BOOT.ui){ Object.assign(UI, BOOT.ui); set
 else if (BOOT && BOOT.action === "continue") setTimeout(continueGame, 50);
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
 window.WE = { buildCost, hostile, nuke, land, build, aiThink, declareWar, get cam(){ return cam; }, ARMS, startArm, airStrike, bombRun, get G(){ return G; }, get P(){ return P; }, tick, aiThink, attack, owner, get LAND(){ return LAND; }, MAPID, startWorld, startFresh, startCampaign, spawnHuman, showGame, me, save, load, lookAt, labels, cam, UI, build, upgrade, nuke, BT, TECH,
-  startResearch, makeRoute, routeCands, ensure, TERR, startProject, lend, embargo, airdrop, PROJECTS, CAMPAIGNS, curDay, fmtDay, tileAt, dependence, repTag, periodic, begin, setMode };
+  startResearch, makeRoute, routeCands, ensure, TERR, startProject, lend, embargo, airdrop, PROJECTS, CAMPAIGNS, curDay, fmtDay, tileAt, dependence, repTag, periodic, begin, setMode, HAB, RES, NUKE, fallout, rel, relAdd, allied, ally, jointCandidates, jointCandidatesFor, stepJointNuke, aiNuke, talk, TALK, leaderOf, upgradeMany, myBuildings, spriteAt, openBuildings, openResearch, openSheet, W, powerOf, get scars(){ return G.scars; } };
 </script>
 </body>
 </html>
