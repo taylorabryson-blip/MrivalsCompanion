@@ -531,24 +531,78 @@ body.sidetight #heatBar,body.sidetight #lbList{display:none!important}
 body.sidehide #side{display:none!important}
 body.feedhide #feed{display:none!important}
 @media (max-height:720px){ #sheet{padding:12px!important;gap:10px!important} .rtile b{display:none} .rtile{padding:4px 1px} #sheet .tabs{padding-bottom:6px!important} #sheet .hint{font-size:11.5px;line-height:1.3} }
+/* ---- compact v15: less chrome, more map ---- */
+#hud{left:calc(var(--sal) + 8px)!important;right:calc(var(--sar) + 8px)!important;top:calc(var(--sat) + 6px)!important;gap:0!important;padding:2px 2px 2px 4px;align-items:stretch}
+#hud .stat{background:none!important;box-shadow:none!important;padding:4px 8px!important;gap:6px!important;min-height:0;border-right:2px solid var(--pf)!important;text-align:left;justify-content:flex-start}
+#hud .stat:active{transform:none}
+#hud .stat svg{width:15px;height:15px}
+#hud .stat b{font-size:15px!important;line-height:1.1}
+#hud .stat small{font-size:10px!important;line-height:1.15}
+#menuBtn{width:40px!important;background:none!important;box-shadow:none!important;min-height:0}
+.bar.split{display:flex;height:4px;margin:2px 0 1px}
+.bar.split i{background:#4fb3ff!important;background-image:none!important;height:100%}
+.bar.split em{display:block;background:#ffd34e;height:100%}
+#lbHead{min-height:32px!important;padding:4px 10px!important;gap:6px!important;justify-content:flex-start!important}
+#lb{min-width:0!important}
+#layerBtn{min-height:32px!important;padding:0 10px!important}
+#status .chip{font-size:9px!important;padding:2px 6px!important}
+.alert{padding:4px 8px!important;font-size:11px!important}
+#ctl{padding:2px 8px 8px!important;gap:8px!important}
+#ctl.min .timerow{display:flex!important}
+#ctlHandle{min-height:16px!important;margin-bottom:-6px!important}
+.timerow{gap:10px}
+#ctlMini{flex:1;min-height:34px!important;justify-content:flex-start!important;padding:0 10px;font:700 13px var(--mono)}
+#speed button{min-height:28px!important;padding:2px 8px!important;font-size:12px}
+#date{font-size:11px!important}
+.dock{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:6px!important;row-gap:6px!important}
+.dock button{min-height:44px!important;padding:3px 0!important;flex-direction:column!important;gap:2px!important}
+.dock button svg{width:18px!important;height:18px!important}
+.dock button span:not(.mini){font-size:9px!important;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;max-width:100%}
+.dock button small{display:none!important}
+.dock .mini{width:70%!important;flex-basis:auto!important;height:2px}
+.dock .dot{top:3px;right:4px;width:6px;height:6px}
+/* see-through pop-ups */
+#prompt,#eventCard,#pop,#feed div{background:rgba(14,20,34,.62)!important;background-image:none!important;-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important}
+#prompt,#eventCard{width:min(420px,calc(100% - 28px))!important}
+#eventCard b{font-size:16px!important;padding:8px 14px 0!important}
+#eventCard p{font-size:12.5px!important;padding:2px 14px 0!important}
+#eventCard .row,#prompt .row{padding:8px 14px 12px!important}
+#eventCard small,#prompt::before{padding:4px 12px!important;opacity:.92}
+#prompt>p{padding:10px 14px 2px!important;font-size:13.5px!important}
+#prompt .row button,#eventCard .row button{min-height:34px}
+#toast{background:rgba(255,211,78,.86)!important}
+.alert{background:rgba(60,12,10,.6)!important}
+#ctl.min .scope{display:none!important}
+#armySub i{font-style:normal}#armySub .ar{color:#7cc6ff}#armySub .wk{color:#ffd34e}
+.dock button span:not(.mini){font-size:8.5px!important}
+/* folded: just the tab bar, with the attack share as its first button */
+#ctl.min{padding:6px 8px 8px!important;flex-direction:row!important;align-items:stretch;gap:6px!important}
+#ctl.min #ctlHandle,#ctl.min #speed,#ctl.min #date,#ctl.min .slider,#ctl.min .scope{display:none!important}
+#ctl.min .timerow{flex:none;display:flex!important}
+#ctl.min #ctlMini{flex:none;width:44px;min-height:44px!important;padding:0!important;justify-content:center!important;font-size:11px;flex-direction:column}
+#ctl.min .dock{flex:1}
+#ctl.min #ops{display:none!important}
+.alert.threat{background:rgba(70,48,6,.6)!important;box-shadow:0 0 0 2px #ffd34e,0 5px 0 2px #2a1d02!important;color:#ffe9a8;min-height:0;font:500 11px var(--display);padding:4px 8px!important}
+#ctl.min #ctlMini .amt{display:none}
+#ctl.min #miniAtk{display:flex;flex-direction:column;align-items:center;gap:2px}
 #sheet.fit{max-height:calc(100% - var(--sat) - var(--sab) - 110px)}
 </style>
 </head>
 <body>
 <canvas id="cv" aria-label="World map"></canvas>
 
-<div id="hud" class="hide">
-  <div class="stat glass" title="Gold"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/></svg><div><b id="gold">0</b><small id="goldRate">+0/s</small></div></div>
-  <div class="stat glass" title="Army, workers, and how full your population is"><svg viewBox="0 0 24 24" fill="none" stroke="#4fb3ff" stroke-width="2" stroke-linecap="round"><path d="M5 19l9-9M14 4l6 6-4 1-3-3zM4 20l2-2"/><path d="M15 15l4 4"/></svg><div><b id="army">0</b><small id="armySub">army</small><div class="bar"><i id="popBar"></i></div></div></div>
-  <div class="stat glass" title="Your share of the world's land"><svg viewBox="0 0 24 24" fill="none" stroke="#5fd08a" stroke-width="2" stroke-linecap="round"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg><div><b id="land">0%</b><small id="rank">—</small></div></div>
-  <button id="menuBtn" class="glass" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+<div id="hud" class="hide glass">
+  <div class="stat" title="Gold"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/></svg><div><b id="gold">0</b><small id="goldRate">+0/s</small></div></div>
+  <button class="stat" id="popStat" title="Population: army and workers. Tap to change the split"><svg viewBox="0 0 24 24" fill="none" stroke="#4fb3ff" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11a3 3 0 1 0 0-6M17 14c2.5.6 4 3 4 6"/></svg><div><b id="army">0</b><div class="bar split"><i id="popBar"></i><em id="popBar2"></em></div><small id="armySub">army</small></div></button>
+  <div class="stat" title="Your share of the world's land"><svg viewBox="0 0 24 24" fill="none" stroke="#5fd08a" stroke-width="2" stroke-linecap="round"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg><div><b id="land">0%</b><small id="rank" class="hide"></small></div></div>
+  <button id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
 </div>
 
 <div id="side" class="hide">
   <div class="leftcol"><div id="status" class="chips"></div><div id="alerts"></div></div>
   <div class="rcol">
-    <div id="lb" class="glass"><button id="lbHead" aria-expanded="false"><span>Leaderboard</span><b id="lbMe">—</b></button><ol id="lbList" class="hide"></ol></div>
-    <button id="layerBtn" class="glass" aria-label="Show resources" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>Resources</span></button>
+    <div id="lb" class="glass"><button id="lbHead" aria-expanded="false" aria-label="Leaderboard"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><b id="lbMe">—</b></button><ol id="lbList" class="hide"></ol></div>
+    <button id="layerBtn" class="glass" aria-label="Show resources" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/></svg></button>
     <div id="heatBar" class="glass hide" role="group" aria-label="Resource heat map"></div>
   </div>
 </div>
@@ -558,11 +612,11 @@ body.feedhide #feed{display:none!important}
 <div id="claimBar" class="glass hide"><div><b id="claimTxt">Tap provinces</b><small id="claimOdds"></small></div><div class="row"><button id="claimErase">Clear</button><button id="claimCancel">Cancel</button><button id="claimDone" class="primary">Negotiate</button></div></div>
 <div id="ctl" class="glass hide">
   <button id="ctlHandle" aria-label="Collapse controls" aria-expanded="true"><i></i></button>
-  <button id="ctlMini" class="hide" aria-label="Show controls"><span id="miniAtk">30%</span><span id="miniSp">1×</span><span id="miniDate" class="num">—</span></button>
   <div class="slider"><label for="atk"><span>Send in attacks</span><b id="atkLbl">30%</b></label><input id="atk" type="range" min="5" max="100" step="5" value="30"></div>
   <div class="seg scope" id="scope" role="group" aria-label="Attack scope"><button data-sc="full" aria-pressed="true">Push on</button><button data-sc="local" aria-pressed="false">Only this area</button></div>
   <div class="slider"><label for="ratio"><span>Army vs. workers</span><b id="ratioLbl">60% army</b></label><input id="ratio" type="range" min="10" max="90" step="5" value="60"></div>
   <div class="row timerow">
+    <button id="ctlMini" aria-label="Attack size and army split"><span id="miniAtk">30%</span><span id="miniSp" class="hide"></span><span id="miniDate" class="hide"></span></button>
     <div class="seg" id="speed" role="group" aria-label="Game speed"><button data-sp="0" aria-label="Pause"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button><button data-sp="1">1×</button><button data-sp="2">2×</button><button data-sp="4">4×</button></div>
     <b id="date" class="num">—</b>
   </div>
@@ -2127,8 +2181,7 @@ function aiMind(p){ if (p.mind) return p.mind; const L = leaderOf(p), D = DIFF[G
   p.mind = { aggr, need:D.agg / Math.sqrt(aggr), calm:D.peace * (0.8 + rnd() * 2.4) / aggr }; return p.mind; }
 // troops a nation's allies could send to help it
 const allyHelp = q => [...q.allies].reduce((s, i) => s + (P[i].alive ? P[i].troops * 0.3 : 0), 0);
-function warnPlan(p, h){ const lead = h.n.embassy ? "Your embassy reports: " : "Scouts report: "; if (h.id !== G.human) return noteTo(h, lead + p.name + " is massing troops on your border", "war"); note(lead + p.name + " is massing troops on your border", "war"); SFX.play("alert", 300);
-  if (!G.prompt) offerPrompt("<b>" + esc(p.name) + "</b> is massing troops on your border. " + esc(leaderName(p)) + " looks ready for war.", "Prepare", "Talk to them", () => openSheet({ kind:"talk", d:p.id }), null); }
+function warnPlan(p, h){ const lead = h.n.embassy ? "Your embassy reports: " : "Scouts report: "; if (h.id !== G.human) return noteTo(h, lead + p.name + " is massing troops on your border", "war"); SFX.play("alert", 300); haptic("light"); if (p.plan) p.plan.warned = true; }
 function suePeace(p, q){ if (q.human){ if (G.prompt) return; offerPrompt("<b>" + esc(leaderName(p)) + "</b> of " + esc(p.name) + " asks for peace" + (p.gold > 100e3 ? " and offers " + fmt(Math.round(p.gold * 0.3 / 1000) * 1000) + " gold" : "") + ".", "Fight on", "Accept peace", () => { const g = Math.round(p.gold * 0.3 / 1000) * 1000; p.gold -= g; q.gold += g; makePeace(p, q); }, () => relAdd(p.id, q.id, -5)); }
   else if (rnd() < 0.5) makePeace(p, q); }
 function aiThink(p){ const D = DIFF[G.diff], mx = maxPop(p);
@@ -3526,14 +3579,17 @@ const UI = { atk:30, toastT:0, lbOpen:false, sheet:null, bcat:"Economy", ntab:"o
     const bb = box.querySelector("[data-boats]"); if (bb) bb.textContent = boats.length + " · " + fmt(boats.reduce((s, b) => s + b.troops, 0)); },
   hud(){ const h = me(); if (!h) return; ensure(h); const mx = maxPop(h), pop = h.troops + h.workers;
     $("gold").textContent = fmt(h.gold); $("goldRate").textContent = (G.camp && G.camp.currency ? G.camp.currency.toLowerCase() + " +" : "+") + fmt(goldRate(h) * 10) + "/s";
-    $("army").textContent = fmt(h.troops); $("armySub").textContent = fmt(h.workers) + " workers"; $("popBar").style.width = Math.min(100, pop / mx * 100) + "%";
+    $("army").textContent = fmt(pop); $("armySub").innerHTML = '<i class="ar">' + fmt(h.troops) + '</i> <i class="wk">' + fmt(h.workers) + "</i>"; $("popBar").style.width = Math.min(100, h.troops / mx * 100) + "%"; $("popBar2").style.width = Math.min(100, h.workers / mx * 100) + "%";
     const alive = P.filter(p => p.alive).sort((a, b) => b.tiles - a.tiles), rank = alive.indexOf(h) + 1;
-    $("land").textContent = pct(h.tiles / LAND * 100); $("rank").textContent = h.alive ? "#" + rank + " of " + alive.length + (REAL() ? " · " + stabWord(h.stab ?? 65) : "") : "Defeated"; $("lbMe").textContent = h.alive ? "You #" + rank : "—";
+    $("land").textContent = pct(h.tiles / LAND * 100); $("lbMe").textContent = h.alive ? "#" + rank + " of " + alive.length : "Out"; if (REAL() !== !$("rank").classList.contains("hide")) $("rank").classList.toggle("hide", !REAL()); if (REAL()) $("rank").textContent = stabWord(h.stab ?? 65);
     $("date").textContent = $("miniDate").textContent = fmtDay(curDay()); $("miniSp").textContent = G.speed ? G.speed + "×" : "Paused";
     if (UI.lbOpen){ const top = alive.slice(0, 8); if (rank > 8) top.push(h);
       const html = top.map(p => '<li class="' + (p === h ? "me" : "") + '" data-p="' + p.id + '"><span class="num">' + (alive.indexOf(p) + 1) + '</span><i style="background:rgb(' + p.col.join(",") + ')"></i><span>' + esc(p.name) + "</span><em>" + pct(p.tiles / LAND * 100) + "</em></li>").join("");
       if ($("lbList")._h !== html){ $("lbList")._h = html; $("lbList").innerHTML = html; } }
-    const al = []; G.attacks.forEach(A => { if (A.d === h.id && !A.done) al.push('<div class="alert">' + esc(P[A.a].name) + " attacking <b>" + fmt(A.troops) + "</b></div>"); });
+    const al = [], byA = new Map(); G.attacks.forEach(A => { if (A.d === h.id && !A.done){ const x = byA.get(A.a) || [0, 0]; x[0]++; x[1] += A.troops; byA.set(A.a, x); } });
+    // nations getting ready to attack you: a small badge, tap it to talk them down
+    for (const q of P) if (q.alive && q.plan && q.plan.q === h.id && q.plan.warned && !byA.has(q.id)) al.push('<button class="alert threat" data-threat="' + q.id + '">' + esc(q.name) + " <b>massing</b></button>");
+    for (const [a, [n, tr]] of byA) al.push('<div class="alert">' + esc(P[a].name) + (n > 1 ? " ×" + n : "") + " <b>" + fmt(tr) + "</b></div>");
     G.boats.forEach(b => { if (!b.done && owner[b.land] === h.id + 1) al.push('<div class="alert boat">' + (b.air ? "Airdrop" : "Boat") + " from " + esc(P[b.a].name) + " <b>" + fmt(b.troops) + "</b></div>"); });
     G.missiles.forEach(m => { if (owner[m.to] === h.id + 1) al.push('<div class="alert">Incoming ' + NUKE[m.kind].name.toLowerCase() + " from " + esc(P[m.a].name) + "</div>"); });
     const ah = al.slice(0, 4).join(""); if ($("alerts")._h !== ah){ $("alerts")._h = ah; $("alerts").innerHTML = ah; }
@@ -3541,7 +3597,7 @@ const UI = { atk:30, toastT:0, lbOpen:false, sheet:null, bcat:"Economy", ntab:"o
     if (h.rs){ const sh = RK.filter((r, i) => r !== "gold" && !RDEF[r].lux && h.rs.need[i] && h.rs.sat[i] < 0.6); if (sh.length) st.push('<span class="chip crisis" data-open="res">Short of ' + sh.map(r => resIco(r)).join(" ") + "</span>"); }
     if (G.camp){ const pr = G.camp.objectives.filter(o => o.primary), d = pr.filter(o => G.cs.done[o.id]).length; st.push('<span class="chip goal" data-open="goals">Goals ' + d + "/" + pr.length + "</span>"); }
     const sh = st.join(""); if ($("status")._h !== sh){ $("status")._h = sh; $("status").innerHTML = sh; $("status").querySelectorAll("[data-open]").forEach(c => c.onclick = () => { if (c.dataset.open === "res"){ UI.ttab = "res"; return openTrade(); } UI.ntab = c.dataset.open === "goals" ? "goals" : "overview"; openNation(); }); }
-    $("atkLbl").textContent = UI.atk + "% · " + fmt(sendAmt()); $("miniAtk").innerHTML = SVG_SWORD + UI.atk + "% · " + fmt(sendAmt());
+    $("atkLbl").textContent = UI.atk + "% · " + fmt(sendAmt()); $("miniAtk").innerHTML = SVG_SWORD + "<span>" + UI.atk + '%</span><span class="amt"> · ' + fmt(sendAmt()) + "</span>";
     const cur = h.res.cur; $("resBar").style.width = cur ? Math.min(100, (h.res.prog[cur] || 0) / TK[cur].cost * 100) + "%" : "0%";
     $("resDot").classList.toggle("hide", !!cur || !TECH.some(t => canResearch(h, t.id)));
     $("tradeCnt").textContent = myRoutes(h).length + " of " + h.slots;
@@ -3556,15 +3612,18 @@ const UI = { atk:30, toastT:0, lbOpen:false, sheet:null, bcat:"Economy", ntab:"o
 function toast(m){ const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(UI.toastT); UI.toastT = setTimeout(() => t.classList.remove("on"), 2400); }
 function note(m, kind){ if (!G) return; const f = $("feed"), d = document.createElement("div"); d.textContent = m; if (kind) d.className = kind; f.prepend(d);
   while (f.children.length > 2) f.lastChild.remove(); setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 700); }, 3500); }
-function showEvent(eyebrow, title, text, quiet){ $("evEyebrow").textContent = eyebrow; $("evTitle").textContent = title; $("evText").textContent = text; $("eventCard").classList.remove("hide");
+function showEvent(eyebrow, title, text, quiet){ if (quiet && G){ note(eyebrow.split(" · ")[0] + ": " + title, "gold"); if (/^Achievement/.test(eyebrow)) SFX.play("win", 0); return; } $("evEyebrow").textContent = eyebrow; $("evTitle").textContent = title; $("evText").textContent = text; $("eventCard").classList.remove("hide");
   if (!quiet){ SFX.play("ally", 0); haptic("medium"); } clearTimeout(UI.evT); UI.evT = setTimeout(() => $("eventCard").classList.add("hide"), quiet ? 9000 : 16000); }
 $("evOk").onclick = () => { $("eventCard").classList.add("hide"); clearTimeout(UI.evT); };
 function placeFeed(){ const c = $("ctl").getBoundingClientRect(); const side = c.left > VW * 0.4; $("feed").style.bottom = side ? "calc(var(--sab) + 12px)" : (VH - c.top + SH + GAP) + "px"; uiPads(); if (typeof layoutStack === "function") layoutStack(); }
 // how much of the screen the HUD and control panel cover, so the camera can show the map edges above them
 function uiPads(){ const c = $("ctl"), hud = $("hud"); const ch = c.classList.contains("hide") ? 0 : VH - c.getBoundingClientRect().top + 8, side = c.getBoundingClientRect().left > VW * 0.4;
   PAD.b = side ? 12 : ch; PAD.t = hud ? hud.getBoundingClientRect().bottom + 8 : 0; }
-function setCtlMin(on){ SET.ctlMin = on; saveSet(); $("ctl").classList.toggle("min", on); $("ctlMini").classList.toggle("hide", !on); $("ctlHandle").setAttribute("aria-expanded", !on); $("ctlHandle").setAttribute("aria-label", on ? "Show controls" : "Collapse controls"); placeFeed(); haptic("light"); }
-$("ctlHandle").onclick = () => setCtlMin(!SET.ctlMin); $("ctlMini").onclick = () => setCtlMin(false);
+function setCtlMin(on){ SET.ctlMin = on; saveSet(); $("ctl").classList.toggle("min", on); $("ctlHandle").setAttribute("aria-expanded", !on); $("ctlHandle").setAttribute("aria-label", on ? "Show controls" : "Collapse controls"); placeFeed(); haptic("light"); }
+$("ctlHandle").onclick = () => setCtlMin(!SET.ctlMin); $("ctlMini").onclick = () => setCtlMin(!SET.ctlMin);
+$("alerts").onclick = e => { const b = e.target.closest("[data-threat]"); if (!b) return; const q = P[+b.dataset.threat]; if (!q) return; haptic("light"); UI.talkReply = null; openSheet({ kind:"talk", d:q.id }); };
+$("popStat").onclick = () => { haptic("light"); setCtlMin(false); };
+if (SET.uiv !== 15){ SET.uiv = 15; SET.ctlMin = true; saveSet(); }
 { let y0 = null; $("ctl").addEventListener("touchstart", e => { y0 = e.touches[0].clientY; }, { passive:true }); $("ctl").addEventListener("touchend", e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; if (dy > 40 && !SET.ctlMin) setCtlMin(true); else if (dy < -40 && SET.ctlMin) setCtlMin(false); }, { passive:true }); }
 setTimeout(() => setCtlMin(!!SET.ctlMin), 0);
 function slider(el){ const v = (el.value - el.min) / (el.max - el.min) * 100; el.style.setProperty("--p", v + "%"); }
