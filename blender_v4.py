@@ -1450,7 +1450,70 @@ def res_rare():
     for k, (x, y, h, r, t) in enumerate([(0, 0, 0.9, 0.12, 0), (0.15, 0.05, 0.6, 0.09, 0.3), (-0.15, 0.05, 0.65, 0.09, -0.3), (0.05, -0.15, 0.5, 0.08, 0.25), (-0.05, 0.18, 0.45, 0.07, -0.25)]):
         o = lathe(x, y, 0, [(r, 0), (r, h * 0.8), (0.0, h)], C["crystal"], 6, sm=False); o.rotation_euler = (t, t * 0.5, k)
     blob(0, 0, 0, 0.28, C["rock"], 2, 4, 1.2, 1.2, 0.35)
-RESICONS = {"grain": res_grain, "timber": res_timber, "iron": res_iron, "coal": res_coal, "oil": res_oil, "gold": res_gold, "uranium": res_uranium, "rare": res_rare}
+def res_spices():
+    for k, (x, y, col) in enumerate([(-0.28, -0.1, (0.85, 0.35, 0.08)), (0.25, -0.15, (0.75, 0.12, 0.08)), (0.0, 0.25, (0.95, 0.75, 0.15))]):
+        m = mat("spice%d" % k, col, rough=0.9); sack = mat("sack", (0.72, 0.6, 0.42), rough=0.95)
+        lathe(x, y, 0, [(0.18, 0), (0.22, 0.12), (0.22, 0.32), (0.2, 0.38), (0.0, 0.38)], sack, 28)
+        lathe(x, y, 0.36, [(0.19, 0), (0.12, 0.1), (0.0, 0.14)], m, 28)
+    for k in range(9):
+        a = k * 0.7; ball(0.42 + math.cos(a) * 0.08, 0.3 + math.sin(a) * 0.08, 0.04, 0.035, mat("pepper", (0.12, 0.08, 0.06), rough=0.8), seg=10)
+def res_fish():
+    scale = mat("fishscale", (0.55, 0.68, 0.78), metal=0.6, rough=0.35); fin = mat("fin", (0.3, 0.45, 0.6), rough=0.5)
+    poly([(-0.62, -0.5), (0.62, -0.5), (0.62, 0.55), (-0.62, 0.55)], 0, 0, -0.02, 0.06, mat("ice", (0.82, 0.9, 0.96), rough=0.25), bv=0.02)
+    for k, (x, y, z, a, sc) in enumerate([(-0.08, -0.18, 0.16, 0.25, 1.0), (0.18, 0.26, 0.14, -0.5, 0.8)]):
+        o = ball(x, y, z, 0.2 * sc, scale, 2.0, 0.75, 0.8, seg=28); o.rotation_euler = (0, 0, a)
+        tx, ty = x - math.cos(a) * 0.38 * sc, y - math.sin(a) * 0.38 * sc
+        poly([(0.05, 0), (-0.2, 0.17), (-0.2, -0.17)], tx, ty, z - 0.02 * sc, 0.04, fin, a, sc, bv=0.01)
+        poly([(0.12, 0), (-0.12, 0.0), (0, 0.001)], x, y, z + 0.14 * sc, 0.1, fin, a, sc)
+        ball(x + math.cos(a) * 0.3 * sc - math.sin(a) * 0.06, y + math.sin(a) * 0.3 * sc + math.cos(a) * 0.06 * 0, z + 0.05, 0.03, mat("eye", (0.02, 0.02, 0.02), rough=0.2), seg=10)
+def res_cotton():
+    stem = mat("stem", (0.35, 0.25, 0.15), rough=0.8); boll = mat("boll", (0.97, 0.97, 0.95), rough=1.0)
+    for k, (x, y, h) in enumerate([(0, 0, 0.75), (0.28, -0.15, 0.5), (-0.25, 0.12, 0.55)]):
+        beam((x, y, 0), (x, y, h), 0.04, stem, 6)
+        for j in range(5): a = j * 1.26; blob(x + math.cos(a) * 0.1, y + math.sin(a) * 0.1, h + 0.05, 0.13, boll, 2, k * 7 + j)
+        for j in range(4): a = j * PI / 2 + 0.4; o = cone(x + math.cos(a) * 0.08, y + math.sin(a) * 0.08, h - 0.08, 0.05, 0.1, mat("leafc", (0.25, 0.4, 0.15)), v=3)
+def res_copper():
+    cu = mat("cuore", (0.78, 0.42, 0.22), metal=1.0, rough=0.3); ver = mat("verdigris", (0.3, 0.65, 0.55), rough=0.8)
+    for (x, y, z) in [(-0.2, 0, 0), (0.2, 0, 0), (0, 0, 0.16)]:
+        poly([(-0.28, -0.12), (0.28, -0.12), (0.26, 0.12), (-0.26, 0.12)], x, y, z, 0.15, cu, 0.4, 1.0, bv=0.03)
+    blob(0.38, -0.32, 0.08, 0.16, ver, 2, 3, 1.2, 1.0, 0.7); blob(-0.4, 0.3, 0.06, 0.12, cu, 2, 5)
+def res_rubber():
+    bark = mat("rbark", (0.5, 0.42, 0.32), rough=0.9); latex = mat("latex", (0.96, 0.94, 0.86), rough=0.3)
+    cyl(0, 0.1, 0, 0.14, 1.0, bark, v=24)
+    for k in range(5): torus(0, 0.1, 0.3 + k * 0.06, 0.145, 0.008, mat("cut", (0.85, 0.82, 0.7)))
+    cyl(0.17, -0.05, 0.22, 0.09, 0.12, mat("cup", (0.45, 0.3, 0.2), rough=0.7), v=24); cyl(0.17, -0.05, 0.31, 0.08, 0.02, latex, v=24)
+    for k, (x, y) in enumerate([(-0.3, -0.3), (0.35, -0.3), (0.05, -0.42)]):
+        torus(x, y, 0.07, 0.11, 0.06, mat("tyre", (0.08, 0.08, 0.09), rough=0.6))
+    for k in range(6): a = k * 1.05; cone(math.cos(a) * 0.3, 0.1 + math.sin(a) * 0.3, 1.0, 0.18, 0.08, mat("rleaf", (0.18, 0.45, 0.2)), v=3)
+def res_silver():
+    ag = mat("silverm", (0.85, 0.87, 0.9), metal=1.0, rough=0.18)
+    for (x, y, z) in [(-0.2, 0, 0), (0.2, 0, 0), (0, 0, 0.16)]:
+        poly([(-0.28, -0.12), (0.28, -0.12), (0.28, 0.12), (-0.28, 0.12)], x, y, z, 0.15, ag, 0.4, 1.0, bv=0.03)
+    for k in range(4): cyl(0.42, -0.3, k * 0.045, 0.13, 0.04, ag, v=36)
+def res_diamonds():
+    gem = mat("diamond", (0.82, 0.95, 1.0), rough=0.02, alpha=0.75, coat=1.0); rock = mat("kimber", (0.25, 0.27, 0.3), rough=0.9)
+    o = lathe(0, 0, 0.05, [(0.0, 0), (0.42, 0.42), (0.3, 0.56), (0.0, 0.56)], gem, 8, sm=False)
+    o = lathe(0.45, -0.25, 0.0, [(0.0, 0), (0.18, 0.18), (0.13, 0.24), (0.0, 0.24)], gem, 8, sm=False)
+    blob(-0.4, 0.25, 0.0, 0.2, rock, 2, 6, 1.2, 1.1, 0.6)
+def res_gas():
+    tank = mat("gastank", (0.92, 0.92, 0.9), metal=0.3, rough=0.35)
+    ball(0, 0.05, 0.42, 0.36, tank, seg=32)
+    for k in range(4): a = k * PI / 2 + PI / 4; beam((math.cos(a) * 0.3, 0.05 + math.sin(a) * 0.3, 0), (math.cos(a) * 0.26, 0.05 + math.sin(a) * 0.26, 0.4), 0.025, mat("legs", (0.3, 0.3, 0.32), metal=0.8), 6)
+    cyl(0.4, -0.3, 0, 0.04, 0.5, mat("pipe", (0.85, 0.65, 0.1), metal=0.5, rough=0.4), v=12)
+    cone(0.4, -0.3, 0.5, 0.11, 0.34, mat("flame", (0.3, 0.55, 1.0), emit=(0.35, 0.6, 1.0), estr=12.0), v=16)
+    torus(0, 0.05, 0.42, 0.362, 0.03, mat("gasband", (0.25, 0.45, 0.85), rough=0.4))
+def res_lithium():
+    cell = mat("cellbody", (0.2, 0.75, 0.5), rough=0.35, coat=0.6); cap = mat("cellcap", (0.8, 0.8, 0.82), metal=1.0, rough=0.25)
+    for k, (x, y) in enumerate([(-0.17, 0), (0.17, 0)]):
+        cyl(x, y, 0, 0.15, 0.7, cell, v=32, bv=0.01); cyl(x, y, 0.7, 0.15, 0.03, cap, v=32); cyl(x, y, 0.73, 0.06, 0.04, cap, v=24)
+        box(x, y - 0.151, 0.35, 0.08, 0.005, 0.14, mat("bolt", (0.98, 0.95, 0.3), emit=(0.98, 0.9, 0.2), estr=1.5))
+    blob(0.42, -0.35, 0.0, 0.14, mat("lisalt", (0.92, 0.94, 0.96), rough=0.6), 2, 9, 1.3, 1.0, 0.5)
+def res_marble():
+    mb = noisy("marble", (0.82, 0.8, 0.78), var=0.3, scale=5.0, rough=0.3, bump=0.05)
+    box(0, 0, 0, 0.75, 0.5, 0.42, mb, bv=0.03); box(0.12, 0.05, 0.42, 0.42, 0.34, 0.3, mb, bv=0.03)
+    cyl(-0.45, -0.32, 0, 0.08, 0.6, mb, v=16)
+RESICONS = {"grain": res_grain, "timber": res_timber, "iron": res_iron, "coal": res_coal, "oil": res_oil, "gold": res_gold, "uranium": res_uranium, "rare": res_rare,
+            "spices": res_spices, "fish": res_fish, "cotton": res_cotton, "copper": res_copper, "rubber": res_rubber, "silver": res_silver, "diamonds": res_diamonds, "gas": res_gas, "lithium": res_lithium, "marble": res_marble}
 
 # ======================================================================= render
 def setup_scene(res=512):

@@ -6,7 +6,7 @@ types = [('city',3),('factory',3),('bank',3),('hospital',3),('univ',3),('techhub
          ('farm',3),('lumber',3),('mine',3),('oilwell',3),('nuclear',2),('fin',2),('silicon',2),('steel',2),('petro',2),('temple',2),('terraces',2),('reserve',2),('hacienda',2),('shipyard',2),('fortress',2)]
 keys = [f'{t}_{L}' for t, n in types for L in range(1, n + 1)]
 units = 'truck tank destroyer carrier heli fighter bomber artillery sam sub battleship drone missile landing blackhawk hyper'.split()
-res = 'grain timber iron coal oil gold uranium rare'.split()
+res = 'grain timber iron coal oil gold uranium rare spices fish cotton copper rubber silver diamonds gas lithium marble'.split()
 BW, BH = 192, 184
 def pack(imgs, cw, ch, crop, q=86):
     at = Image.new('RGBA', (cw * len(imgs), ch), (0, 0, 0, 0))
