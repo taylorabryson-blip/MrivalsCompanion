@@ -463,7 +463,7 @@ input[type=range]::-webkit-slider-thumb{border-radius:0;width:20px;height:26px;m
 #heatBar{flex-wrap:wrap;overflow:visible!important}
 button small,.actions button span small,.stance button small,.rowcard small,.tnode small,.tech small,.bld small{font-family:var(--font)!important}
 .stat small{font-family:var(--display)!important;letter-spacing:0}
-#sheet{max-height:min(80%,calc(100% - var(--sat) - var(--sab) - 84px))!important}
+
 .resgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .rtile{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 1px 4px;min-height:0}
 .rtile .rico{width:30px;height:30px}
@@ -512,6 +512,25 @@ button small,.actions button span small,.stance button small,.rowcard small,.tno
 .slider label span{white-space:nowrap}
 body.client #speed{display:none!important}
 .good small,.danger small,.primary small,.actions button.good span small,.actions button.danger span small{color:rgba(0,0,0,.68)!important}
+/* layout: spacing that respects pixel frames (3px border + 6px drop shadow) */
+#hud{gap:12px!important}
+#side{gap:14px!important}
+.rcol{gap:14px!important}
+.leftcol{gap:12px!important}
+#alerts{gap:10px!important}
+#status.chips{gap:8px!important}
+#feed{gap:8px!important}
+#toast,#pop,#prompt,#eventCard{top:auto;bottom:auto;transition:opacity .2s}
+#pop{transform:translateX(-50%) scale(.7);transform-origin:50% 100%}
+#pop.on{transform:translateX(-50%) scale(1)}
+#prompt,#eventCard{z-index:13}
+body.sheetopen #side,body.sheetopen #feed,body.sheetopen #ctl{display:none!important}
+body.dialog #sheet{display:none!important}
+body.stacked #feed{display:none!important}
+body.sidetight #heatBar,body.sidetight #lbList{display:none!important}
+body.sidehide #side{display:none!important}
+body.feedhide #feed{display:none!important}
+@media (max-height:720px){ #sheet{padding:12px!important;gap:10px!important} .rtile b{display:none} .rtile{padding:4px 1px} #sheet .tabs{padding-bottom:6px!important} #sheet .hint{font-size:11.5px;line-height:1.3} }
 #sheet.fit{max-height:calc(100% - var(--sat) - var(--sab) - 110px)}
 </style>
 </head>
@@ -3540,7 +3559,7 @@ function note(m, kind){ if (!G) return; const f = $("feed"), d = document.create
 function showEvent(eyebrow, title, text, quiet){ $("evEyebrow").textContent = eyebrow; $("evTitle").textContent = title; $("evText").textContent = text; $("eventCard").classList.remove("hide");
   if (!quiet){ SFX.play("ally", 0); haptic("medium"); } clearTimeout(UI.evT); UI.evT = setTimeout(() => $("eventCard").classList.add("hide"), quiet ? 9000 : 16000); }
 $("evOk").onclick = () => { $("eventCard").classList.add("hide"); clearTimeout(UI.evT); };
-function placeFeed(){ const c = $("ctl").getBoundingClientRect(); const side = c.left > VW * 0.4; $("feed").style.bottom = side ? "calc(var(--sab) + 12px)" : (VH - c.top + 8) + "px"; uiPads(); }
+function placeFeed(){ const c = $("ctl").getBoundingClientRect(); const side = c.left > VW * 0.4; $("feed").style.bottom = side ? "calc(var(--sab) + 12px)" : (VH - c.top + SH + GAP) + "px"; uiPads(); if (typeof layoutStack === "function") layoutStack(); }
 // how much of the screen the HUD and control panel cover, so the camera can show the map edges above them
 function uiPads(){ const c = $("ctl"), hud = $("hud"); const ch = c.classList.contains("hide") ? 0 : VH - c.getBoundingClientRect().top + 8, side = c.getBoundingClientRect().left > VW * 0.4;
   PAD.b = side ? 12 : ch; PAD.t = hud ? hud.getBoundingClientRect().bottom + 8 : 0; }
@@ -3714,6 +3733,51 @@ UI.refreshSheet = function(force){ const r = sheetHTML(); if (!r) return closeSh
   if (force || s._sig !== r.html){ s._sig = r.html; s.innerHTML = r.html; s.classList.remove("hide"); bindSheet(); fitSheet(s); }
   s.querySelectorAll("[data-live]").forEach(el => { const v = r.live[el.dataset.live]; if (v != null && el.textContent !== v) el.textContent = v; });
   s.querySelectorAll("[data-livew]").forEach(el => { const v = r.live[el.dataset.livew]; if (v != null) el.style.width = v; }); };
+
+/* ---- layout: every panel gets its own space; nothing sits on top of anything else ----
+   Bottom panel (controls, sheet, claim bar or banner) is the base. Prompts, event cards, toasts and
+   results stack above it with a gap. If the stack reaches the side column, the side column folds away. */
+const STACK = ["prompt", "eventCard", "toast", "pop"], GAP = 14, SH = 9;   // SH: pixel frame + drop shadow below a panel
+const shown = id => { const el = $(id); if (!el || el.classList.contains("hide")) return false; return id === "toast" || id === "pop" ? el.classList.contains("on") : true; };
+let layQ = 0, sabPx = 0;
+function layoutStack(){ cancelAnimationFrame(layQ); layQ = requestAnimationFrame(layoutNow); }
+function layoutNow(){ const B = document.body, hud = $("hud"), side = $("side"), ctl = $("ctl"), sheet = $("sheet"), inGame = !!G && !hud.classList.contains("hide");
+  const dlg = shown("prompt") || shown("eventCard"), sheetOn = inGame && shown("sheet");
+  B.classList.toggle("dialog", inGame && dlg); B.classList.toggle("sheetopen", sheetOn && !dlg);
+  const hb = inGame ? hud.getBoundingClientRect().bottom + SH + GAP : 10;
+  side.style.top = hb + "px";
+  { const c0 = ctl.getBoundingClientRect(), sd = shown("ctl") && c0.left > innerWidth * 0.4; side.style.left = sd ? "10px" : ""; side.style.right = sd ? (innerWidth - c0.left + GAP) + "px" : ""; }
+  // sheets leave a strip under the HUD for messages
+  const mh = Math.max(240, innerHeight - hb - 58 - sabPx - 10) + "px"; if (sheet.style.maxHeight !== mh){ sheet.style.maxHeight = mh; if (UI.sheet && sheetOn) fitSheet(sheet); }
+  const cr = ctl.getBoundingClientRect(), ctlOn = shown("ctl") && !B.classList.contains("sheetopen") && cr.height > 0, sideDock = ctlOn && cr.left > innerWidth * 0.4;
+  let base = innerHeight - sabPx - 10 + SH;
+  if (sheetOn && !dlg) base = sheet.getBoundingClientRect().top;
+  else if (shown("claimBar")) base = $("claimBar").getBoundingClientRect().top;
+  else if (shown("banner")) base = $("banner").getBoundingClientRect().top;
+  else if (ctlOn && !sideDock) base = cr.top;
+  // with a sheet open, messages sit in the strip under the HUD instead
+  let y = base - GAP - SH, n = 0; const topMode = sheetOn && !dlg;
+  let ty = hb;
+  for (const id of STACK){ if (!shown(id)) continue; const el = $(id), h = el.offsetHeight;
+    // no room left under the HUD: a passing message gives way rather than covering anything
+    if (!topMode && y - h - SH < hb && n && (id === "toast" || id === "pop")){ el.classList.remove("on"); continue; } n++;
+    if (topMode){ el.style.top = ty + "px"; el.style.bottom = "auto"; ty += h + SH + GAP; }
+    else { el.style.bottom = (innerHeight - y) + "px"; el.style.top = "auto"; y -= h + SH + GAP; }
+    if (sideDock){ el.style.left = "10px"; el.style.right = (innerWidth - cr.left + GAP) + "px"; el.style.transform = "none"; el.style.width = "auto"; } else { el.style.left = el.style.right = el.style.width = el.style.transform = ""; } }
+  B.classList.toggle("stacked", n > 0);
+  // the side column folds away if the stack would reach it
+  B.classList.remove("sidetight", "sidehide", "feedhide"); side.querySelectorAll(".alert").forEach(a => a.style.display = "");
+  const fd = $("feed"); if (ctlOn && !sideDock) fd.style.bottom = (innerHeight - cr.top + SH + GAP) + "px";
+  if (!topMode){ const sb = () => side.getBoundingClientRect().bottom + SH + GAP;
+    let lim = n ? y + SH + GAP : sideDock ? innerHeight - sabPx - 10 : base;
+    // the side column must end above whatever is below it: fold extras, then drop alerts, then the feed, then hide it
+    if (sb() > lim){ B.classList.add("sidetight"); }
+    const al = [...side.querySelectorAll(".alert")]; for (let i = al.length - 1; i >= 1 && sb() > lim; i--) al[i].style.display = "none";
+    if (sb() > lim) B.classList.add("sidehide");
+    if (!n && fd.children.length && !B.classList.contains("sidehide")){ const ft = fd.getBoundingClientRect().top; if (ft < side.getBoundingClientRect().bottom + SH + GAP) B.classList.add("feedhide"); } } }
+{ const pr = document.createElement("div"); pr.style.cssText = "position:fixed;bottom:0;left:0;width:1px;height:env(safe-area-inset-bottom,0px);pointer-events:none;visibility:hidden"; document.body.appendChild(pr); sabPx = pr.offsetHeight;
+  const mo = new MutationObserver(layoutStack); ["sheet","prompt","eventCard","toast","pop","ctl","heatBar","lbList","claimBar","banner","hud","ctlMini","status","alerts","ops"].forEach(id => { const el = $(id); if (el) mo.observe(el, { attributes:true, attributeFilter:["class"], childList:true, subtree:id === "status" || id === "alerts" || id === "ops" }); });
+  addEventListener("resize", layoutStack); setInterval(layoutStack, 1000); }
 // ---- no scrolling: anything too long for the screen turns into pages ----
 UI.pg = {};
 const PAGEABLE = "#nList,.camps,.awgrid,.list,.techs,.timeline,.goals,.ops2,.ttree,.stance,.ordlist,.help,.actions,.kv";
@@ -4081,7 +4145,7 @@ resize(); openStart(); requestAnimationFrame(loop);
 if (BOOT && BOOT.action === "start" && BOOT.ui){ Object.assign(UI, BOOT.ui); setTimeout(begin, 50); }
 else if (BOOT && BOOT.action === "continue") setTimeout(continueGame, 50);
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
-window.WE = { closeSheet, popResult, saveData, loadData, UI, startClaim, claimTap, spawnHuman, RK, RLIST, resStep, satOf, resMul, adminCap, covert, opOdds, exposeOdds, OPS, stabTarget, envoy, TAX, owner, get N(){ return N; }, coast, comp, compSize, RES, buildCost, hostile, nuke, land, build, aiThink, declareWar, get cam(){ return cam; }, ARMS, startArm, airStrike, bombRun, get G(){ return G; }, get P(){ return P; }, tick, aiThink, attack, owner, get LAND(){ return LAND; }, MAPID, startWorld, startFresh, startCampaign, spawnHuman, showGame, me, save, load, lookAt, labels, cam, UI, build, upgrade, nuke, BT, TECH,
+window.WE = { toast, showEvent, askPlayer, note, closeSheet, popResult, saveData, loadData, UI, startClaim, claimTap, spawnHuman, RK, RLIST, resStep, satOf, resMul, adminCap, covert, opOdds, exposeOdds, OPS, stabTarget, envoy, TAX, owner, get N(){ return N; }, coast, comp, compSize, RES, buildCost, hostile, nuke, land, build, aiThink, declareWar, get cam(){ return cam; }, ARMS, startArm, airStrike, bombRun, get G(){ return G; }, get P(){ return P; }, tick, aiThink, attack, owner, get LAND(){ return LAND; }, MAPID, startWorld, startFresh, startCampaign, spawnHuman, showGame, me, save, load, lookAt, labels, cam, UI, build, upgrade, nuke, BT, TECH,
   startResearch, makeRoute, routeCands, ensure, TERR, startProject, lend, embargo, airdrop, PROJECTS, CAMPAIGNS, curDay, fmtDay, tileAt, dependence, repTag, periodic, begin, setMode, HAB, RES, NUKE, fallout, rel, relAdd, allied, ally, jointCandidates, jointCandidatesFor, stepJointNuke, aiNuke, talk, TALK, leaderOf, upgradeMany, myBuildings, spriteAt, openBuildings, openResearch, openSheet, W, powerOf, get scars(){ return G.scars; }, signTreaty, rebuildDmz, stealable, strike, startClaim, coalitionThreat, upriseInfo, halt, reclaim, unrest, stepCoalition, BT, ORD, AK, get claim(){ return G.claim; }, incite, stealTech, makePeace }; 
 
 // ---- war room: posture, fronts, ordnance and defenses in one place ----
