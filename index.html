@@ -617,12 +617,18 @@ body.feedhide #feed{display:none!important}
 #start[data-step="2"] #titleGlobe{display:none}
 @media (max-height:700px){ #titleGlobe{width:96px;height:96px} }
 #intro{position:fixed;inset:0;z-index:40;background:radial-gradient(#0d1a30,#04070d);display:grid;place-items:center;pointer-events:none}
+@keyframes pulse{50%{transform:scale(1.4)}}
+#intro i{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:3px solid #ffd34e;box-shadow:0 0 0 2px #000;opacity:0;animation:pulse 0.6s steps(2) infinite}
 #intro canvas{width:min(70vw,320px);height:min(70vw,320px);image-rendering:pixelated;transition:none}
 .alert.opp{background:rgba(10,60,30,.62)!important;box-shadow:0 0 0 2px #5fd08a,0 5px 0 2px #04200f!important;color:#c8f5d8;font:500 11px var(--display);padding:4px 8px!important;min-height:0;animation:oppPulse 1.2s steps(2) infinite}
 .alert.opp em{font:700 10px var(--mono);font-style:normal;color:#ffd34e}
 @keyframes oppPulse{50%{box-shadow:0 0 0 2px #ffd34e,0 5px 0 2px #04200f}}
 .oppcard{display:flex!important;align-items:center;gap:12px;box-shadow:0 0 0 2px #5fd08a,0 4px 0 2px var(--pd)!important}
 .oppcard>div{flex:1}.oppcard button{flex:none;min-height:38px;padding:0 14px}
+#np{position:fixed;left:50%;transform:translateX(-50%);z-index:12;display:none;align-items:center;gap:10px;padding:6px 14px 6px 10px;min-height:0;max-width:calc(100% - 28px);
+  background:rgba(14,20,34,.72)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-align:left}
+#np.on{display:flex}
+#np b{display:block;font:700 13px var(--display);color:#ffd34e}#np small{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
 #sheet.fit{max-height:calc(100% - var(--sat) - var(--sab) - 110px)}
 </style>
 </head>
@@ -676,6 +682,7 @@ body.feedhide #feed{display:none!important}
 <div id="banner" class="glass hide"></div>
 <div id="toast" role="status"></div>
 <div id="pop" class="pop" role="status"></div>
+<button id="np" aria-live="polite"><svg viewBox="0 0 16 16" width="14" height="14" shape-rendering="crispEdges"><path fill="#ffd34e" d="M6 2h8v2H8v7H7v1H6v1H3v-1H2V10h1V9h3V2zm6 2v6h-1v1h-1v1H7v-1H6v-1h1V9h3V4h2z"/></svg><span><b id="npT"></b><small id="npW"></small></span></button>
 <div id="eventCard" class="glass hide" role="dialog"><small id="evEyebrow"></small><b id="evTitle"></b><p id="evText"></p><div class="row" style="justify-content:flex-end"><button id="evOk" class="primary">Continue</button></div></div>
 
 <div id="start" class="overlay" data-step="1">
@@ -725,7 +732,7 @@ body.feedhide #feed{display:none!important}
       <label class="switchrow" for="setMusic">Music<input type="checkbox" switch id="setMusic"></label>
       <label class="switchrow" for="setHaptic">Haptics<input type="checkbox" switch id="setHaptic"></label>
       <label class="switchrow" for="setShake">Screen shake<input type="checkbox" switch id="setShake"></label>
-      <div class="switchrow">Music style<div class="seg" id="setTrack" role="group" aria-label="Music style"><button data-tr="region">Regional</button><button data-tr="kompa">Kompa</button><button data-tr="calm">Calm</button></div></div>
+      <div class="switchrow">Music style<div class="seg" id="setTrack" role="group" aria-label="Music style"><button data-tr="region">Regional</button><button data-tr="islands">Islands</button><button data-tr="calm">Calm</button></div></div>
       <div class="switchrow">Graphics<div class="seg" id="setGfx" role="group" aria-label="Graphics quality"><button data-g="auto">Auto</button><button data-g="high">High</button><button data-g="low">Low</button></div></div>
       <p class="fine" id="mInstall"></p>
     </div>
@@ -3433,18 +3440,62 @@ function takeOpp(id){ const h = me(), o = (G.opps || []).find(x => x.id === id);
    a Napoleonic march with fife and snare, Mexica huehuetl, teponaztli and clay flutes, Maya conch and
    turtle-shell drums, a Caribbean mento lilt, and calm modern pads for the world map. War adds layers. */
 const MUS = { on:false, style:null, out:null, next:0, step:0, timer:null, intensity:0, phrase:null, bar:0,
-  start(style){ if (!SFX.ac) return; if (!this.out){ this.out = SFX.ac.createGain(); this.out.gain.value = 0; this.out.connect(SFX.out); }
-    const keep = this.style === style && this.timer; this.style = style; this.on = !!SET.music; this.fade(this.on ? 0.42 : 0, 1.5);
-    if (keep) return; this.phrase = null; this.bar = 0; this.step = 0; this.next = SFX.ac.currentTime + 0.15; clearInterval(this.timer); this.timer = setInterval(() => this.pump(), 90); },
+  // every song change is a crossfade: the old song keeps playing while it fades out under the new one
+  bus(){ const a = SFX.ac; if (!this.verb){ this.verb = a.createConvolver(); const n = a.sampleRate * 2.2, b = a.createBuffer(2, n, a.sampleRate);
+      for (let c = 0; c < 2; c++){ const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); } this.verb.buffer = b; this.verbIn = a.createGain(); this.verbIn.gain.value = 0.22; this.verbIn.connect(this.verb); this.verb.connect(SFX.out); }
+    const g = a.createGain(); g.gain.value = 0; g.connect(SFX.out); g.connect(this.verbIn); return g; },
+  start(style){ if (!SFX.ac) return; const keep = this.style === style && this.timer && this.out; this.on = !!SET.music;
+    if (keep){ this.fade(this.on ? 0.42 : 0, 1.5); return; }
+    const a = SFX.ac, now = a.currentTime;
+    if (this.old && this.old.out){ const q = this.old.out; q.gain.cancelScheduledValues(now); q.gain.setValueAtTime(q.gain.value, now); q.gain.linearRampToValueAtTime(0.0001, now + 0.4); }
+    if (this.out && this.style && this.timer){ const o = this.out; o.gain.cancelScheduledValues(now); o.gain.setValueAtTime(o.gain.value, now); o.gain.linearRampToValueAtTime(0.0001, now + 3.5);
+      this.old = { style:this.style, out:o, next:this.next, step:this.step, bar:this.bar, phrase:this.phrase, until:now + 3.6 }; setTimeout(() => { try { o.disconnect(); } catch(e){} }, 4200); }
+    this.out = this.bus(); this.style = style; this.out.gain.setValueAtTime(0.0001, now); this.out.gain.linearRampToValueAtTime(this.on ? 0.42 : 0.0001, now + (this.old ? 3.5 : 1.5));
+    this.phrase = null; this.bar = 0; this.step = 0; this.next = now + 0.12; if (!this.timer) this.timer = setInterval(() => this.pump(), 90);
+    if (typeof nowPlaying === "function") nowPlaying(style); },
   stop(){ this.fade(0, 1); },
   fade(v, s){ if (!this.out) return; const t = SFX.ac.currentTime; this.out.gain.cancelScheduledValues(t); this.out.gain.setValueAtTime(this.out.gain.value, t); this.out.gain.linearRampToValueAtTime(v, t + s); },
-  pump(){ if (!SFX.ac || SFX.ac.state !== "running" || !this.style || !SET.music || !SET.sound) return; const S = STYLES[this.style]; if (!S) return;
+  pump(){ if (!SFX.ac || SFX.ac.state !== "running" || !this.style || !SET.music || !SET.sound) return;
+    // keep the outgoing song alive under the fade
+    const O = this.old; if (O && SFX.ac.currentTime < O.until){ const S2 = STYLES[O.style], cur = { out:this.out, phrase:this.phrase, bar:this.bar }; this.out = O.out; this.phrase = O.phrase; this.bar = O.bar;
+      const spb2 = 60 / S2.bpm / S2.sub; while (O.next < SFX.ac.currentTime + 0.35){ const i = O.step % S2.bar; if (i === 0){ O.bar++; this.bar = O.bar; } try { S2.play(O.next, i, O.bar, this.intensity, spb2); } catch(e){} O.next += spb2; O.step++; }
+      Object.assign(this, cur); } else this.old = null;
+    const S = STYLES[this.style]; if (!S) return;
     const spb = 60 / S.bpm / S.sub; while (this.next < SFX.ac.currentTime + 0.35){ const i = this.step % S.bar;
       if (i === 0){ this.bar++; if (!this.phrase || this.bar % 8 === 1) this.phrase = S.phrase ? S.phrase() : null; }
       try { S.play(this.next, i, this.bar, this.intensity, spb); } catch(e){}
       this.next += spb * (S.swing && i % 2 ? 1 - S.swing : S.swing ? 1 + S.swing : 1); this.step++; } } };
 // ---- instruments (all write into MUS.out) ----
 const I = {
+  // ---- real drum voices (all write into MUS.out, which also feeds a room reverb) ----
+  kick(t, vol, low){ const a = SFX.ac, o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(low ? 120 : 160, t); o.frequency.exponentialRampToValueAtTime(low ? 38 : 48, t + 0.09);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + (low ? 0.55 : 0.32)); o.connect(g); g.connect(MUS.out); o.start(t); o.stop(t + 0.6); I.noise(t, 3500, 0.012, vol * 0.25); },
+  snare(t, vol, tight){ const a = SFX.ac, o = a.createOscillator(), g = a.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(170, t + 0.05);
+    g.gain.setValueAtTime(vol * 0.55, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09); o.connect(g); g.connect(MUS.out); o.start(t); o.stop(t + 0.12);
+    I.noise(t, tight ? 3800 : 2400, tight ? 0.09 : 0.17, vol * 0.7, "highpass"); I.noise(t, 1600, 0.06, vol * 0.35, "bandpass"); },
+  flam(t, vol){ I.snare(t - 0.018, vol * 0.45, true); I.snare(t, vol); },
+  roll(t, len, vol, n){ for (let k = 0; k < n; k++) I.snare(t + k * len / n, vol * (0.35 + 0.65 * k / n), true); },
+  tom(t, f, vol){ const a = SFX.ac, o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(f * 1.6, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.06);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45); o.connect(g); g.connect(MUS.out); o.start(t); o.stop(t + 0.5); I.noise(t, 900, 0.03, vol * 0.2, "bandpass"); },
+  // taiko: a huge low skin with a long bloom and a slap on top
+  taiko(t, vol, f){ const a = SFX.ac; f = f || 58; [1, 1.52].forEach((m, k) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(f * m * 1.5, t); o.frequency.exponentialRampToValueAtTime(f * m, t + 0.08);
+      g.gain.setValueAtTime(vol / (k + 1), t); g.gain.exponentialRampToValueAtTime(0.0001, t + (k ? 0.5 : 1.3)); o.connect(g); g.connect(MUS.out); o.start(t); o.stop(t + 1.4); });
+    I.noise(t, 700, 0.08, vol * 0.4, "lowpass"); I.noise(t, 2500, 0.02, vol * 0.25, "bandpass"); },
+  timp(t, f, vol, dur){ const a = SFX.ac; dur = dur || 1.6; [1, 1.5, 1.99].forEach((m, k) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(f * m * 1.02, t); o.frequency.exponentialRampToValueAtTime(f * m, t + 0.15);
+      g.gain.setValueAtTime(vol / (k * 1.8 + 1), t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur / (k + 1)); o.connect(g); g.connect(MUS.out); o.start(t); o.stop(t + dur + 0.1); }); I.noise(t, 500, 0.05, vol * 0.3, "lowpass"); },
+  // hand drums: bass (open low), tone (ringing), slap (cracking)
+  hand(t, kind, vol, f){ f = f || 200; if (kind === "bass") I.tom(t, f * 0.4, vol); else if (kind === "tone"){ I.tom(t, f, vol * 0.7); I.noise(t, f * 6, 0.03, vol * 0.2, "bandpass"); }
+    else { I.noise(t, 3200, 0.05, vol * 0.8, "bandpass"); I.noise(t, 6000, 0.03, vol * 0.4); I.tom(t, f * 1.4, vol * 0.25); } },
+  talk(t, f, vol, bend){ const a = SFX.ac, o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * (bend || 1.35), t + 0.12);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3); o.connect(g); g.connect(MUS.out); o.start(t); o.stop(t + 0.35); },
+  clave(t, vol){ I.wood(t, 2400, vol); }, guira(t, vol){ I.noise(t, 6500, 0.05, vol, "bandpass"); },
+  cowbell(t, vol){ const a = SFX.ac, fl = a.createBiquadFilter(), g = a.createGain(); fl.type = "bandpass"; fl.frequency.value = 800; fl.Q.value = 3; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+    [540, 800].forEach(f => { const o = a.createOscillator(); o.type = "square"; o.frequency.value = f; o.connect(fl); o.start(t); o.stop(t + 0.3); }); fl.connect(g); g.connect(MUS.out); },
+  whistle(t, vol, dur){ const a = SFX.ac, o = a.createOscillator(), g = a.createGain(), lf = a.createOscillator(), lg = a.createGain(); o.frequency.value = 2900; lf.frequency.value = 28; lg.gain.value = 140; lf.connect(lg); lg.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.setValueAtTime(vol, t + dur * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(MUS.out); o.start(t); lf.start(t); o.stop(t + dur + 0.02); lf.stop(t + dur + 0.02); },
+  // steelpan: a struck steel note with bright, slightly out-of-tune overtones
+  pan(t, f, vol, dur){ const a = SFX.ac; dur = dur || 0.7; [[1, 1], [2.01, 0.5], [3.02, 0.2], [4.1, 0.08]].forEach(([m, v]) => { const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.value = f * m;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol * v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur * (m < 2 ? 1 : 0.5)); o.connect(g); g.connect(MUS.out); o.start(t); o.stop(t + dur + 0.05); }); },
   drum(t, f, dec, vol, nz, lp){ const a = SFX.ac, o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(f * 1.8, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.03);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dec); o.connect(g); g.connect(MUS.out); o.start(t); o.stop(t + dec + 0.05);
     if (nz){ const s = a.createBufferSource(), f2 = a.createBiquadFilter(), g2 = a.createGain(); s.buffer = SFX.noiseBuf; f2.type = "bandpass"; f2.frequency.value = lp || 2200; f2.Q.value = 0.8;
@@ -3559,14 +3610,6 @@ const STYLES = {
       if (i % 4 === 0) I.drum(t, 50, 0.35, 0.45, 0.02, 300); if (i % 8 === 4) I.noise(t, 1800, 0.14, 0.12, "bandpass"); if (i % 2) I.noise(t, 8000, 0.03, 0.02);
       I.lead(t, hz(ch[i % 3] + (i % 6 < 3 ? 12 : 24)), 0.09, 0.018, "pluck"); if (i === 0) I.pad(t, ch.map(n => hz(n + 12)), spb * 16, 0.035);
       if (i % 4 === 0) I.lead(t, hz(ch[0] - 12), 0.2, 0.07, "pluck"); if (MUS.phrase && MUS.phrase[i] && bar % 4 >= 2) I.lead(t, MUS.phrase[i], 0.3, 0.025, "flute"); } },
-  // war: low brass ostinato, war drums and snare rolls in a minor key
-  war:{ bpm:126, sub:4, bar:16, phrase:() => motif([0, 2, 3, 7, 8, 12], 16, 57, 0.4),
-    play(t, i, bar, w, spb){ const roots = [45, 41, 43, 40], r = roots[(bar - 1) % 4];
-      if ([0, 3, 8, 11].includes(i)) I.drum(t, 46, 0.6, 0.6, 0.08, 300); if ([6, 14].includes(i)) I.drum(t, 70, 0.4, 0.4, 0.1, 500);
-      if (i % 2 === 0) I.noise(t, 1900, 0.06, i % 8 === 4 ? 0.22 : 0.06, "bandpass"); if (bar % 4 === 0 && i >= 12) I.noise(t, 1900, 0.05, 0.12, "bandpass");
-      if ([0, 2, 3, 6, 8, 10, 11, 14].includes(i)) I.lead(t, hz(r - 12 + ([6, 14].includes(i) ? 3 : 0)), 0.16, 0.07, "horn");
-      if (i === 0) I.pad(t, [r, r + 3, r + 7].map(n => hz(n + 12)), spb * 16, 0.04);
-      if (MUS.phrase && MUS.phrase[i] && bar % 4 >= 2) I.lead(t, MUS.phrase[i] * 2, 0.22, 0.03, "horn"); } },
   // Brazil: samba batucada: surdo on the two, tamborim, ganzá shaker and cavaquinho
   samba:{ bpm:100, sub:4, bar:16, phrase:() => motif([0, 2, 4, 5, 7, 9, 12], 16, 72, 0.35),
     play(t, i, bar, w){ const ch = [[50, 54, 57], [55, 59, 62], [52, 55, 59], [57, 61, 64]][(bar - 1) % 4];
@@ -3597,32 +3640,92 @@ const STYLES = {
       if (bar % 4 === 0 && i >= 12) I.drum(t, 44 + i, 0.2, 0.12 + (i - 12) * 0.08, 0.02, 250);
       if (i % 4 === 2) I.lead(t, hz(ch[2] + 12), spb * 2, 0.012, "violin");
       if (MUS.phrase && MUS.phrase[i] && bar > 2) I.lead(t, MUS.phrase[i], spb * 3, 0.035, "horn"); } },
-  // tribal drums: djembe and dundun polyrhythm with call and response voices
-  tribal:{ bpm:120, sub:4, bar:16, phrase:() => motif([0, 3, 5, 7, 10, 12], 16, 60, 0.4),
-    play(t, i, bar, w){ const dun = [0, 6, 10], sang = [3, 8, 11, 14], bass = [0, 7, 12], tone = [2, 4, 9, 13, 15];
-      if (dun.includes(i)) I.drum(t, 58, 0.5, 0.5, 0.04, 300); if (sang.includes(i)) I.drum(t, 110, 0.25, 0.25, 0.08, 600);
-      if (bass.includes(i)) I.drum(t, 85, 0.3, 0.35, 0.1, 700); if (tone.includes(i)) I.drum(t, 330, 0.1, 0.18, 0.35, 2600);
-      if ([0, 2, 4, 5, 7, 9, 11].includes(i % 12)) I.bell(t, 1650, 0.014); I.noise(t, 7000, 0.03, i % 2 ? 0.015 : 0.03);
-      if (MUS.phrase && MUS.phrase[i]) I.lead(t, MUS.phrase[i], 0.3, bar % 2 ? 0.03 : 0.02, "voice"); } },
   // powwow: the big drum on every beat with honor beats, a vocable chant and a cedar flute
   powwow:{ bpm:132, sub:2, bar:16, phrase:() => motif([0, 3, 5, 7, 10, 12, 15], 16, 64, 0.45),
     play(t, i, bar, w, spb){ const honor = bar % 4 === 0 && (i === 6 || i === 10); I.drum(t, 70, i % 2 ? 0.25 : 0.4, honor ? 0.8 : i % 2 ? 0.25 : 0.45, 0.05, 400);
       if (MUS.phrase && MUS.phrase[i] && bar % 4 < 2) I.lead(t, MUS.phrase[i], spb * 1.5, 0.03, "voice");
       if (bar % 4 >= 2 && i % 4 === 0) I.lead(t, hz(64 + [0, 3, 7, 5][(i >> 2) % 4]), spb * 3, 0.03, "flute"); } },
-  // war horns: epic orchestral war with timpani, brass stabs and a choir
+  // ANTILLES CARNIVAL: a pan-Caribbean mashup that moves island to island every eight bars.
+  // Trinidad soca (four on the floor, offbeat snare, steelpan), Dominican merengue (güira scraping sixteenths, tambora),
+  // Puerto Rico and Jamaica's dembow (tresillo snares), Cuban son (3-2 clave), Haitian compas (the kata cowbell),
+  // and Bahamian junkanoo (goatskin drums, cowbells, whistles and horns). Same key all the way through so it flows.
+  antilles:{ bpm:118, sub:4, bar:16, phrase:() => motif([0, 2, 4, 7, 9, 12, 14, 16], 16, 74, 0.3),
+    play(t, i, bar, w, spb){ const ch = [[50, 54, 57], [55, 59, 62], [57, 61, 64], [52, 55, 59]][(bar - 1) % 4], sec = ((bar - 1) >> 3) % 5;
+      const bass = n => I.lead(t, hz(n - 24), 0.22, 0.09, "pluck");
+      if (sec === 0){ // Trinidad: soca
+        if (i % 4 === 0) I.kick(t, 0.5); if (i % 4 === 2) I.snare(t, 0.22, true); I.noise(t, 8000, 0.03, i % 2 ? 0.02 : 0.035);
+        if ([0, 3, 6, 10, 12].includes(i)) bass(ch[[0, 0, 2, 1, 0][[0, 3, 6, 10, 12].indexOf(i)]]); }
+      else if (sec === 1){ // Dominican Republic: merengue
+        I.guira(t, i % 4 === 0 ? 0.05 : 0.03); if ([0, 4, 8, 12].includes(i)) I.hand(t, "bass", 0.3, 160); if ([6, 7, 14].includes(i)) I.hand(t, "slap", 0.25);
+        if (i % 4 === 0 || i === 10) bass(ch[(i >> 2) % 3]); }
+      else if (sec === 2){ // Puerto Rico and Jamaica: dembow
+        if (i % 4 === 0) I.kick(t, 0.55, true); if ([3, 6, 11, 14].includes(i)) I.snare(t, 0.26, true); if (i % 4 === 2) I.noise(t, 9000, 0.02, 0.02);
+        if (i === 0 || i === 8) I.lead(t, hz(ch[0] - 24), spb * 6, 0.1, "violin"); }
+      else if (sec === 3){ // Cuba: son, with the 3-2 clave and congas
+        if ([0, 3, 6, 10, 12].includes(i)) I.clave(t, 0.05); if ([6, 14].includes(i)) I.hand(t, "tone", 0.28, 260); if ([7, 15].includes(i)) I.hand(t, "tone", 0.24, 220); if (i === 12) I.hand(t, "slap", 0.25);
+        if ([3, 6, 11, 14].includes(i)) bass(ch[[0, 2, 0, 1][[3, 6, 11, 14].indexOf(i)]]); }
+      else { // the Bahamas: junkanoo
+        if (i % 2 === 0) I.hand(t, "bass", 0.32, 130); if (i % 4 === 3) I.hand(t, "slap", 0.2); if (i % 2 === 1) I.cowbell(t, 0.035);
+        if (i === 0 && bar % 2) I.whistle(t, 0.02, 0.25); if ([0, 6, 12].includes(i)) I.lead(t, hz(ch[2] + 12), spb * 2, 0.05, "horn"); }
+      // threads that run through every island: compas kata cowbell, steelpan melody, guitar
+      if ([0, 3, 6, 10, 12].includes(i) && sec !== 4) I.bell(t, 1180, 0.015);
+      if (i % 2 === 1 && sec !== 2) I.lead(t, hz(ch[((i - 1) / 2) % 3] + 12), 0.1, 0.018, "pluck");
+      if (MUS.phrase && MUS.phrase[i]) I.pan(t, MUS.phrase[i], 0.09, 0.6);
+      if (w > 0 && i % 4 === 2) I.snare(t, 0.12, true); } },
+  // ANTILLES SUNSET: the slow side of the islands. Jamaican one-drop reggae, a bachata-style guitar,
+  // zouk keys from Martinique and Guadeloupe, a soft compas cowbell and steelpan
+  islands:{ bpm:84, sub:4, bar:16, swing:0.05, phrase:() => motif([0, 2, 4, 7, 9, 12], 16, 72, 0.45),
+    play(t, i, bar, w, spb){ const ch = [[48, 52, 55, 59], [45, 48, 52, 55], [53, 57, 60, 64], [55, 59, 62, 65]][(bar - 1) % 4];
+      if (i === 8){ I.kick(t, 0.45, true); I.snare(t, 0.12); } if (i === 4 || i === 12) I.noise(t, 3000, 0.04, 0.05, "bandpass");   // one drop and skank
+      if (i % 4 === 2) I.pad(t, ch.map(n => hz(n + 12)), spb * 1.2, 0.02); I.noise(t, 9000, 0.02, i % 2 ? 0.01 : 0.018);
+      if (i % 2 === 0) I.lead(t, hz(ch[(i >> 1) % 4] + 12), 0.2, 0.018, "pluck"); if ([0, 6, 10].includes(i)) I.lead(t, hz(ch[0] - 12), 0.4, 0.09, "pluck");
+      if ([0, 3, 6, 10].includes(i)) I.bell(t, 1100, 0.01);
+      if (MUS.phrase && MUS.phrase[i] && bar % 4 >= 1) I.pan(t, MUS.phrase[i], 0.08, 0.9); } },
+  // TRIBAL DRUMS: a West African ensemble. Djembe (bass, tone, slap) over dunun, sangban and kenkeni with bells, call and response voices
+  tribal:{ bpm:126, sub:4, bar:16, phrase:() => motif([0, 3, 5, 7, 10, 12], 16, 60, 0.4),
+    play(t, i, bar, w){ const dj = ["bass","","slap","tone","tone","","slap","","bass","","slap","tone","tone","","slap","slap"][i]; if (dj) I.hand(t, dj, 0.32, 230);
+      if ([0, 6, 10].includes(i)) I.tom(t, 70, 0.45); if ([3, 8, 11].includes(i)) I.tom(t, 110, 0.3); if ([2, 5, 9, 13, 15].includes(i)) I.tom(t, 165, 0.2);
+      if ([0, 2, 4, 6, 8, 10, 12, 14].includes(i)) I.bell(t, 1650, 0.012); I.noise(t, 7000, 0.03, i % 2 ? 0.015 : 0.03);
+      if (bar % 4 === 0 && i >= 12) I.hand(t, "slap", 0.4);   // the lead drummer's call
+      if (MUS.phrase && MUS.phrase[i]) I.lead(t, MUS.phrase[i], 0.3, bar % 2 ? 0.03 : 0.02, "voice"); } },
+  // DRUM CIRCLE: a big village gathering. Polyrhythm in 12 against 16, hand claps and rising energy
+  drumcircle:{ bpm:112, sub:4, bar:16, phrase:() => motif([0, 2, 5, 7, 9], 16, 57, 0.5),
+    play(t, i, bar, w){ const lvl = Math.min(1, ((bar - 1) % 16) / 8 + 0.3);
+      if (i % 4 === 0) I.tom(t, 62, 0.45); if ([0, 3, 6, 9, 12].includes(i)) I.hand(t, "tone", 0.25 * lvl, 210); if ([2, 7, 10, 15].includes(i)) I.hand(t, "slap", 0.3 * lvl);
+      if (i % 3 === 0) I.hand(t, "bass", 0.2 * lvl, 180); if ([4, 12].includes(i)) { I.noise(t, 1800, 0.05, 0.12 * lvl, "bandpass"); I.noise(t + 0.01, 2400, 0.04, 0.08 * lvl, "bandpass"); }
+      if (i % 2 === 0) I.noise(t, 7500, 0.04, 0.02); if (lvl > 0.8 && i % 2) I.hand(t, "slap", 0.15);
+      if (MUS.phrase && MUS.phrase[i] && bar % 8 >= 4) I.lead(t, MUS.phrase[i], 0.35, 0.03, "voice"); } },
+  // SAHEL: talking drums that bend their pitch, a calabash and a kora-like harp
+  sahel:{ bpm:100, sub:4, bar:16, phrase:() => motif([0, 2, 4, 7, 9, 12], 16, 64, 0.35),
+    play(t, i, bar, w){ if ([0, 7, 10].includes(i)) I.hand(t, "bass", 0.55, 140); if ([3, 6, 11, 14].includes(i)) I.talk(t, 180 + (i % 3) * 30, 0.38, [1.4, 0.75, 1.25, 0.8][(i >> 2) % 4]);
+      if (i % 2 === 1) I.noise(t, 2600, 0.05, 0.05, "bandpass"); if (i % 4 === 0) I.bell(t, 1400, 0.01);
+      if (i % 2 === 0) I.lead(t, hz([57, 61, 64, 69][(i >> 1) % 4] + (bar % 2 ? 0 : 2)), 0.25, 0.02, "pluck");
+      if (MUS.phrase && MUS.phrase[i] && bar % 4 >= 2) I.lead(t, MUS.phrase[i], 0.3, 0.03, "voice"); } },
+  // WAR DRUMS: a taiko war ensemble. Giant drums, flams, rolling snares and timpani swells in a hall
+  war:{ bpm:124, sub:4, bar:16, phrase:() => motif([0, 2, 3, 7, 8, 12], 16, 57, 0.45),
+    play(t, i, bar, w, spb){ const r = [45, 41, 43, 40][(bar - 1) % 4];
+      if ([0, 6, 8].includes(i)) I.taiko(t, 0.6); if ([3, 11].includes(i)) I.taiko(t, 0.35, 80); if ([12, 14].includes(i)) I.tom(t, 95, 0.35);
+      if (i === 4 || i === 12) I.flam(t, 0.28); if (i % 2 === 1) I.snare(t, 0.06, true);
+      if (bar % 4 === 0 && i === 8) I.roll(t, spb * 8, 0.25, 16);
+      if (i === 0 && bar % 2 === 1) I.timp(t, hz(r - 12), 0.4); if (bar % 4 === 0 && i === 12) I.timp(t, hz(r - 5), 0.35, 0.9);
+      if (i === 0) I.pad(t, [r, r + 3, r + 7].map(n => hz(n + 12)), spb * 16, 0.035);
+      if ([0, 3, 8, 11].includes(i)) I.lead(t, hz(r - 12), spb * 1.5, 0.05, "horn");
+      if (MUS.phrase && MUS.phrase[i] && bar % 4 >= 2) I.lead(t, MUS.phrase[i] * 2, 0.22, 0.03, "horn"); } },
+  // WAR HORNS: epic orchestral battle. Timpani and taiko under brass stabs, galloping strings and a choir
   warhorns:{ bpm:136, sub:4, bar:16, phrase:() => motif([0, 2, 3, 5, 7, 8, 12], 16, 57, 0.4),
     play(t, i, bar, w, spb){ const r = [45, 43, 41, 40][(bar - 1) % 4];
-      if ([0, 3, 6, 8, 11, 14].includes(i)) I.drum(t, 52, 0.45, 0.55, 0.05, 300); if (i % 4 === 2) I.noise(t, 2200, 0.08, 0.1, "bandpass");
+      if ([0, 3, 6, 8, 11, 14].includes(i)) I.timp(t, hz(r - 12 + (i > 7 ? 7 : 0)), 0.28, 0.6); if (i === 0) I.taiko(t, 0.55);
+      if (i === 4 || i === 12) I.snare(t, 0.22); if (i % 2 === 0) I.snare(t, 0.05, true); if (bar % 4 === 0 && i === 12) I.roll(t, spb * 4, 0.22, 10);
       if (i % 2 === 0) I.lead(t, hz(r + (i % 8 < 4 ? 12 : 15)), spb * 0.9, 0.022, "violin");
       if ([0, 6, 12].includes(i)) I.lead(t, hz(r), spb * 2.5, 0.06, "horn"); if (i === 0) I.pad(t, [r, r + 7, r + 12, r + 15].map(n => hz(n + 12)), spb * 16, 0.045);
       if (MUS.phrase && MUS.phrase[i] && bar % 4 >= 2) I.lead(t, MUS.phrase[i] * 2, 0.25, 0.035, "horn"); } },
-  // war pulse: modern conflict. Sub kick, a sharp snare on three, a ticking synth ostinato and risers
+  // WAR PULSE: modern conflict. A sub kick, a hard snare on three, a ticking synth ostinato and risers
   warpulse:{ bpm:90, sub:4, bar:16, phrase:() => motif([0, 1, 3, 7, 8], 16, 69, 0.3),
     play(t, i, bar, w, spb){ const r = [40, 40, 43, 38][(bar - 1) % 4];
-      if ([0, 7, 10].includes(i)) I.drum(t, 40, 0.7, 0.65, 0.02, 200); if (i === 8) I.noise(t, 1500, 0.2, 0.25, "bandpass");
+      if ([0, 7, 10].includes(i)) I.kick(t, 0.65, true); if (i === 8) { I.snare(t, 0.32); I.taiko(t, 0.25, 90); }
       if (i % 2) I.noise(t, 9000, 0.02, 0.02); if (i % 4 === 3 && bar % 2) I.noise(t, 9000, 0.02, 0.03);
       I.lead(t, hz(r + 24 + [0, 3, 7, 3][i % 4]), spb * 0.8, 0.012, "pluck"); if (i === 0) I.lead(t, hz(r - 12), spb * 16, 0.05, "violin");
-      if (bar % 4 === 0 && i >= 8) I.noise(t, 1000 + i * 300, 0.12, 0.02 + (i - 8) * 0.01, "bandpass");
+      if (bar % 4 === 0 && i >= 8) I.snare(t, 0.04 + (i - 8) * 0.02, true);
       if (MUS.phrase && MUS.phrase[i] && bar % 4 >= 2) I.lead(t, MUS.phrase[i], 0.3, 0.02, "flute"); } },
   // the modern world: calm pads, a soft pulse, more drive in wartime
   modern:{ bpm:84, sub:4, bar:16, phrase:() => motif([0, 3, 7, 10, 12, 14], 16, 69, 0.55),
@@ -3635,15 +3738,15 @@ function musicFor(){ if (!G) return "modern"; if (G.camp) return G.camp.music ||
 // regional beats: the music follows the land you're taking. Conquer into the Caribbean and kompa starts.
 function musicRegion(t){ if (t == null || t < 0) return null; const la = latOf((t / W) | 0), lo = LON0 + ((t % W) + 0.5) / W * (LON1 - LON0), r = regionAt(t);
   if (la > 9 && la < 27.5 && lo > -90 && lo < -59) return "caribbean"; if (la > 33 && la < 62 && lo > -125 && lo < -90) return "plains"; if (r === "latin" && la < 6 && lo > -75) return "brazil"; return r; }
-const REGION_MUSIC = { caribbean:["kompa","kompalove"], brazil:["samba"], latin:["son","jarabe"], meso:["jarabe","aztec"], africa:["highlife","tribal"], plains:["powwow"], mideast:["maqam"], southasia:["tabla"], eastasia:["koto"], europe:["orchestral","march"], anglo:["modern","synth"] };
-const REGION_LABEL = { caribbean:"Caribbean kompa", brazil:"Brazilian samba", latin:"Latin son and jarabe", meso:"Mexican jarabe", africa:"African highlife and tribal drums", plains:"powwow drum and flute", mideast:"Middle Eastern darbuka and oud", southasia:"South Asian tabla", eastasia:"East Asian taiko and koto", europe:"European orchestra", anglo:"modern synth" };
+const REGION_MUSIC = { caribbean:["antilles","islands"], brazil:["samba"], latin:["son","jarabe"], meso:["jarabe","aztec"], africa:["highlife","tribal","drumcircle","sahel"], plains:["powwow"], mideast:["maqam"], southasia:["tabla"], eastasia:["koto"], europe:["orchestral","march"], anglo:["modern","synth"] };
+const REGION_LABEL = { caribbean:"Antilles: the Caribbean islands", brazil:"Brazilian samba", latin:"Latin son and jarabe", meso:"Mexican jarabe", africa:"African highlife and drums", plains:"powwow drum and flute", mideast:"Middle Eastern darbuka and oud", southasia:"South Asian tabla", eastasia:"East Asian taiko and koto", europe:"European orchestra", anglo:"modern synth" };
 function stepMusic(){ const h = me(); MUS.intensity = h && P.some(q => q.alive && q !== h && hostile(h, q) && G.attacks.some(A => !A.done && (A.a === q.id && A.d === h.id || A.a === h.id && A.d === q.id))) ? 1 : 0;
   let want = musicFor();
   if (MUS.pin && STYLES[MUS.pin]){ if (SET.music && MUS.style !== MUS.pin) MUS.start(MUS.pin); return; }
   // under attack: the war pool takes over
   const hit = h && G.attacks.filter(A => !A.done && A.d === h.id).length; if (hit && !G.camp && SET.track !== "calm"){ if (!MUS.warPick || !/^war/.test(MUS.style)) MUS.warPick = ["war","warhorns","warpulse"][(Math.random() * 3) | 0]; if (SET.music && MUS.style !== MUS.warPick) MUS.start(MUS.warPick); return; }
   if (!G.camp && h){ const tr = SET.track || "region";
-    if (tr === "kompa") want = (G.tick / 3000 | 0) % 2 ? "kompalove" : "kompa";
+    if (tr === "kompa" || tr === "islands") want = (G.tick / 3000 | 0) % 2 ? "islands" : "antilles";
     else if (tr === "calm") want = "modern";
     else { // follow the most recent conquest; fall back to home
       const t = G.gainAt != null && owner[G.gainAt] === h.id + 1 ? G.gainAt : h.capital, rg = musicRegion(t) || "anglo";
@@ -3667,9 +3770,9 @@ Object.assign(SOUNDS, {
 // the full soundtrack, for the jukebox in the menu
 const SOUNDTRACK = [
   ["theme","Main theme","Title screen",null],["modern","Modern world","North America and Oceania","anglo"],["synth","Neon era","North America and Oceania","anglo"],["powwow","Powwow","Great Plains","plains"],
-  ["kompa","Kompa","The Caribbean","caribbean"],["kompalove","Kompa love","The Caribbean","caribbean"],["caribbean","Mento","The Caribbean","caribbean"],["samba","Samba","Brazil","brazil"],
+  ["antilles","Antilles Carnival","The Caribbean: soca, merengue, dembow, son, compas, junkanoo","caribbean"],["islands","Antilles Sunset","The Caribbean: reggae, bachata, zouk, steelpan","caribbean"],["caribbean","Mento","Jamaica","caribbean"],["samba","Samba","Brazil","brazil"],
   ["son","Son","Latin America","latin"],["jarabe","Jarabe","Mexico","meso"],["aztec","Mexica drums","Mexico","meso"],["maya","Maya conch","Central America","meso"],
-  ["highlife","Highlife","Africa","africa"],["tribal","Tribal drums","Africa","africa"],["haiti","Vodou drums","Saint-Domingue","caribbean"],["jamaica","Maroon drums","Jamaica","caribbean"],
+  ["highlife","Highlife","Africa","africa"],["tribal","Tribal Drums","West Africa","africa"],["drumcircle","Drum Circle","Africa","africa"],["sahel","Talking Drums","The Sahel","africa"],["haiti","Vodou drums","Saint-Domingue","caribbean"],["jamaica","Maroon drums","Jamaica","caribbean"],
   ["maqam","Darbuka and oud","The Middle East","mideast"],["tabla","Tabla","South Asia","southasia"],["koto","Taiko and koto","East Asia","eastasia"],
   ["orchestral","Grand orchestra","Europe","europe"],["march","Napoleonic march","Europe","europe"],["war","War drums","Any front, under attack",null],["warhorns","War horns","Any front, under attack",null],["warpulse","War pulse","Any front, under attack",null]
 ].filter(x => STYLES[x[0]]);
@@ -4248,8 +4351,8 @@ UI.refreshSheet = function(force){ const r = sheetHTML(); if (!r) return closeSh
 /* ---- layout: every panel gets its own space; nothing sits on top of anything else ----
    Bottom panel (controls, sheet, claim bar or banner) is the base. Prompts, event cards, toasts and
    results stack above it with a gap. If the stack reaches the side column, the side column folds away. */
-const STACK = ["prompt", "eventCard", "toast", "pop"], GAP = 14, SH = 9;   // SH: pixel frame + drop shadow below a panel
-const shown = id => { const el = $(id); if (!el || el.classList.contains("hide")) return false; return id === "toast" || id === "pop" ? el.classList.contains("on") : true; };
+const STACK = ["prompt", "eventCard", "toast", "pop", "np"], GAP = 14, SH = 9;   // SH: pixel frame + drop shadow below a panel
+const shown = id => { const el = $(id); if (!el || el.classList.contains("hide")) return false; return id === "toast" || id === "pop" || id === "np" ? el.classList.contains("on") : true; };
 let layQ = 0, sabPx = 0;
 function layoutStack(){ cancelAnimationFrame(layQ); layQ = requestAnimationFrame(layoutNow); }
 function layoutNow(){ const B = document.body, hud = $("hud"), side = $("side"), ctl = $("ctl"), sheet = $("sheet"), inGame = !!G && !hud.classList.contains("hide");
@@ -4287,8 +4390,12 @@ function layoutNow(){ const B = document.body, hud = $("hud"), side = $("side"),
     if (sb() > lim) B.classList.add("sidehide");
     if (!n && fd.children.length && !B.classList.contains("sidehide")){ const ft = fd.getBoundingClientRect().top; if (ft < side.getBoundingClientRect().bottom + SH + GAP) B.classList.add("feedhide"); } } }
 { const pr = document.createElement("div"); pr.style.cssText = "position:fixed;bottom:0;left:0;width:1px;height:env(safe-area-inset-bottom,0px);pointer-events:none;visibility:hidden"; document.body.appendChild(pr); sabPx = pr.offsetHeight;
-  const mo = new MutationObserver(layoutStack); ["sheet","prompt","eventCard","toast","pop","ctl","heatBar","lbList","claimBar","banner","hud","ctlMini","status","alerts","ops"].forEach(id => { const el = $(id); if (el) mo.observe(el, { attributes:true, attributeFilter:["class"], childList:true, subtree:id === "status" || id === "alerts" || id === "ops" }); });
+  const mo = new MutationObserver(layoutStack); ["sheet","prompt","eventCard","toast","pop","np","ctl","heatBar","lbList","claimBar","banner","hud","ctlMini","status","alerts","ops"].forEach(id => { const el = $(id); if (el) mo.observe(el, { attributes:true, attributeFilter:["class"], childList:true, subtree:id === "status" || id === "alerts" || id === "ops" }); });
   addEventListener("resize", layoutStack); setInterval(layoutStack, 1000); }
+// what's playing: a small card that slides in whenever the music changes; tap it to open the soundtrack
+function nowPlaying(style){ const T = (typeof SOUNDTRACK !== "undefined" ? SOUNDTRACK : []).find(x => x[0] === style); if (!T) return; $("npT").textContent = T[1]; $("npW").textContent = T[2];
+  const el = $("np"); el.classList.add("on"); clearTimeout(UI.npT); UI.npT = setTimeout(() => el.classList.remove("on"), 6000); }
+$("np").onclick = () => { $("np").classList.remove("on"); openMenu("music"); };
 // ---- no scrolling: anything too long for the screen turns into pages ----
 UI.pg = {};
 const PAGEABLE = "#nList,.camps,.awgrid,.list,.techs,.timeline,.goals,.ops2,.ttree,.stance,.ordlist,.help,.actions,.kv";
@@ -4584,7 +4691,7 @@ function loop(now){ requestAnimationFrame(loop); const dt = Math.min(250, now - 
 function showGame(){ if (G) refreshTouches(); $("start").classList.add("hide"); $("over").classList.add("hide"); ["hud","side","ctl"].forEach(i => $(i).classList.remove("hide"));
   $("feed").innerHTML = ""; $("alerts")._h = null; $("status")._h = null; $("ops")._k = null; paintAll(); labels(); placeFeed(); setSpeed(1);
   const h = me(); if (h){ $("ratio").value = Math.round(h.ratio * 100); $("ratio").oninput({ target:$("ratio") }); } slider($("atk")); }
-function afterSpawn(){ applyMyName(); const h = me(); labels(); $("ctl").classList.remove("hide"); placeFeed(); lookAt(h.lx, h.ly, Math.max(minS(), 3.2)); note("Your nation is founded. Tap open land to expand.", "good"); }
+function afterSpawn(){ applyMyName(); const h = me(); labels(); introSpin(h.capital); $("ctl").classList.remove("hide"); placeFeed(); lookAt(h.lx, h.ly, Math.max(minS(), 3.2)); note("Your nation is founded. Tap open land to expand.", "good"); }
 function targetMap(){ return UI.mode === "campaign" ? CAMPAIGNS.find(c => c.id === UI.camp).map : UI.map; }
 function begin(){ SFX.unlock(); const mode = UI.mode, diff = UI.diff, tm = targetMap();
   if (tm !== MAPID){ try { localStorage.setItem("worldengine.boot", JSON.stringify({ map:tm, action:"start", ui:{ mode, diff, rivals:UI.rivals, country:UI.country, camp:UI.camp, map:UI.map, myName:UI.myName } })); } catch(e){} location.reload(); return; }
@@ -4593,7 +4700,7 @@ function begin(){ SFX.unlock(); const mode = UI.mode, diff = UI.diff, tm = targe
   else if (mode === "world"){ if (!(UI.country >= 0 && MAPDATA.countries[UI.country] && MAPDATA.countries[UI.country][2] > 0)){ UI.country = MAPDATA.countries.findIndex(c => c[0] === DEF_COUNTRY[MAPID]); if (UI.country < 0) UI.country = MAPDATA.countries.reduce((b, c, k) => c[2] > MAPDATA.countries[b][2] ? k : b, 0); }
     startWorld(UI.country, diff); diversifyColors(); paintAll(); showGame(); const h = me(); labels(); const span = Math.sqrt(h.tiles); introSpin(h.capital);
     lookAt(h.lx, h.ly, Math.max(minS(), Math.min(6, Math.min(VW, VH) / (span * 3.2 + 20)))); note("You lead " + h.name + ". Pick a research, then grow, build and expand.", "good"); }
-  else { startFresh(UI.rivals, diff); diversifyColors(); paintAll(); showGame(); introSpin(-1); const b = $("banner"); b.innerHTML = "<b>Choose your starting point</b>Tap open land away from the circled rival nations. Pinch to zoom."; b.classList.remove("hide"); $("ctl").classList.add("hide"); }
+  else { startFresh(UI.rivals, diff); diversifyColors(); paintAll(); showGame(); const b = $("banner"); b.innerHTML = "<b>Choose your starting point</b>Tap open land away from the circled rival nations. Pinch to zoom."; b.classList.remove("hide"); $("ctl").classList.add("hide"); }
   applyMyName(); save(); }
 function endGame(win, by, text, total){ if (G.over) return; G.over = true; $("oWatch").classList.toggle("hide", !!total);
   if (win){ const a = achGet(), now = Date.now(); a.win = a.win || now; if (G.diff >= 2) a.winhard = a.winhard || now; if (G.diff >= 3) a.winbrutal = a.winbrutal || now; if (G.diff === 4) a.winreal = a.winreal || now; try { localStorage.setItem("worldengine.ach", JSON.stringify(a)); } catch(e){} } const h = me(); setSpeed(0); SFX.play(win ? "win" : "lose", 0); haptic(win ? "heavy" : "boom");
@@ -4757,9 +4864,12 @@ function drawGlobe(cv, rot, tilt, size){ const n = cv.width, g = cv.getContext("
   let rot = 0, last = 0; const spin = now => { if (!$("start").classList.contains("hide") && $("start").dataset.step === "1"){ if (now - last > 50){ last = now; rot += 0.025; drawGlobe(cv, rot, -0.35); } } requestAnimationFrame(spin); }; requestAnimationFrame(spin); }
 // as a new game begins the Earth spins down onto your nation, then the map opens
 function introSpin(tile){ if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; const ov = document.createElement("div"); ov.id = "intro"; const cv = document.createElement("canvas"); cv.width = cv.height = 220; ov.appendChild(cv); document.body.appendChild(ov);
-  const lo = tile >= 0 ? (LON0 + (tile % W + 0.5) / W * (LON1 - LON0)) * Math.PI / 180 : 0, la = tile >= 0 ? latOf((tile / W) | 0) * Math.PI / 180 : 0, t0 = performance.now(), D = 2200; GLOBE.tex = null;
+  const mark = document.createElement("i"); ov.appendChild(mark); let e2; const lo = tile >= 0 ? (LON0 + (tile % W + 0.5) / W * (LON1 - LON0)) * Math.PI / 180 : 0, la = tile >= 0 ? latOf((tile / W) | 0) * Math.PI / 180 : 0, t0 = performance.now(), D = 2600; GLOBE.tex = null;
   SFX.play("open"); const step = now => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
-    drawGlobe(cv, -lo + (1 - e) * 9, -la * e - 0.3 * (1 - e), 0.92); const sc = 1 + Math.max(0, (k - 0.7) / 0.3) * 5; cv.style.transform = "scale(" + sc + ")"; ov.style.opacity = k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25;
+    // the globe turns until your spot faces the camera dead centre, then the camera dives straight down onto it
+    const z = k < 0.62 ? 0 : (k - 0.62) / 0.38, zoom = 0.92 * Math.pow(4, z * z); e2 = Math.min(1, e * 1.08);
+    drawGlobe(cv, lo + (1 - e2) * 9, la * e2 + 0.35 * (1 - e2), zoom); cv.style.transform = "scale(" + (1 + z * z * 3.2) + ")"; ov.style.opacity = k < 0.82 ? 1 : 1 - (k - 0.82) / 0.18;
+    if (k > 0.5 && tile >= 0) mark.style.opacity = Math.min(1, (k - 0.5) * 6) * (k < 0.85 ? 1 : 0);
     if (k < 1) requestAnimationFrame(step); else ov.remove(); }; requestAnimationFrame(step); }
 /* ============================== Online ==============================
    One player hosts and runs the world; friends join with a five-letter code.
