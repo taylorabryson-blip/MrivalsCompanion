@@ -2,7 +2,7 @@
 import base64, io, sys
 from PIL import Image
 D = sys.argv[1]
-types = [('city',3),('factory',3),('bank',3),('hospital',3),('univ',3),('techhub',2),('port',3),('embassy',3),('culture',3),('post',3),('barracks',3),('airbase',3),('silo',1),('shield',2),
+types = [('city',3),('housing',3),('intel',2),('rig',2),('fishfarm',2),('windfarm',2),('factory',3),('bank',3),('hospital',3),('univ',3),('techhub',2),('port',3),('embassy',3),('culture',3),('post',3),('barracks',3),('airbase',3),('silo',1),('shield',2),
          ('farm',3),('lumber',3),('mine',3),('oilwell',3),('nuclear',2),('fin',2),('silicon',2),('steel',2),('petro',2),('temple',2),('terraces',2),('reserve',2),('hacienda',2),('shipyard',2),('fortress',2)]
 keys = [f'{t}_{L}' for t, n in types for L in range(1, n + 1)]
 units = 'truck tank destroyer carrier heli fighter bomber artillery sam sub battleship drone missile landing blackhawk hyper'.split()

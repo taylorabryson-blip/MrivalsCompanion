@@ -1341,7 +1341,93 @@ def sub(x, y, z, s=1.0, ang=0.0):
     px, py = R(0.15, 0); box(x + px, y + py, z + 0.16 * s, 0.03 * s, 0.17 * s, 0.01 * s, C["black"], rot=ang, bv=0)
     tx, ty = R(-0.55, 0); box(x + tx, y + ty, z + 0.06 * s, 0.05 * s, 0.17 * s, 0.01 * s, C["black"], rot=ang, bv=0); box(x + tx, y + ty, z + 0.03 * s, 0.05 * s, 0.01 * s, 0.12 * s, C["black"], rot=ang, bv=0)
 
-BUILD = {"city": (city, 3), "factory": (factory, 3), "bank": (bank, 3), "hospital": (hospital, 3), "univ": (univ, 3), "techhub": (techhub, 2), "port": (port, 3),
+def housing(L):
+    plot("grass" if L < 3 else "pave")
+    if L == 1:   # suburb: rows of family homes, gardens and cars
+        road(0, 0, 2.2, 0.14, 0.0, False); road(0, 0.62, 2.2, 0.12, 0.0, False); road(0, -0.62, 2.2, 0.12, 0.0, False)
+        walls = [C["cream"], C["white"], C["sand"], C["teal"]]; roofs = [C["redroof"], C["slateroof"], C["greenroof"]]
+        k = 0
+        for y in (-0.33, 0.3, 0.9, -0.92):
+            for x in (-0.85, -0.5, -0.15, 0.2, 0.55, 0.9):
+                house(x, y, 0.2, 0.16, 0.11, 0.0, walls[k % 4], roofs[k % 3]); k += 1
+        for (x, y) in [(-0.6, 0.0), (0.3, 0.0), (0.7, 0.62)]: car(x, y, 0.0)
+        trees([(-0.3, -0.33), (0.4, 0.3), (-0.65, 0.9), (0.75, -0.92)], 0.7)
+        return
+    if L == 2:   # apartment blocks around a park
+        road(0, -0.95, 2.2, 0.14, 0.0, False)
+        for (x, y, h, m) in [(-0.6, -0.4, 0.45, C["fac_brick"]), (0.6, -0.4, 0.5, C["fac_office"]), (-0.6, 0.45, 0.55, C["fac_office"]), (0.6, 0.45, 0.42, C["fac_brick"])]:
+            box(x, y, 0, 0.6, 0.5, h, m)
+            box(x, y, h, 0.62, 0.52, 0.03, C["concrete"])
+        cyl(0, 0, 0, 0.3, 0.02, C["grass2"]); cyl(0, 0, 0.02, 0.1, 0.03, C["water"])
+        trees([(-0.2, 0.1), (0.2, -0.15), (0.0, 0.25), (0.15, 0.2)], 0.75)
+        for i in range(4): car(-0.8 + i * 0.5, -0.95, 0.0)
+        return
+    # dense district: towers, a plaza and a metro station
+    for (x, y, w, h, m) in [(-0.6, -0.5, 0.45, 1.05, C["fac_glass"]), (0.0, -0.55, 0.4, 0.8, C["fac_office"]), (0.6, -0.45, 0.42, 1.25, C["fac_glass2"]),
+                             (-0.55, 0.45, 0.48, 0.9, C["fac_office"]), (0.55, 0.5, 0.45, 1.0, C["fac_teal"])]:
+        tower(x, y, w, w, h, m)
+    box(0, 0.3, 0, 0.4, 0.3, 0.06, C["concrete"]); box(0, 0.3, 0.06, 0.3, 0.04, 0.12, C["glass"]); trees([(-0.05, 0.75), (0.15, 0.85)], 0.6)
+
+def intel(L):
+    plot("concrete")
+    fence([(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0)], C["steel"], 0.09)
+    if L == 1:   # discreet low building, satellite dishes and a mast
+        box(-0.15, 0.1, 0, 1.0, 0.6, 0.28, C["fac_office"]); box(-0.15, 0.1, 0.28, 1.02, 0.62, 0.03, C["dark"])
+        for (x, y) in [(0.6, -0.5), (0.75, 0.55)]:
+            cyl(x, y, 0, 0.03, 0.18, C["steel"], v=8); o = ball(x, y, 0.25, 0.14, C["white"], 1.0, 1.0, 0.35, seg=20); o.rotation_euler = (0.6, 0, 0.4)
+        lattice_tower(-0.7, -0.6, 0, 0.8, 0.06, C["steel"], 6)
+        for i in range(3): car(-0.5 + i * 0.25, -0.6, 0.0, C["black"])
+        return
+    # headquarters: a dark glass block, radomes and an antenna farm
+    box(0, 0.25, 0, 1.2, 0.7, 0.55, C["fac_glass2"]); box(0, 0.25, 0.55, 1.22, 0.72, 0.03, C["dark"])
+    box(0, 0.25, 0.58, 0.4, 0.3, 0.12, C["concrete"])
+    for (x, y, r) in [(-0.6, -0.55, 0.2), (0.0, -0.6, 0.16), (0.65, -0.5, 0.22)]:
+        cyl(x, y, 0, r * 0.8, 0.1, C["concrete"], v=24); ball(x, y, 0.1, r, C["white"], seg=24)
+    lattice_tower(0.85, 0.75, 0, 1.1, 0.07, C["steel"], 8); lattice_tower(-0.85, 0.8, 0, 0.9, 0.06, C["steel"], 7)
+    flag(0.0, 0.25, 0.7, C["navy"], 0.3)
+
+def sea_plot():
+    o = box(0, 0, -0.16, 2.3, 2.3, 0.12, C["water"], bv=0.0); bevel(o, 0.08, 4)
+
+def turbine(x, y, z, h, s=1.0, rot=0.0):
+    cyl(x, y, z, 0.035 * s, h, C["white"], v=12); box(x, y, z + h, 0.06 * s, 0.14 * s, 0.06 * s, C["white"])
+    for k in range(3):
+        a = rot + k * 2 * PI / 3
+        o = box(x - 0.08 * s, y, z + h + 0.03 * s, 0.01, 0.035 * s, 0.5 * s, C["white"], bv=0); o.rotation_euler = (a, 0, 0)
+
+def oilrig(L):
+    sea_plot()
+    if L == 1:   # jack-up platform
+        for (x, y) in [(-0.4, -0.4), (0.4, -0.4), (0.4, 0.4), (-0.4, 0.4)]: cyl(x, y, -0.15, 0.05, 0.75, C["yellow"], v=12)
+        box(0, 0, 0.45, 1.0, 1.0, 0.12, C["darksteel"]); box(-0.15, 0.15, 0.57, 0.45, 0.4, 0.2, C["white"])
+        lattice_tower(0.25, -0.2, 0.57, 0.8, 0.12, C["red"], 8); smoke(0.45, 0.4, 0.75, 0.6, 3)
+        cyl(0.45, 0.4, 0.57, 0.02, 0.2, C["steel"], v=8); cone(0.45, 0.4, 0.77, 0.05, 0.15, C["fire"], v=12)
+        return
+    for (x, y) in [(-0.55, -0.5), (0.55, -0.5), (0.55, 0.5), (-0.55, 0.5)]: cyl(x, y, -0.15, 0.09, 0.8, C["yellow"], v=16)
+    box(0, 0, 0.5, 1.4, 1.3, 0.14, C["darksteel"]); box(-0.3, 0.3, 0.64, 0.6, 0.5, 0.3, C["white"]); box(-0.3, 0.3, 0.94, 0.62, 0.52, 0.03, C["hazard"])
+    cyl(0.4, 0.45, 0.64, 0.25, 0.02, C["hazard"], v=24)   # helideck
+    lattice_tower(0.35, -0.3, 0.64, 1.0, 0.16, C["red"], 9); crane(-0.6, -0.5, 0.5, PI * 0.3, C["orange"], 0.5)
+    o = box(0.75, -0.6, 0.5, 0.7, 0.04, 0.04, C["steel"]); o.rotation_euler = (0, -0.5, 0.3); cone(1.05, -0.75, 0.68, 0.06, 0.2, C["fire"], v=12)
+    ship(-0.7, -0.95, -0.12, 0.35, 0.3, "cargo")
+
+def fishfarm(L):
+    sea_plot()
+    n = 3 if L == 1 else 6
+    pts = [(-0.55, -0.45), (0.1, -0.5), (0.65, -0.35), (-0.5, 0.35), (0.15, 0.4), (0.7, 0.55)][:n]
+    for (x, y) in pts:
+        torus(x, y, -0.03, 0.24, 0.025, C["orange"] if L == 1 else C["yellow"]); cyl(x, y, -0.1, 0.23, 0.08, C["dark"], v=24)
+        for k in range(8): a = k * PI / 4; cyl(x + math.cos(a) * 0.24, y + math.sin(a) * 0.24, -0.05, 0.012, 0.08, C["steel"], v=6)
+    box(-0.1, 0.9, -0.08, 1.0, 0.15, 0.05, C["wood"]); box(0.65, 0.95, -0.03, 0.4, 0.3, 0.18, C["white"]); gable(0.65, 0.95, 0.15, 0.4, 0.3, 0.08, C["blue"])
+    if L == 2: ship(-0.75, 0.0, -0.1, 0.3, 1.2, "cargo")
+
+def windfarm(L):
+    sea_plot()
+    pts = [(-0.5, -0.45), (0.45, -0.2), (-0.2, 0.5)] if L == 1 else [(-0.7, -0.6), (0.0, -0.65), (0.7, -0.55), (-0.65, 0.2), (0.05, 0.15), (0.7, 0.3), (-0.3, 0.85), (0.45, 0.9)]
+    for i, (x, y) in enumerate(pts):
+        cyl(x, y, -0.12, 0.07, 0.12, C["yellow"], v=12); turbine(x, y, 0.0, 0.85 if L == 1 else 0.7, 1.0 if L == 1 else 0.8, i * 0.7)
+    if L == 2: box(0.95, -0.95, -0.05, 0.3, 0.3, 0.2, C["darksteel"])
+
+BUILD = {"housing": (housing, 3), "intel": (intel, 2), "rig": (oilrig, 2), "fishfarm": (fishfarm, 2), "windfarm": (windfarm, 2), "city": (city, 3), "factory": (factory, 3), "bank": (bank, 3), "hospital": (hospital, 3), "univ": (univ, 3), "techhub": (techhub, 2), "port": (port, 3),
          "embassy": (embassy, 3), "culture": (culture, 3), "post": (post, 3), "barracks": (barracks, 3), "airbase": (airbase, 3), "silo": (silo, 1), "shield": (shield, 2),
          "farm": (farm, 3), "lumber": (lumber, 3), "mine": (mine, 3), "oilwell": (oilwell, 3), "nuclear": (nuclear, 2),
          "fin": (fin, 2), "silicon": (silicon, 2), "steel": (steel, 2), "petro": (petro, 2), "temple": (temple, 2), "terraces": (terraces, 2), "reserve": (reserve, 2),
