@@ -34,6 +34,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .primary{background:var(--accent);border-color:var(--accent);color:#04121e;font-weight:650}
 .danger{background:var(--war);border-color:var(--war);color:#1d0503;font-weight:650}
 .good{background:var(--ally);border-color:var(--ally);color:#04170b;font-weight:650}
+*{touch-action:manipulation}
 canvas#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .glass{background:var(--panel);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 28px rgba(0,0,0,.35)}
 .hide{display:none!important}
@@ -456,7 +457,7 @@ input[type=range]::-webkit-slider-thumb{border-radius:0;width:20px;height:26px;m
 /* pager: long lists page instead of scrolling */
 .pager{flex:none;display:flex;align-items:center;justify-content:center;gap:14px;font:700 13px var(--mono);color:var(--muted)}
 .pager button{min-height:32px;width:44px;padding:0;font-size:16px}
-#sheet{overflow:hidden!important}
+#sheet{overflow:hidden auto!important;-webkit-overflow-scrolling:touch}
 .tabs.scrolly,.chips.rbr{flex-wrap:wrap!important;overflow:visible!important}
 .blist .bghead{margin-top:6px}
 .blist .brow{min-height:48px}
@@ -485,8 +486,8 @@ button small,.actions button span small,.stance button small,.rowcard small,.tno
 .medal{width:30px;height:30px;flex:none;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);background:#555b66;box-shadow:inset 0 -6px 0 rgba(0,0,0,.35),inset 0 6px 0 rgba(255,255,255,.25)}
 .aw.got.t1 .medal{background:#c8803e}.aw.got.t2 .medal{background:#c9d1dc}.aw.got.t3 .medal{background:#ffd34e}.aw.got.t4 .medal{background:#7fe3ff}
 .aw.got.t4{box-shadow:0 0 0 2px #7fe3ff,0 5px 0 2px var(--pd)}.aw.got.t3{box-shadow:0 0 0 2px #ffd34e,0 5px 0 2px var(--pd)}
-.overlay{overflow:hidden!important}
-#start[data-step="1"] [data-step="2"],#start[data-step="2"] [data-step="1"]{display:none!important}
+.overlay{overflow:hidden auto!important;-webkit-overflow-scrolling:touch}
+#start[data-step="1"] [data-step]:not([data-step~="1"]),#start[data-step="p"] [data-step]:not([data-step~="p"]),#start[data-step="m"] [data-step]:not([data-step~="m"]),#start[data-step="2"] [data-step]:not([data-step~="2"]){display:none!important}
 .modes{grid-template-columns:1fr 1fr!important}
 .mode{min-height:104px!important}
 .stepnav{display:grid!important;grid-template-columns:1fr 1fr;gap:12px}
@@ -613,8 +614,38 @@ body.feedhide #feed{display:none!important}
 .jbrow img{width:72px;height:36px;image-rendering:pixelated;box-shadow:0 0 0 2px var(--pd)}
 .jbrow b{font:700 13px var(--display)}.jbrow em{font:700 11px var(--mono);font-style:normal;color:var(--muted)}
 .jbrow.on{box-shadow:0 0 0 2px #ffd34e,0 5px 0 2px var(--pd)}.jbrow.on em{color:#ffd34e}
+#start{background:radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent),radial-gradient(1px 1px at 72% 9%,#fff9 50%,transparent),radial-gradient(1px 1px at 40% 30%,#fff6 50%,transparent),radial-gradient(1px 1px at 88% 40%,#fff7 50%,transparent),radial-gradient(1px 1px at 6% 62%,#fff5 50%,transparent),radial-gradient(2px 2px at 92% 76%,#ffd34e88 50%,transparent),radial-gradient(2px 2px at 20% 88%,#8fd0ff88 50%,transparent),radial-gradient(1px 1px at 58% 70%,#fff5 50%,transparent),radial-gradient(120% 70% at 50% 0%,#17345a,#070b14 70%)!important}
+#start:not([data-step="2"])>.col{min-height:100%;justify-content:center;box-sizing:border-box}
+#playBtn{min-height:64px;font-size:22px!important;letter-spacing:.12em}
+#start .modes.list1{grid-template-columns:1fr!important;gap:12px!important}#start .list1 .mode{padding:16px!important;grid-template-columns:52px 1fr;column-gap:14px}#start .list1 .mode .mico{width:52px;height:52px}
+#start .list1 .mode strong{font-size:18px}#start .list1 .mode small{font-size:12.5px}#start .mode[data-go=m]{border-bottom-color:#b06bd8}
+.namerow{display:flex;gap:8px;align-items:stretch}.namerow input{flex:1;min-width:0}#leaderChip{flex:none;width:50px;padding:4px}#leaderChip .mico{display:block;width:100%;height:100%;background-size:contain;image-rendering:pixelated;background-repeat:no-repeat;background-position:center}
+.olLeader{display:flex!important;align-items:center;gap:12px;text-align:left;padding:8px 12px}.olLeader .mico{width:44px;height:44px;flex:none;background-size:contain;image-rendering:pixelated;background-repeat:no-repeat}.olLeader b{display:block;font-size:14px}.olLeader small{display:block;color:var(--muted);font-size:11.5px;font-weight:400}
+.titleblk{text-align:center}.titleblk .brand{font-size:30px}.titleblk .tag{margin-top:6px;font-size:13px}
+#start .modes{grid-template-columns:1fr 1fr!important;gap:10px!important}
+#start .mode{min-height:0!important;padding:12px!important;gap:3px!important;display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;border-bottom:4px solid #2a3d63}
+#start .mode .mico{grid-row:1 / 3;width:40px;height:40px;background-size:contain;background-repeat:no-repeat;image-rendering:pixelated}
+#start .mode strong{font-size:14px;line-height:1.15}#start .mode small{font-size:11px;line-height:1.25}
+#start .mode[data-mode=world]{border-bottom-color:#3aa36a}#start .mode[data-mode=fresh]{border-bottom-color:#d8b24a}#start .mode[data-mode=planet]{border-bottom-color:#b06bd8}
+#start .mode[data-mode=campaign]{border-bottom-color:#c9563f}#start .mode[data-mode=online]{border-bottom-color:#4fb3ff}#start .mode[data-mode=leader]{border-bottom-color:#e08ab0}
+.pcard{display:flex;flex-direction:column;gap:10px;padding:10px;background:rgba(0,0,0,.25);border:2px solid var(--line)}
+#planetPrev{width:100%;aspect-ratio:500/243;image-rendering:pixelated;background:#0d2348}
+.prow{display:flex;align-items:center;gap:10px;justify-content:space-between}.prow span{min-width:0}.prow b{display:block;font:700 15px var(--display);color:#ffd34e}.prow small{color:var(--muted);font-size:11.5px}
+.lhead{display:flex;gap:12px;align-items:center}
+#lcv{width:112px;height:112px;flex:none;image-rendering:pixelated;border:3px solid #ffd34e;box-shadow:0 5px 0 rgba(0,0,0,.4)}
+.lrows{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lrow{display:grid;grid-template-columns:32px 1fr 32px;align-items:center;gap:4px;padding:4px;background:rgba(0,0,0,.22);border:2px solid var(--line);min-width:0}
+.lrow button{min-height:32px;padding:0;font:700 16px var(--display)}
+.lrow span{text-align:center;min-width:0}.lrow span small{display:block;color:var(--muted);font-size:10px;letter-spacing:.04em}.lrow span b{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;white-space:nowrap;overflow:hidden}
+.lrow span b i{display:inline-block;width:12px;height:12px;border:1px solid #000;flex:none}
+.tabs.seg5{display:grid!important;grid-template-columns:repeat(5,1fr);gap:4px!important}.tabs.seg5 button{padding:0 2px;font-size:11px;min-width:0}
+.mkhead{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px}.mkhead div{background:rgba(0,0,0,.25);border:2px solid var(--line);padding:6px 8px}.mkhead small{display:block;font-size:10px;color:var(--muted);letter-spacing:.04em}
+.mkhead b{font:700 14px var(--mono);display:flex;align-items:center;gap:4px}.up{color:#4fd17a!important}.dn{color:#ff5a4e!important}
+.mksort{margin:0}.mkrow{grid-template-columns:30px 1fr 54px 62px!important}.mkrow.me{box-shadow:inset 3px 0 0 #ffd34e}.mkrow b em{font-style:normal;font-weight:400;color:var(--muted);font-size:11px}
+.mkrow .px{text-align:right}.mkrow .px b{display:block;font:700 13px var(--mono)}.mkrow .px small{display:flex;justify-content:flex-end;align-items:center;gap:3px;font-size:10.5px}.mkrow .px:not(.up):not(.dn){color:var(--muted)}
+.leader .quote{margin:5px 0 0;font-size:12.5px;line-height:1.3;color:#e9e2c8;font-style:italic;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 #titleGlobe{width:132px;height:132px;align-self:center;image-rendering:pixelated;margin:4px 0 -6px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.45))}
-#start[data-step="2"] #titleGlobe{display:none}
+#start:not([data-step="1"]) #titleGlobe{display:none}
 @media (max-height:700px){ #titleGlobe{width:96px;height:96px} }
 #intro{position:fixed;inset:0;z-index:40;background:radial-gradient(#0d1a30,#04070d);display:grid;place-items:center;pointer-events:none}
 @keyframes pulse{50%{transform:scale(1.4)}}
@@ -687,19 +718,31 @@ body.feedhide #feed{display:none!important}
 
 <div id="start" class="overlay" data-step="1">
   <div class="col">
-    <div data-step="1"><p class="brand">WORLD ENGINE</p><p class="tag">Conquer the real Earth. Grow an economy, build cities and ports, raise armies, and outlast every nation.</p></div>
+    <div data-step="1" class="titleblk"><p class="brand">WORLD ENGINE</p><p class="tag">Build a nation. Outlast the world.</p></div>
     <button id="contBtn" class="primary big hide" data-step="1">Continue saved game</button>
-    <h3 data-step="1">Mode</h3>
-    <div class="modes" data-step="1">
-      <button class="mode" data-mode="world" aria-pressed="true"><strong>Modern World</strong><small>Lead a real country with today's borders. Every other country has its own AI.</small></button>
-      <button class="mode" data-mode="fresh" aria-pressed="false"><strong>Fresh Earth</strong><small>The land is empty. Pick a spot and race rival nations to claim it.</small></button>
-      <button class="mode" data-mode="campaign" aria-pressed="false"><strong>Campaigns</strong><small>Napoleon, Haiti, the Civil War, Bolívar and more history to rewrite.</small></button>
-      <button class="mode" data-mode="online" aria-pressed="false"><strong>Online</strong><small>Play friends on Fresh Earth. One hosts, the others join with a code.</small></button>
+    <button id="playBtn" class="primary big" data-step="1">Play</button>
+    <div class="row stepnav" data-step="1"><button id="helpBtn" class="big">How to play</button><button id="nextBtn" class="big">Settings</button></div>
+    <div class="steph" data-step="p m"><button class="backm" aria-label="Back">‹</button><b id="menuTitle">Play</b></div>
+    <div class="modes list1" data-step="p">
+      <button class="mode" data-mode="fresh" aria-pressed="false"><i class="mico" data-ico="fresh"></i><strong>Classic</strong><small>Start on an empty Earth and race rival nations to claim it</small></button>
+      <button class="mode" data-go="m" aria-pressed="false"><i class="mico" data-ico="modes"></i><strong>Game Modes</strong><small>Modern World, Random Planet and Campaigns</small></button>
+      <button class="mode" data-mode="online" aria-pressed="false"><i class="mico" data-ico="online"></i><strong>Online</strong><small>Play friends with a room code, as the leader you design</small></button>
     </div>
-    <div class="row stepnav" data-step="1"><button id="helpBtn" class="big">How to play</button><button id="nextBtn" class="primary big">Next</button></div>
+    <div class="modes list1" data-step="m">
+      <button class="mode" data-mode="world" aria-pressed="false"><i class="mico" data-ico="world"></i><strong>Modern World</strong><small>Lead a real country with today's borders</small></button>
+      <button class="mode" data-mode="planet" aria-pressed="false"><i class="mico" data-ico="planet"></i><strong>Random Planet</strong><small>A brand new world every game: random continents, mountains, islands and resources</small></button>
+      <button class="mode" data-mode="campaign" aria-pressed="false"><i class="mico" data-ico="campaign2"></i><strong>Campaigns</strong><small>Napoleon, Haiti, the Civil War, Bolívar and more history to rewrite</small></button>
+    </div>
     <div class="steph" data-step="2"><button id="backBtn" aria-label="Back">‹</button><b id="stepTitle">Set up</b></div>
     <div id="mapOpts" class="col" style="gap:10px;margin:0" data-step="2">
       <div class="seg wide" id="mapPick"><button data-v="world" aria-pressed="true">World</button><button data-v="europe" aria-pressed="false">Europe</button><button data-v="caribbean" aria-pressed="false">Caribbean</button></div>
+    </div>
+    <div id="planetOpts" class="col hide" style="gap:10px;margin:0" data-step="2">
+      <div class="pcard"><canvas id="planetPrev" width="500" height="243"></canvas><div class="prow"><span><b id="planetName">Forming…</b><small id="planetInfo"></small></span><button id="planetNew">New planet</button></div></div>
+    </div>
+    <div id="leaderOpts" class="col hide" style="gap:8px;margin:0" data-step="2">
+      <div class="lhead"><canvas id="lcv" width="24" height="24"></canvas><div class="col" style="gap:6px;margin:0;flex:1;min-width:0"><input id="lFirst" class="field" maxlength="14" placeholder="First name" autocomplete="off" spellcheck="false"><input id="lLast" class="field" maxlength="16" placeholder="Last name" autocomplete="off" spellcheck="false"><button id="lRand">Surprise me</button></div></div>
+      <div id="lRows" class="lrows"></div>
     </div>
     <div id="campOpts" class="col hide" style="gap:10px;margin:0" data-step="2"><div class="camps" id="campList"></div></div>
     <div id="worldOpts" class="col" style="gap:10px;margin:0" data-step="2">
@@ -717,7 +760,7 @@ body.feedhide #feed{display:none!important}
       <div class="seg wide" id="diff"><button data-v="0" aria-pressed="false">Easy</button><button data-v="1" aria-pressed="true">Normal</button><button data-v="2" aria-pressed="false">Hard</button><button data-v="3" aria-pressed="false">Brutal</button><button data-v="4" aria-pressed="false">Real</button></div>
       <p id="diffNote" class="hint" style="margin:0"></p>
     </div>
-    <input id="myName" class="field" type="text" maxlength="28" placeholder="Your nation's name (optional)" autocomplete="off" autocapitalize="words" spellcheck="false" data-step="2">
+    <div class="namerow" data-step="2" id="nameRow"><button id="leaderChip" aria-label="Design your leader"><i class="mico" id="myFace"></i></button><input id="myName" class="field" type="text" maxlength="28" placeholder="Your nation's name (optional)" autocomplete="off" autocapitalize="words" spellcheck="false"></div>
     <button id="goBtn" class="primary big" data-step="2">Start as —</button>
   </div>
 </div>
@@ -818,13 +861,60 @@ const rnd = Math.random;
 /* ------------------------------ Map ------------------------------ */
 // Which map to load: chosen on the start screen, carried across a reload.
 const BOOT = (() => { try { const b = JSON.parse(localStorage.getItem("worldengine.boot") || "null"); localStorage.removeItem("worldengine.boot"); return b; } catch(e){ return null; } })();
+// ---- RANDOM PLANET: a whole new world from a seed. Continents, mountain ranges, archipelagos, deserts, tundra and rivers ----
+const PLANET_SYL = ["ka","ra","to","vel","mor","an","is","zu","dor","li","sa","nek","ul","tha","bri","go","ven","ash","kor","mi","el","qua","rin","tor","ost","ny","fa","dun","sol","va","ix","ber","lo","the","gar","ar","om","sha","pel","kri"];
+function planetRng(seed){ let a = seed >>> 0 || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function planetWord(r, n){ let w = ""; n = n || 2 + (r() < 0.4 ? 1 : 0); for (let i = 0; i < n; i++) w += PLANET_SYL[(r() * PLANET_SYL.length) | 0]; return w[0].toUpperCase() + w.slice(1); }
+function genPlanet(seed){ const W = 1000, H = 486, N = W * H, r = planetRng(seed), ox = r() * 9e3, oy = r() * 9e3;
+  const hsh = (x, y, k) => { let h = (x * 374761393 + y * 668265263 + k * 2147483647 + seed * 97) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const vn = (x, y, s, k) => { const fx = (x + ox) / s, fy = (y + oy) / s, ix = Math.floor(fx), iy = Math.floor(fy), ax = fx - ix, ay = fy - iy, sx = ax * ax * (3 - 2 * ax), sy = ay * ay * (3 - 2 * ay);
+    const a = hsh(ix, iy, k), b = hsh(ix + 1, iy, k), c = hsh(ix, iy + 1, k), d = hsh(ix + 1, iy + 1, k); return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy; };
+  const fbm = (x, y, s, k, o) => { let v = 0, amp = 1, tot = 0; for (let i = 0; i < o; i++){ v += vn(x, y, s, k + i * 31) * amp; tot += amp; amp *= 0.5; s *= 0.5; } return v / tot; };
+  // continents: domain-warped noise for wild coastlines, nudged by a few tectonic plates, plus volcanic island chains
+  const plates = [], np = 2 + ((r() * 5) | 0); for (let i = 0; i < np; i++) plates.push([80 + r() * (W - 160), 70 + r() * (H - 140), 90 + r() * 170, r() < 0.3 ? -0.18 : 0.22]);
+  const arcs = []; for (let i = 0; i < 5 + r() * 9; i++){ let x = r() * W, y = 30 + r() * (H - 60); const a = r() * 6.28, n2 = 6 + r() * 14; for (let k = 0; k < n2; k++){ arcs.push([x, y, 3 + r() * 7]); x += Math.cos(a + (r() - 0.5)) * 13; y += Math.sin(a + (r() - 0.5)) * 13; } }
+  // slow, broad fields are sampled on a coarse grid and blended, which keeps generation quick on a phone
+  const low = (f, st) => { const gw = Math.ceil(W / st) + 2, gh = Math.ceil(H / st) + 2, g = new Float32Array(gw * gh); for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) g[j * gw + i] = f(i * st, j * st);
+    return (x, y) => { const fx = x / st, fy = y / st, i = fx | 0, j = fy | 0, ax = fx - i, ay = fy - j, k = j * gw + i; return (g[k] * (1 - ax) + g[k + 1] * ax) * (1 - ay) + (g[k + gw] * (1 - ax) + g[k + gw + 1] * ax) * ay; }; };
+  const WX = low((x, y) => (fbm(x, y, 130, 11, 3) - 0.5) * 220, 4), WY = low((x, y) => (fbm(x, y, 130, 23, 3) - 0.5) * 160, 4), WET = low((x, y) => fbm(x, y, 110, 150, 4), 4);
+  const h = new Float32Array(N), ridge = new Float32Array(N), wetA = new Float32Array(N), sc = 150 + r() * 120;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ const t = y * W + x, wx = x + WX(x, y), wy = y + WY(x, y);
+    let v = fbm(wx, wy, sc, 1, 6);
+    for (const [px, py, pr, pw] of plates){ const dx = x - px, dy = (y - py) * 1.3; if (Math.abs(dx) > pr || Math.abs(dy) > pr) continue; const d = Math.hypot(dx, dy) / pr; if (d < 1) v += pw * (1 - d * d); }
+    const ex = Math.min(x, W - 1 - x) / 90, ey = Math.min(y, H - 1 - y) / 40; v -= Math.pow(Math.max(0, 1 - Math.min(ex, ey, 1)), 1.6) * 0.45;   // open ocean toward the map edge
+    h[t] = v; ridge[t] = 1 - Math.abs(fbm(wx, wy, 70, 90, 3) * 2 - 1); wetA[t] = WET(x, y); }
+  // volcanic island chains, stamped only where they sit
+  for (const [ax, ay, ar] of arcs){ const R2 = Math.ceil(ar); for (let y = Math.max(0, ay - R2 | 0); y <= Math.min(H - 1, ay + R2); y++) for (let x = Math.max(0, ax - R2 | 0); x <= Math.min(W - 1, ax + R2); x++){ const d = Math.hypot(x - ax, y - ay) / ar + (vn(x, y, 3, 55) - 0.5) * 0.6; if (d < 1) h[y * W + x] += (1 - d) * 0.25; } }
+  const frac = 0.26 + r() * 0.1, srt = Float32Array.from(h).sort(), sea = srt[Math.floor(N * (1 - frac))];
+  const C = new Uint16Array(N), T = new Uint8Array(N), Rv = new Uint8Array(N), lat1 = 83, KX = W / (2 * Math.PI), YM = 1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * lat1 * Math.PI / 180));
+  const latY = y => (Math.atan(Math.exp((YM - (y + 0.5) / KX) / 1.25)) - Math.PI / 4) / 0.4 * 180 / Math.PI;
+  const lh = srt.subarray(Math.floor(N * (1 - frac))), hq = v => { let lo = 0, hi = lh.length - 1; while (lo < hi){ const m = (lo + hi) >> 1; if (lh[m] < v) lo = m + 1; else hi = m; } return lo / lh.length; };   // 0 at the shore, 1 at the highest peak
+  for (let y = 0; y < H; y++){ const la = Math.abs(latY(y));
+    for (let x = 0; x < W; x++){ const t = y * W + x; if (h[t] <= sea) continue; C[t] = 1; const u = hq(h[t]), rg = ridge[t], wet = wetA[t];
+      if (rg > 0.9 && u > 0.45 || u > 0.95) T[t] = 1; else if (rg > 0.8 && u > 0.3 || u > 0.86) T[t] = 2;
+      else if (la > 60 + (wet - 0.5) * 14) T[t] = 4; else if (wet < 0.42 && la > 14 && la < 38 || wet < 0.33) T[t] = 3; } }
+  // rivers run downhill from the high country to the sea
+  for (let k = 0; k < 260; k++){ let t = (r() * N) | 0; if (!C[t] || T[t] !== 1 && T[t] !== 2) continue;
+    for (let s = 0; s < 400 && C[t]; s++){ if (s > 2) Rv[t] = 1; let b = -1, bh = h[t] + 0.002; const x = t % W;
+      for (const u of [x > 0 ? t - 1 : -1, x < W - 1 ? t + 1 : -1, t - W, t + W]) if (u >= 0 && u < N && h[u] < bh){ bh = h[u]; b = u; }
+      if (b < 0){ h[t] += 0.004; continue; } t = b; } }
+  // name every landmass; the big ones become continents
+  const id = new Int32Array(N).fill(-1), q = new Int32Array(N), sizes = []; let n = 0;
+  for (let s0 = 0; s0 < N; s0++){ if (!C[s0] || id[s0] >= 0) continue; let hd = 0, tl = 0; q[tl++] = s0; id[s0] = n;
+    while (hd < tl){ const t = q[hd++], x = t % W; for (const u of [x > 0 ? t - 1 : -1, x < W - 1 ? t + 1 : -1, t - W, t + W]) if (u >= 0 && u < N && C[u] && id[u] < 0){ id[u] = n; q[tl++] = u; } } sizes.push(tl); n++; }
+  const order = sizes.map((z, i) => i).sort((a, b) => sizes[b] - sizes[a]), slot = new Int32Array(n), countries = [], nr = planetRng(seed * 7 + 3);
+  order.forEach((i, k) => { if (k < 40 && sizes[i] >= 25){ slot[i] = countries.length + 1; countries.push([planetWord(nr) + (sizes[i] > 6000 ? "" : sizes[i] > 400 ? " Isle" : " Islets"), "0", 0]); } else slot[i] = 0; });
+  countries.push(["Scattered isles", "0", 0]); const misc = countries.length;
+  for (let t = 0; t < N; t++) if (C[t]) C[t] = slot[id[t]] || misc;
+  return { id:"planet", seed, W, H, lon0:-180, lon1:180, lat0:-56, lat1, rle:C, terr:T, river:Rv, countries, name:planetWord(planetRng(seed * 13 + 1), 3) }; }
+if (BOOT && BOOT.map === "planet") MAPS.planet = genPlanet(BOOT.seed || 1);
 const MAPDATA = MAPS[BOOT && MAPS[BOOT.map] ? BOOT.map : "world"], MAPID = MAPDATA.id;
 const W = MAPDATA.W, H = MAPDATA.H, N = W * H, UNCLAIMED = 65535;
 const LON0 = MAPDATA.lon0 != null ? MAPDATA.lon0 : -180, LON1 = MAPDATA.lon1 != null ? MAPDATA.lon1 : 180;
 const KX = W / ((LON1 - LON0) * Math.PI / 180), miller = lat => 1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * lat * Math.PI / 180)), YMAX = miller(MAPDATA.lat1);
 const latOf = y => (Math.atan(Math.exp((YMAX - (y + 0.5) / KX) / 1.25)) - Math.PI / 4) / 0.4 * 180 / Math.PI;
 const TILE_KM = (LON1 - LON0) / W * 111;
-function decodeRLE(b64, arr){ const s = atob(b64); let i = 0, t = 0;
+function decodeRLE(b64, arr){ if (typeof b64 !== "string"){ arr.set(b64); return arr; } const s = atob(b64); let i = 0, t = 0;
   const rd = () => { let n = 0, sh = 0, c; do { c = s.charCodeAt(i++); n += (c & 127) * Math.pow(2, sh); sh += 7; } while (c & 128); return n; };
   while (i < s.length){ const v = rd(), r = rd(); arr.fill(v, t, t + r); t += r; } return arr; }
 const CTRY = decodeRLE(MAPDATA.rle, new Uint16Array(N)), TERR = decodeRLE(MAPDATA.terr, new Uint8Array(N)), RIVER = decodeRLE(MAPDATA.river, new Uint8Array(N));
@@ -962,6 +1052,31 @@ const bump = v => { if (SET.shake && !matchMedia("(prefers-reduced-motion: reduc
 
 // online play: who we are in a networked game (null when playing alone)
 const NET = { role:null, conns:[], players:[], log:[] };
+
+// iOS ignores user-scalable=no, so a quick double tap on a button or the HUD zoomed the whole page and every tap then missed.
+// Block the zoom gestures, swallow the second tap of a double tap (re-sending it as a normal click), and snap back if zoom ever sticks.
+["gesturestart", "gesturechange", "gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive:false }));
+document.addEventListener("dblclick", e => e.preventDefault(), { passive:false });
+{ let lastT = 0, lastEl = null; document.addEventListener("touchend", e => { const now = e.timeStamp, el = e.target;
+    if (now - lastT < 350 && e.changedTouches.length === 1 && !(el.closest && el.closest("input,textarea,select,#cv"))){ e.preventDefault(); const b = (el.closest && el.closest("button,[data-p],a,label")) || el; if (!b.disabled) b.dispatchEvent(new MouseEvent("click", { bubbles:true, cancelable:true, view:window })); }
+    lastT = now; lastEl = el; }, { passive:false }); }
+if (window.visualViewport) visualViewport.addEventListener("resize", () => { if (visualViewport.scale > 1.01){ const m = document.querySelector("meta[name=viewport]"), c = m.content; m.content = c + ",width=device-width"; setTimeout(() => { m.content = c; window.scrollTo(0, 0); }, 30); } });
+// ---- leader voices: every leader babbles in their own voice (Animal Crossing style), so talks feel alive ----
+// pitch from who they are, tone from how they feel about you, a rising end on questions
+SFX.voice = function(p, text, mood){ if (!SET.sound || !this.ac || this.ac.state !== "running" || !text) return; const a = this.ac, now = a.currentTime + 0.03;
+  if (this.voiceUntil && this.voiceUntil > now){ try { this.voiceG.gain.setTargetAtTime(0, now, 0.02); } catch(e){} }
+  const g = a.createGain(); g.gain.value = 0.9; g.connect(this.out); this.voiceG = g;
+  const seed = ((p.id + 3) * 2654435761) >>> 0, fem = p.leader ? p.leader.fem : false, f0 = (fem ? 205 : 118) * (0.86 + (seed % 9) * 0.035), angry = mood < -15, warm = mood > 15;
+  const words = text.replace(/[^\w\s']/g, "").split(/\s+/).filter(Boolean), n = Math.min(14, Math.max(3, Math.round(words.length * 1.15))), step = angry ? 0.085 : warm ? 0.1 : 0.095, ask = /\?\s*$/.test(text);
+  const V = [[730,1090],[270,2290],[300,870],[530,1840],[570,840],[440,1020],[400,1900]];
+  let t = now; for (let i = 0; i < n; i++){ const w = words[i % words.length] || "a", v = V[(w.charCodeAt(0) + w.length + i) % V.length], d = step * (0.7 + (w.length % 4) * 0.12);
+    const o = a.createOscillator(), e = a.createGain(), b1 = a.createBiquadFilter(), b2 = a.createBiquadFilter(); o.type = angry ? "square" : "sawtooth";
+    const prog = i / Math.max(1, n - 1), contour = ask && prog > 0.7 ? 1 + (prog - 0.7) * 0.9 : 1 + Math.sin(i * 1.7 + seed % 5) * (warm ? 0.12 : 0.07) - prog * 0.08;
+    o.frequency.setValueAtTime(f0 * contour * (angry ? 0.92 : 1), t); o.frequency.linearRampToValueAtTime(f0 * contour * (0.94 + (i % 3) * 0.04), t + d);
+    b1.type = b2.type = "bandpass"; b1.frequency.value = v[0] * (fem ? 1.15 : 1); b2.frequency.value = v[1] * (fem ? 1.12 : 1); b1.Q.value = 6; b2.Q.value = 9;
+    e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(angry ? 0.11 : 0.085, t + 0.012); e.gain.exponentialRampToValueAtTime(0.0001, t + d * 0.92);
+    o.connect(b1); o.connect(b2); b1.connect(e); b2.connect(e); e.connect(g); o.start(t); o.stop(t + d + 0.02); t += d + (i % 4 === 3 ? 0.06 : 0.012); }
+  this.voiceUntil = t; };
 
 /* =====================================================================
    Historical campaigns. Dates and events follow the historical record;
@@ -2498,7 +2613,10 @@ const CULT = {
   anglo:{ a:["Ash","Bright","Cald","Ever","Fair","Glen","Hart","King","Mill","North","Ox","Pine","Stone","West","Wood","Black"], b:["ford","land","wick","shire","haven","ton","wood","field","more","ridge"],
     f:["{n}","Commonwealth of {n}","United {n}","{n} Federation","Dominion of {n}","Republic of {n}"] },
   meso:{ a:["Tla","Itz","Xoc","Cua","Mix","Tep","Chal","Ux","Zaa","Tol"], b:["pan","tlan","co","calli","ac","tepec","huac","mal"], f:["{n}","Altepetl of {n}","{n} League"] } };
-function cultureName(region, used){ const R = region === "europe" && rnd() < 0.3 ? "slav" : region; const C = CULT[R] || CULT.europe; used.suf = used.suf || {};
+// a random planet has no Earth history, so its nations get names in an invented tongue
+const PLANET_FORMS = ["{n}","{n}","Republic of {n}","Kingdom of {n}","{n} Dominion","{n} Union","Free State of {n}","{n} Federation","Holy {n}","{n} Concord","Grand {n}","{n} Commonwealth"];
+function planetNation(used){ for (let k = 0; k < 200; k++){ const n = planetWord(rnd, rnd() < 0.5 ? 2 : 3), b = n.toLowerCase(); if (used.has(b) || n.length > 11) continue; used.add(b); return PLANET_FORMS[(rnd() * PLANET_FORMS.length) | 0].replace("{n}", n); } return freshName(used); }
+function cultureName(region, used){ if (MAPID === "planet") return planetNation(used); const R = region === "europe" && rnd() < 0.3 ? "slav" : region; const C = CULT[R] || CULT.europe; used.suf = used.suf || {};
   for (let k = 0; k < 400; k++){ const n = C.a[(rnd() * C.a.length) | 0] + C.b[(rnd() * C.b.length) | 0], base = n.toLowerCase(), suf = n.slice(-4);
     if (used.has(base) || (k < 300 && (used.suf[suf] || 0) >= 2)) continue; used.add(base); used.suf[suf] = (used.suf[suf] || 0) + 1;
     return C.f[(rnd() * C.f.length) | 0].replace("{n}", n); }
@@ -2930,14 +3048,17 @@ const TRAITS = { pragmatic:{ label:"Pragmatic", money:0.12, war:0, pride:0 }, pr
 function regionOf(p){ return regionAt(p.capital >= 0 ? p.capital : (p.ly | 0) * W + (p.lx | 0)); }
 function regionAt(t){ const la = latOf((t / W) | 0), lo = LON0 + ((t % W) + 0.5) / W * (LON1 - LON0);
   if (MAPID === "mexico1428" || MAPID === "yucatan1441") return "meso";
+  // on a random planet every landmass grows its own culture: names, faces, music and wonders follow it
+  if (MAPID === "planet"){ const c = CTRY[t] || 1, k = (c * 2654435761 + MAPDATA.seed * 40503) >>> 0; return ["europe","africa","eastasia","latin","mideast","southasia","anglo","meso"][k % 8]; }
   if (lo < -30) return la > 24 && !(lo > -100 && la < 32 && la > 14) ? "anglo" : "latin";
   if (la > 36 && lo < 40) return "europe"; if (la < 36 && lo < 40 && la < 32) return "africa"; if (lo < 62 && la > 12) return "mideast"; if (lo < 92 && la < 36) return "southasia"; if (la > 40 && lo < 90) return "europe";
   if (lo > 110 && la < -10) return "anglo"; return "eastasia"; }
-function leaderTitle(p){ const n = p.name, y = yearOf(curDay());
+function leaderTitle(p){ const n = p.name || "", y = G ? yearOf(curDay()) : 2026;
   if (/Colon|Assembly|Governor|Captaincy/i.test(n)) return "Governor"; if (/Empire/i.test(n)) return "Emperor"; if (/Kingdom|Crown/i.test(n)) return y < 1900 ? "King" : "Prime Minister";
   if (MAPID === "mexico1428") return "Tlatoani"; if (MAPID === "yucatan1441") return "Halach Uinic"; if (/Maroon|Insurg|Rebel|Free People/i.test(n)) return "Commander";
   if (y < 1800) return "Sovereign"; return ["President", "Prime Minister", "Chancellor", "President"][p.id % 4]; }
-function leaderOf(p){ if (p.leader) return p.leader; const pool = LNAMES[regionOf(p)] || LNAMES.europe, h = (p.id * 2654435761 + (G.seed || 7) * 97 + (p.gen || 0) * 40503) >>> 0;
+function leaderOf(p){ if (p.look && p.look.first && (!p.leader || p.leader._mine !== p.look.first + p.look.last + p.look.fem)){ const o = p.leader || {}; p.leader = { ...o, first:p.look.first, last:p.look.last || "", fem:!!p.look.fem, dip:o.dip || 6, trait:o.trait || "builder", _mine:p.look.first + p.look.last + p.look.fem }; }
+  if (p.leader) return p.leader; const pool = LNAMES[regionOf(p)] || LNAMES.europe, h = (p.id * 2654435761 + (G.seed || 7) * 97 + (p.gen || 0) * 40503) >>> 0;
   const tk = Object.keys(TRAITS), fi = h % pool[0].length; p.leader = { first:pool[0][fi], fem:fi % 2 === 1, last:pool[1][(h >>> 8) % pool[1].length], dip:1 + ((h >>> 16) % 10), trait:tk[(h >>> 20) % tk.length] }; return p.leader; }
 const FEM_T = { King:"Queen", Emperor:"Empress", Tsar:"Tsarina", Sultan:"Sultana", Shah:"Shahbanu", Emir:"Emira", Prince:"Princess", Duke:"Duchess", Lord:"Lady" };
 const leaderName = p => { const L = leaderOf(p), t = leaderTitle(p); return (L.fem && FEM_T[t] ? FEM_T[t] : t) + " " + L.first + " " + L.last; };
@@ -2997,11 +3118,11 @@ function talk(h, d, kind, arg, pay){ const T = TALK[kind], k = d.id + kind; G.ta
   const odds = talkOdds(h, d, kind, arg, pay), ok = rnd() < odds, pick = a => a[(rnd() * a.length) | 0];
   const fill = s => s.replace(/\{res\}/g, arg && RDEF[arg] ? RDEF[arg].name.toLowerCase() : "").replace(/\{enemy\}/g, arg && arg.name ? arg.name : "them");
   G.talkCd[k] = G.tick + (ok ? 600 : 900);
-  if (!ok){ relAdd(d.id, h.id, T.threat ? -20 : -3); if (T.threat && rnd() < 0.4 && !allied(d, h)) declareWar(d, h); return { ok:false, text:fill(pick(T.no)) }; }
+  if (!ok){ relAdd(d.id, h.id, T.threat ? -20 : -3); if (T.threat && rnd() < 0.4 && !allied(d, h)) declareWar(d, h); return { ok:false, text:flavorReply(d, h, kind, false, fill(pick(T.no))) }; }
   if (pay){ h.gold -= pay; d.gold += pay; }
   const got = T.yes(h, d, arg); if (!T.threat) relAdd(d.id, h.id, 4);
   if (h.human) mileTo(h, leaderName(d) + " of " + d.name + " agreed: " + T.label(arg).replace(/\?$/, "").toLowerCase());
-  return { ok:true, text:fill(pick(T.line)), got }; }
+  return { ok:true, text:flavorReply(d, h, kind, true, fill(pick(T.line))), got }; }
 // you fund their war: gold becomes their troops, and they remember it
 function fundWar(h, d, e, amt){ if (h.gold < amt) return "Not enough gold"; if (!hostile(d, e)) return d.name + " isn't at war with " + e.name;
   h.gold -= amt; d.gold += amt * 0.5; d.troops += amt * 0.25; relAdd(d.id, h.id, 12); relAdd(e.id, h.id, -10); addFavor(d, h, amt >= 1e6 ? 2 : 1);
@@ -3206,9 +3327,12 @@ function leaderLook(p){ const L = leaderOf(p), rg = p.region || regionOf(p), see
   const fem = !!L.fem, styles = fem ? (rg === "mideast" && r() < 0.45 ? ["hijab"] : rg === "africa" && r() < 0.3 ? ["wrap"] : ["long","bob","bun","long"]) : rg === "africa" ? ["buzz","short","bald","curly"] : ["short","part","bald","slick","short"];
   return { skin, hairC, fem, hair:pick(styles, r()), beard:!fem && r() < (["mideast","southasia"].includes(rg) ? 0.5 : 0.22), stache:!fem && r() < 0.2, glasses:r() < 0.2,
     suit:pick(["#1d2a44","#26282e","#2e3b52","#3b2f2a","#1f3a2e","#4a4f58"], r()), tie:pick(["#b8322a","#2457a8","#c9a43a","#6b2a7a","#2a8a5a"], r()), blouse:pick(["#b8322a","#2457a8","#c9a43a","#6b2a7a","#e6e6ea"], r()),
-    crown:/King|Queen|Emperor|Empress|Sultan|Tsar|Shah|Emir/.test(leaderTitle(p)) }; }
+    crown:/King|Queen|Emperor|Empress|Sultan|Tsar|Shah|Emir/.test(leaderTitle(p)), hat:"" }; }
+// a leader the player designed (their own, or another player's online) replaces the generated face
+const leaderLookGen = leaderLook;
+leaderLook = function(p){ const L = leaderLookGen(p); if (!p.look) return L; const o = { ...L, ...p.look }; if (p.look.hat) o.crown = p.look.hat === "crown"; return o; };
 const PORTRAIT = new Map();
-function portrait(p){ const L = leaderLook(p), key = p.id + "|" + (p.gen || 0) + "|" + (p.lookN || 0) + "|" + L.crown + "|" + p.col.join(","); if (PORTRAIT.has(key)) return PORTRAIT.get(key);
+function portrait(p){ const L = leaderLook(p), key = p.id + "|" + (p.gen || 0) + "|" + (p.lookN || 0) + "|" + L.crown + "|" + p.col.join(",") + "|" + (p.look ? JSON.stringify(p.look) : ""); if (PORTRAIT.has(key)) return PORTRAIT.get(key);
   const c = document.createElement("canvas"); c.width = c.height = 24; const x = c.getContext("2d"), R = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
   const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16), k = v => Math.max(0, Math.min(255, Math.round(v * f))); return "rgb(" + k(n >> 16) + "," + k((n >> 8) & 255) + "," + k(n & 255) + ")"; };
   R("rgb(" + p.col.map(v => Math.round(v * 0.55)).join(",") + ")", 0, 0, 24, 24); R("rgba(255,255,255,.08)", 0, 0, 24, 12);
@@ -3239,9 +3363,49 @@ function portrait(p){ const L = leaderLook(p), key = p.id + "|" + (p.gen || 0) +
   if (L.glasses){ R("#151515", 8, 10, 3, 1); R("#151515", 13, 10, 3, 1); R("#151515", 8, 11, 3, 1); R("#151515", 13, 11, 3, 1); R("#151515", 11, 10, 2, 1); R("rgba(190,220,255,.6)", 9, 10, 1, 1); R("rgba(190,220,255,.6)", 14, 10, 1, 1); }
   if (L.beard){ R(H, 7, 14, 10, 3); R(H, 8, 17, 8, 1); R(L.skin, 10, 15, 4, 1); R(shade(L.skin, 0.6), 10, 15, 4, 1); }
   else if (L.stache) R(H, 9, 14, 6, 1);
+  if (L.hat === "beret"){ R(L.tie, 6, 2, 12, 4); R(L.tie, 5, 4, 3, 2); R(shade(L.tie.length === 7 ? L.tie : "#888888", 0.7), 6, 5, 12, 1); R(L.tie, 11, 1, 2, 1); }
+  else if (L.hat === "cap"){ R(L.suit, 6, 2, 12, 4); R(shade(L.suit, 1.5), 11, 3, 2, 2); R("#d7b545", 8, 3, 1, 1); R("#151515", 5, 6, 14, 1); }
+  else if (L.hat === "turban"){ R("#ece6d8", 5, 1, 14, 6); R("#cfc6b2", 6, 3, 12, 1); R("#cfc6b2", 6, 5, 12, 1); R(L.tie, 11, 2, 2, 2); }
+  else if (L.hat === "helmet"){ R("#55603f", 5, 2, 14, 5); R("#46502f", 5, 6, 14, 1); R("#6b7750", 8, 2, 6, 1); }
+  else if (L.hat === "headband"){ R(L.tie, 6, 5, 12, 2); R(L.tie, 18, 6, 2, 3); }
+  if (L.scar) R(shade(L.skin, 0.62), 14, 8, 1, 5);
+  if (L.paint){ R(L.tie, 7, 12, 3, 1); R(L.tie, 14, 12, 3, 1); }
   if (L.crown){ R("#e6b93a", 7, 1, 10, 3); R("#e6b93a", 7, 0, 1, 1); R("#e6b93a", 11, 0, 2, 1); R("#e6b93a", 16, 0, 1, 1); R("#c0392b", 11, 2, 2, 1); R("#2a7fd0", 8, 2, 1, 1); R("#2a7fd0", 15, 2, 1, 1); }
   const url = c.toDataURL(); PORTRAIT.set(key, url); return url; }
 const portraitTag = (p, size) => '<i class="portrait" style="width:' + size + "px;height:" + size + "px;background-image:url(" + portrait(p) + ')"></i>';
+// ---- living dialogue: leaders greet and answer according to how they feel, who they are, and what's happening to them ----
+const pickR = a => a[(rnd() * a.length) | 0];
+const addr = h => { const L = leaderOf(h), t = leaderTitle(h); return (L.fem && FEM_T[t] ? FEM_T[t] : t) + " " + (L.last || L.first); };
+const moodOf = (d, h) => hostile(d, h) ? -80 : allied(d, h) ? Math.max(40, rel(d.id, h.id)) : rel(d.id, h.id);
+function situation(d, h){ const S = []; const foe = P.find(e => e.alive && e !== h && e !== d && hostile(d, e)), chg = typeof mkChange === "function" ? mkChange(d) : 0, pw = powerOf(h) / Math.max(1, powerOf(d)), tag = repTag(h).id;
+  if (hostile(d, h)) S.push(pickR(["Every day this war goes on, your people bury more sons and daughters.", "Our soldiers have your border in their sights.", "You started this. We'll be the ones to end it.", "Call off your armies and maybe we'll talk like civilised people."]));
+  if (foe && !hostile(d, h)) S.push(pickR(["We have " + foe.name + " at our throat, so make this quick.", "While " + foe.name + " bleeds us, I have little patience for idle talk.", "If you're here to help us against " + foe.name + ", you'll find me very generous."]));
+  if (chg < -0.15) S.push(pickR(["Our markets are in freefall. My ministers haven't slept in days.", "The exchange has lost a fifth of its value. People are frightened.", "Banks are failing in our capital. Forgive me if I'm short with you."]));
+  else if (chg > 0.2) S.push(pickR(["Our economy has never been stronger. Investors are lining up.", "Business is booming. Even my critics are quiet.", "Have you seen our markets? Up and up. A good time to be our friend."]));
+  if ((d.stab ?? 65) < 35) S.push(pickR(["The streets are restless. I can hear the crowds from my window.", "Half my cabinet wants me gone. Speak plainly, I have little time.", "Riots again last night. Ruling is not what they promised me."]));
+  if (pw > 3 && !hostile(d, h)) S.push(pickR(["Your armies have grown... large. My generals talk of little else.", "Everyone watches what you'll do with all that power.", "A nation your size can afford to be kind to its neighbours."]));
+  else if (pw < 0.3) S.push(pickR(["You're a small nation. Small nations need friends.", "We could swallow you whole, you know. Lucky for you, we're busy.", "I admire your courage, coming to us."]));
+  if (tag === "pariah") S.push(pickR(["You used the bomb. The whole world remembers.", "My children ask whether you'll use your bombs on us next."]));
+  else if (tag === "unreliable") S.push(pickR(["Your word is worth less than the paper it's written on.", "Forgive me if I don't trust a nation that betrays its allies."]));
+  else if (tag === "aggressive") S.push(pickR(["You swallow your neighbours one by one. Who's next?", "Your hunger for land frightens everyone at the table."]));
+  else if (tag === "diplomat" || tag === "trader") S.push(pickR(["Your diplomats are known for keeping their word. I respect that.", "Your merchants are welcome in every port of ours."]));
+  if (favorOf(d, h) > 0) S.push(pickR(["We haven't forgotten what you did for us.", "We owe you, and we pay our debts."]));
+  return S; }
+function greeting(d, h){ const L = leaderOf(d), m = moodOf(d, h), tr = L.trait, you = addr(h);
+  const open = m <= -50 ? ["What do you want?", "You have some nerve, " + you + ".", "Speak, and be brief.", "Ah. The enemy comes calling."] :
+    m < -15 ? ["" + you + ". Hm.", "We meet again, " + you + ".", "I'm listening. Barely.", "Make it worth my time."] :
+    m <= 15 ? ["Welcome, " + you + ".", "Greetings from " + d.name + ".", "Good to see you, " + you + ".", "You have my attention."] :
+    ["My friend! Come in, come in.", you + "! Always a pleasure.", "Ah, our good friends. Sit, please.", "For you, " + you + ", my door is always open."];
+  const flav = { proud:["Few are granted an audience with me.", "Remember whose palace you stand in."], greedy:["I hope you've brought something shiny.", "Let's talk about what's in it for us."], honorable:["Let us speak honestly with each other.", "I keep my promises. I expect the same."],
+    cautious:["We prefer careful steps.", "Let's not rush into anything."], ambitious:["Great things are coming for " + d.name + ".", "The world is changing. We intend to lead it."], pragmatic:["Let's talk business.", "What can we do for each other?"] }[tr] || [];
+  const s = situation(d, h); return [pickR(open), s.length ? pickR(s) : pickR(flav.length ? flav : [""])].filter(Boolean).join(" "); }
+// answers get a mood-coloured opener and, sometimes, a word about what's going on in their world
+function flavorReply(d, h, kind, ok, line){ const m = moodOf(d, h), L = leaderOf(d), you = addr(h);
+  const yesO = m > 30 ? ["For you? Of course.", "Gladly, my friend.", "Consider it done."] : m > -15 ? ["Very well.", "Fine.", "Agreed.", "You drive a fair bargain."] : ["Fine. But don't mistake this for friendship.", "Take it, and go.", "Against my better judgement, yes."];
+  const noO = m > 30 ? ["I'm sorry, my friend.", "You know I'd like to, but no.", "Not this time."] : m > -15 ? ["No.", "I'm afraid not.", "We'll pass."] : ["Absolutely not.", "You must be joking.", "Get out of my sight."];
+  if (L.trait === "greedy" && !ok) noO.push("Make it worth our while and ask again."); if (L.trait === "proud" && !ok) noO.push("You forget who you're speaking to, " + you + ".");
+  if (L.trait === "honorable" && ok) yesO.push("You have my word, and my word is iron."); if (L.trait === "cautious" && ok) yesO.push("Carefully, then.");
+  const tail = rnd() < 0.45 ? situation(d, h) : []; return [pickR(ok ? yesO : noO), line, tail.length ? pickR(tail) : ""].filter(Boolean).join(" "); }
 /* ============================== Politics ==============================
    Spy networks and covert operations, taxes, and (in Realism) stability,
    administration and relationship-driven diplomacy. */
@@ -3347,7 +3511,17 @@ function envoy(p, q){ const why = envoyBlock(p, q); if (why) return why; p.gold 
   const L = leaderOf(q), g = Math.round(6 + (L.dip || 5) * 0.8 + (p.n.embassy ? 3 : 0)); relAdd(q.id, p.id, g); relAdd(p.id, q.id, Math.ceil(g / 2)); if (p.human) SFX.play("quill"); return null; }
 
 // ---- the politics clock ----
-function polTick(){ if (G.tick % 10) return; const real = REAL(); stepEvents(); stepOpps();
+// ---- MARKETS: every nation's economy trades like a stock. Income, treasury, land and stability set the price ----
+const mkValue = p => Math.max(1, goldRate(p) * 600 + p.gold * 0.04 + p.tiles * 18 + p.workers * 0.02) * (0.7 + (p.stab ?? 65) / 220) * (p.warsWith && p.warsWith.size ? 0.93 : 1);
+const ticker = p => { if (p.tk) return p.tk; const w = p.name.replace(/^(Republic|Kingdom|Free State|Grand|Holy|Empire|Altepetl|State) of /i, "").replace(/[^A-Za-z ]/g, "").split(" ").filter(Boolean); let t = (w.length > 1 ? w.map(x => x[0]).join("") : (w[0] || "XX").replace(/[aeiou]/gi, "")).toUpperCase().slice(0, 4);
+  if (t.length < 3) t = (w[0] || "NAT").toUpperCase().slice(0, 4); p.tk = t; return t; };
+function marketTick(){ for (const p of P){ if (!p.alive){ if (p.mk && p.mk[p.mk.length - 1] !== 0){ p.mk.push(0); } continue; } const v = mkValue(p), m = p.mk || (p.mk = []); const last = m.length ? m[m.length - 1] : v;
+    m.push(+(last * 0.55 + v * 0.45).toFixed(1)); if (m.length > 48) m.shift();
+    // headline crashes and rallies among the biggest economies
+    if (m.length > 8 && G.tick > 1500){ const ch = m[m.length - 1] / Math.max(1, m[m.length - 7]) - 1, big = goldRate(p) * 10 > 300;
+      if (big && ch < -0.22 && (p.mkNote || 0) < G.tick){ p.mkNote = G.tick + 3000; note("Markets: " + p.name + " (" + ticker(p) + ") is crashing, down " + Math.round(-ch * 100) + "%", p.human ? "bad" : "gold"); }
+      else if (big && ch > 0.35 && (p.mkNote || 0) < G.tick){ p.mkNote = G.tick + 3000; note("Markets: " + p.name + " (" + ticker(p) + ") is booming, up " + Math.round(ch * 100) + "%", p.human ? "good" : "gold"); } } } }
+function polTick(){ if (G.tick % 10) return; if (G.tick % 60 === 0) marketTick(); const real = REAL(); stepEvents(); stepOpps();
   if (G.tick % 600 === 300 && !G.camp) giants();
   if (G.tick % 100 === 0){ adminCalc(); seaHold(); for (const p of P) if (p.net) for (const k in p.net) p.net[k] = Math.max(0, p.net[k] - 1); }
   for (const p of P){ if (!p.alive) continue; if (p.stab == null) p.stab = 65; if (p.stabHit) p.stabHit = Math.max(0, p.stabHit - 0.15);
@@ -3736,7 +3910,7 @@ const STYLES = {
 function musicFor(){ if (!G) return "modern"; if (G.camp) return G.camp.music || { napoleon:"march", haiti:"haiti", jamaica:"jamaica", aztec:"aztec", maya:"maya" }[G.camp.id] || "modern";
   return { world:"modern", europe:"orchestral", caribbean:"caribbean" }[MAPID] || "modern"; }
 // regional beats: the music follows the land you're taking. Conquer into the Caribbean and kompa starts.
-function musicRegion(t){ if (t == null || t < 0) return null; const la = latOf((t / W) | 0), lo = LON0 + ((t % W) + 0.5) / W * (LON1 - LON0), r = regionAt(t);
+function musicRegion(t){ if (t == null || t < 0) return null; if (MAPID === "planet"){ const c = MAPDATA.countries[(CTRY[t] || 1) - 1]; if (c && /Isle|isles/.test(c[0])) return "caribbean"; const r = regionAt(t); return r === "anglo" ? (((CTRY[t] || 0) & 1) ? "plains" : "anglo") : r === "latin" && ((CTRY[t] || 0) & 1) ? "brazil" : r; } const la = latOf((t / W) | 0), lo = LON0 + ((t % W) + 0.5) / W * (LON1 - LON0), r = regionAt(t);
   if (la > 9 && la < 27.5 && lo > -90 && lo < -59) return "caribbean"; if (la > 33 && la < 62 && lo > -125 && lo < -90) return "plains"; if (r === "latin" && la < 6 && lo > -75) return "brazil"; return r; }
 const REGION_MUSIC = { caribbean:["antilles","islands"], brazil:["samba"], latin:["son","jarabe"], meso:["jarabe","aztec"], africa:["highlife","tribal","drumcircle","sahel"], plains:["powwow"], mideast:["maqam"], southasia:["tabla"], eastasia:["koto"], europe:["orchestral","march"], anglo:["modern","synth"] };
 const REGION_LABEL = { caribbean:"Antilles: the Caribbean islands", brazil:"Brazilian samba", latin:"Latin son and jarabe", meso:"Mexican jarabe", africa:"African highlife and drums", plains:"powwow drum and flute", mideast:"Middle Eastern darbuka and oud", southasia:"South Asian tabla", eastasia:"East Asian taiko and koto", europe:"European orchestra", anglo:"modern synth" };
@@ -3963,7 +4137,12 @@ function tapBuilding(b){ const h = me(); if (!h || !h.alive || G.over) return; c
   if (b.o === h.id){ SFX.play("tap"); haptic("light"); return openSheet({ kind:"bld", b }); } tap(b.t); }
 const toTile = (x, y) => { const gx = Math.floor((x - cam.x) / cam.s), gy = Math.floor((y - cam.y) / cam.s); return gx < 0 || gy < 0 || gx >= W || gy >= H ? -1 : gy * W + gx; };
 (function(){ const pts = new Map(); let drag = null, pinch = null, lp = 0, lpDone = false;
-  cv.addEventListener("pointerdown", e => { pts.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch(_){} anim = null; lpDone = false; clearTimeout(lp);
+  // iOS can drop a pointerup (system gestures, notifications, app switch). A lost finger used to stay "down" forever,
+  // so every later touch looked like a pinch: the map stopped panning and taps stopped working. A new first finger resets it.
+  const reset = () => { pts.clear(); drag = null; pinch = null; clearTimeout(lp); };
+  ["touchend", "touchcancel"].forEach(ev => document.addEventListener(ev, e => { if (!e.touches.length) setTimeout(() => { if (pts.size) reset(); }, 0); }, true));
+  addEventListener("blur", reset); document.addEventListener("visibilitychange", reset); cv.addEventListener("lostpointercapture", e => { if (pts.has(e.pointerId)) up(e); });
+  cv.addEventListener("pointerdown", e => { if (e.isPrimary) reset(); pts.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch(_){} anim = null; lpDone = false; clearTimeout(lp);
     if (pts.size === 1){ drag = { x:e.clientX, y:e.clientY, moved:false }; lp = setTimeout(() => { if (drag && !drag.moved){ lpDone = true; const t = toTile(drag.x, drag.y); if (t >= 0){ haptic("light"); inspect(t); } } }, 480); }
     else if (pts.size === 2){ const [a, b] = [...pts.values()]; pinch = { d:Math.hypot(a[0] - b[0], a[1] - b[1]), mx:(a[0] + b[0]) / 2, my:(a[1] + b[1]) / 2 }; if (drag) drag.moved = true; clearTimeout(lp); } });
   cv.addEventListener("pointermove", e => { if (!pts.has(e.pointerId)){ if (e.pointerType === "mouse") hoverT = toTile(e.clientX, e.clientY); return; }
@@ -3973,7 +4152,7 @@ const toTile = (x, y) => { const gx = Math.floor((x - cam.x) / cam.s), gy = Math
       if (drag.moved){ cam.x += e.clientX - pr[0]; cam.y += e.clientY - pr[1]; clampCam(); } }
     else if (pts.size === 2 && pinch){ const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
       cam.x += mx - pinch.mx; cam.y += my - pinch.my; if (pinch.d > 0) zoomAt(mx, my, d / pinch.d); else clampCam(); pinch = { d, mx, my }; } });
-  const up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); clearTimeout(lp);
+  var up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); clearTimeout(lp);
     if (!pts.size){ if (drag && !drag.moved && !lpDone && e.type === "pointerup" && e.button !== 2){ const sb = spriteAt(e.clientX, e.clientY); if (sb){ tapBuilding(sb); } else { const t = toTile(e.clientX, e.clientY); if (t >= 0) tap(t); } } drag = null; pinch = null; }
     else if (pts.size === 1){ pinch = null; const p = [...pts.values()][0]; drag = { x:p[0], y:p[1], moved:true }; } };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); cv.addEventListener("pointerleave", () => hoverT = -1);
@@ -4213,7 +4392,7 @@ function nationSelf(h, live){ const tag = repTag(h), alive = P.filter(p => p.ali
   const tabs = (G.camp ? [["goals","Goals"]] : []).concat([["overview","Overview"],["policy","Policy"],["relations","Relations"],["timeline","Timeline"]]);
   let html = '<header><h2>' + esc(h.name) + '</h2><button class="x" aria-label="Close">×</button></header><p class="sub">' + age(h) + " · " + fmtDay(curDay()) + ' · <button class="link" data-rename="1">Rename</button></p>' +
     '<div class="tabs">' + tabs.map(([k, l]) => '<button data-ntab="' + k + '" aria-pressed="' + (UI.ntab === k) + '">' + l + "</button>").join("") + "</div>";
-  if (UI.ntab === "overview") html += '<div class="leader mine"><button class="avatar" data-newlook="1" aria-label="New look">' + portraitTag(h, 52) + '</button><div><b>' + esc(leaderName(h)) + "</b><small>Your leader. Tap the portrait for a new look</small></div></div>";
+  if (UI.ntab === "overview") html += '<div class="leader mine"><button class="avatar" data-newlook="1" aria-label="New look">' + portraitTag(h, 52) + '</button><div><b>' + esc(leaderName(h)) + "</b><small>" + (h.look ? "Your leader, designed by you. Change them under Your Leader on the title screen" : "Your leader. Tap the portrait for a new look, or design your own under Your Leader on the title screen") + "</small></div></div>";
   if (UI.ntab === "goals" && G.camp){ const c = G.camp;
     html += '<p class="hint" style="margin:0">' + esc(c.blurb) + '</p><ul class="goals">' + c.objectives.map(o => '<li class="' + (G.cs.done[o.id] ? "done " : "") + (o.primary ? "" : "opt") + '">' + esc(o.text) + "</li>").join("") + "</ul>" +
       '<p class="fine">The campaign ends in ' + fmtDay(dayNum(...c.end)) + ". " + (h.cp.label ? esc(h.cp.label.replace(/\.$/, "")) + "." : "") + "</p>"; }
@@ -4393,7 +4572,7 @@ function layoutNow(){ const B = document.body, hud = $("hud"), side = $("side"),
   const mo = new MutationObserver(layoutStack); ["sheet","prompt","eventCard","toast","pop","np","ctl","heatBar","lbList","claimBar","banner","hud","ctlMini","status","alerts","ops"].forEach(id => { const el = $(id); if (el) mo.observe(el, { attributes:true, attributeFilter:["class"], childList:true, subtree:id === "status" || id === "alerts" || id === "ops" }); });
   addEventListener("resize", layoutStack); setInterval(layoutStack, 1000); }
 // what's playing: a small card that slides in whenever the music changes; tap it to open the soundtrack
-function nowPlaying(style){ const T = (typeof SOUNDTRACK !== "undefined" ? SOUNDTRACK : []).find(x => x[0] === style); if (!T) return; $("npT").textContent = T[1]; $("npW").textContent = T[2];
+function nowPlaying(style){ const T = (typeof SOUNDTRACK !== "undefined" ? SOUNDTRACK : []).find(x => x[0] === style); if (!T) return; $("npT").textContent = T[1]; $("npW").textContent = MAPID === "planet" && T[3] ? "Planet " + MAPDATA.name : T[2];
   const el = $("np"); el.classList.add("on"); clearTimeout(UI.npT); UI.npT = setTimeout(() => el.classList.remove("on"), 6000); }
 $("np").onclick = () => { $("np").classList.remove("on"); openMenu("music"); };
 // ---- no scrolling: anything too long for the screen turns into pages ----
@@ -4422,7 +4601,7 @@ function bindSheet(){ const s = $("sheet"), h = me(), S = UI.sheet; const x = s.
   s.querySelectorAll("[data-talkback]").forEach(b => b.onclick = () => { const d = P[UI.sheet.d]; let t = d.capital >= 0 && owner[d.capital] === d.id + 1 ? d.capital : [...d.border][0]; openSheet({ kind:"nation", t }); });
   s.querySelectorAll("[data-talkopen]").forEach(b => b.onclick = () => { UI.talkReply = null; openSheet({ kind:"talk", d:+b.dataset.talkopen }); haptic("light"); SFX.play("quill"); });
   s.querySelectorAll("[data-talk]").forEach(b => b.onclick = () => { const d = P[UI.sheet.d], k = b.dataset.talk, a = b.dataset.arg, ak = b.dataset.argk, arg = a == null ? null : ak === "s" ? a : ak === "a" ? a.split(",") : P[+a];
-    const r = talk(h, d, k, arg, +(b.dataset.pay || 0)); UI.talkReply = { d:d.id, ok:r.ok, wait:r.wait, text:r.text, got:r.got }; if (!r.wait){ SFX.play(r.ok ? "agree" : "refuse"); haptic(r.ok ? "medium" : "light"); } UI.refreshSheet(true); });
+    const r = talk(h, d, k, arg, +(b.dataset.pay || 0)); UI.talkReply = { d:d.id, ok:r.ok, wait:r.wait, text:r.text, got:r.got }; if (!r.wait){ SFX.play(r.ok ? "agree" : "refuse"); haptic(r.ok ? "medium" : "light"); setTimeout(() => SFX.voice(d, r.text, r.ok ? 30 : moodOf(d, h) - 30), 260); } UI.refreshSheet(true); });
   s.querySelectorAll("[data-gift]").forEach(b => b.onclick = () => { const d = P[UI.sheet.d]; if (h.gold < 100e3) return; h.gold -= 100e3; d.gold += 100e3; relAdd(d.id, h.id, 15); addFavor(d, h, 0.5);
     UI.talkReply = { d:d.id, ok:true, text:["A generous gesture. We'll remember it.", "Thank you. Our door is open to you."][(Math.random() * 2) | 0], got:"Relations improved" }; SFX.play("coin"); haptic("light"); UI.refreshSheet(true); });
   s.querySelectorAll("[data-fundwar]").forEach(b => b.onclick = () => { const d = P[UI.sheet.d], e = P[+b.dataset.fundwar], amt = +b.dataset.amt, why = fundWar(h, d, e, amt);
@@ -4459,10 +4638,11 @@ function bindSheet(){ const s = $("sheet"), h = me(), S = UI.sheet; const x = s.
   s.querySelectorAll("[data-new]").forEach(b => b.onclick = () => { const c = UI.cands[+b.dataset.new]; if (!c) return; const why = makeRoute(h, c.src, c.dst); if (why){ toast(why); return; } SFX.play("coin"); haptic("medium"); toast("Trade route opened with " + P[c.dst.o].name); UI.refreshSheet(true); });
   s.querySelectorAll("[data-proj]").forEach(b => b.onclick = () => { const why = startProject(h, b.dataset.proj); toast(why || "Started the " + PK[b.dataset.proj].name); if (!why){ SFX.play("build"); haptic("medium"); if (!h.proj.done.length && !G.timeline.some(e => /^Began/.test(e.t))) milestone("Began the " + PK[b.dataset.proj].name); } UI.refreshSheet(true); });
   s.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => { const q = P[+b.dataset.goto], t = natTile(q); if (t < 0) return; haptic("light"); lookAt(t % W + 0.5, ((t / W) | 0) + 0.5, Math.max(cam.s, 2.5)); UI.dtab = "overview"; openSheet({ kind:"nation", t }); });
+  s.querySelectorAll("[data-mks]").forEach(b => b.onclick = () => { UI.mksort = b.dataset.mks; haptic("light"); UI.refreshSheet(true); });
   s.querySelectorAll("[data-wltab]").forEach(b => b.onclick = () => { UI.wltab = b.dataset.wltab; haptic("light"); UI.refreshSheet(true); });
   s.querySelectorAll("[data-acat]").forEach(b => b.onclick = () => { UI.acat = b.dataset.acat; haptic("light"); UI.refreshSheet(true); });
   s.querySelectorAll("[data-rsel]").forEach(b => b.onclick = () => { UI.rsel = b.dataset.rsel; haptic("light"); UI.refreshSheet(true); });
-  s.querySelectorAll("[data-newlook]").forEach(b => b.onclick = () => { h.lookN = (h.lookN || 0) + 1; haptic("light"); SFX.play("tap"); UI.refreshSheet(true); });
+  s.querySelectorAll("[data-newlook]").forEach(b => b.onclick = () => { if (h.look) return; h.lookN = (h.lookN || 0) + 1; haptic("light"); SFX.play("tap"); UI.refreshSheet(true); });
   s.querySelectorAll("[data-takeopp]").forEach(b => b.onclick = () => { const r = takeOpp(+b.dataset.takeopp); if (r) popResult("Deal done", r, "good"); UI.refreshSheet(true); });
   s.querySelectorAll("[data-tax]").forEach(b => b.onclick = () => { h.tax = b.dataset.tax; if (NET.role === "client") setMine(h, "tax", h.tax); haptic("light"); SFX.play("tap"); toast("Taxes: " + TAX[h.tax].name); UI.refreshSheet(true); });
   s.querySelectorAll("[data-dtab]").forEach(b => b.onclick = () => { UI.dtab = b.dataset.dtab; haptic("light"); UI.refreshSheet(true); });
@@ -4551,11 +4731,28 @@ function techSummary(h, d){ const theirs = [...d.tech].filter(k => !h.tech.has(k
     (!see ? '<small class="dim">Build an embassy to see what they\'re working on.</small>' : "") + "</div>"; }
 const natTile = q => q.capital != null && owner[q.capital] === q.id + 1 ? q.capital : q.border.size ? q.border.values().next().value : -1;
 // every nation at a glance: who borders you, who you fight, who you can count on
+// stock-style line: green when the economy is climbing, red when it's falling
+function spark(m, w, hh, up){ if (!m || m.length < 2) return '<svg width="' + w + '" height="' + hh + '"></svg>'; m = m.slice(-24); const lo = Math.min(...m), hi = Math.max(...m), rg = Math.max(1e-6, hi - lo); if (up == null) up = m[m.length - 1] >= m[0];
+  const pts = m.map((v, i) => (i / (m.length - 1) * (w - 2) + 1).toFixed(1) + "," + (hh - 2 - (v - lo) / rg * (hh - 4)).toFixed(1)).join(" ");
+  return '<svg class="spark" width="' + w + '" height="' + hh + '" viewBox="0 0 ' + w + " " + hh + '"><polyline points="' + pts + '" fill="none" stroke="' + (up ? "#4fd17a" : "#ff5a4e") + '" stroke-width="2" shape-rendering="crispEdges"/></svg>'; }
+const mkChange = p => { const m = p.mk || []; if (m.length < 2) return 0; const a = m[Math.max(0, m.length - 12)]; return a ? m[m.length - 1] / a - 1 : 0; };
+const mkPrice = p => { const m = p.mk || []; return m.length ? m[m.length - 1] / 100 : 0; };
+function marketsHTML(h){ const al = P.filter(q => q.alive && q.tiles > 0 && q.mk && q.mk.length > 1), sortK = UI.mksort || "cap";
+  const list = al.sort((a, b) => sortK === "up" ? mkChange(b) - mkChange(a) : sortK === "down" ? mkChange(a) - mkChange(b) : mkPrice(b) - mkPrice(a));
+  const tot = al.reduce((s, q) => s + mkPrice(q), 0), totOld = al.reduce((s, q) => s + mkPrice(q) / (1 + mkChange(q)), 0), wch = totOld ? tot / totOld - 1 : 0, ups = al.filter(q => mkChange(q) > 0.005).length, downs = al.filter(q => mkChange(q) < -0.005).length;
+  const arrow = v => '<svg width="8" height="8" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="' + (v >= 0 ? "M4 1h0l3 5H1z" : "M1 2h6L4 7z") + '"/></svg>';
+  let html = '<div class="mkhead"><div><small>World index</small><b class="' + (wch >= 0 ? "up" : "dn") + '">' + fmt(tot) + " " + arrow(wch) + " " + (wch * 100).toFixed(1) + '%</b></div><div><small>Rising</small><b class="up">' + ups + '</b></div><div><small>Falling</small><b class="dn">' + downs + "</b></div></div>";
+  html += '<div class="seg wide mksort">' + [["cap","Biggest"],["up","Gainers"],["down","Losers"]].map(([k, l]) => '<button data-mks="' + k + '" aria-pressed="' + (sortK === k) + '">' + l + "</button>").join("") + "</div>";
+  if (!list.length) return html + '<p class="hint" style="margin:0">Markets open after the first minute of trading.</p>';
+  return html + '<div class="list">' + list.map(q => { const c = mkChange(q), cls = c > 0.002 ? "up" : c < -0.002 ? "dn" : "";
+    return '<button class="rowcard nrow mkrow' + (q === h ? " me" : "") + '" data-goto="' + q.id + '">' + portraitTag(q, 30) + '<div><b>' + ticker(q) + " <em>" + esc(q.name) + "</em></b><small>" + (q === h ? "Your nation · " : "") + fmt(goldRate(q) * 10) + "/s income</small></div>" + spark(q.mk, 54, 22, c >= 0) +
+      '<span class="px ' + cls + '"><b>' + mkPrice(q).toFixed(2) + "</b><small>" + arrow(c) + " " + Math.abs(c * 100).toFixed(1) + "%</small></span></button>"; }).join("") + "</div>"; }
 function worldHTML(h){ const tab = UI.wltab || "near", al = P.filter(q => q.alive && q !== h && q.tiles > 0);
   const nb = new Set(); for (const t of h.border) each4(t, n => { const o = owner[n]; if (o && o !== h.id + 1) nb.add(o - 1); });
   const pick = { near:al.filter(q => nb.has(q.id)), war:al.filter(q => hostile(h, q) || atWar(h, q)), allies:al.filter(q => allied(h, q)), all:al };
-  const list = pick[tab].sort((a, b) => b.tiles - a.tiles);
-  let html = '<header><h2>The world</h2><button class="x" aria-label="Close">×</button></header><div class="tabs seg4">' + [["near","Neighbors"],["war","At war"],["allies","Allies"],["all","All"]].map(([k, l]) => '<button data-wltab="' + k + '" aria-pressed="' + (tab === k) + '">' + l + " " + pick[k].length + "</button>").join("") + "</div>";
+  const list = tab === "markets" ? [] : pick[tab].sort((a, b) => b.tiles - a.tiles);
+  let html = '<header><h2>The world</h2><button class="x" aria-label="Close">×</button></header><div class="tabs seg5">' + [["near","Near"],["war","War"],["allies","Allies"],["all","All"],["markets","Markets"]].map(([k, l]) => '<button data-wltab="' + k + '" aria-pressed="' + (tab === k) + '">' + l + (pick[k] ? " " + pick[k].length : "") + "</button>").join("") + "</div>";
+  if (tab === "markets") return html + marketsHTML(h);
   if (!list.length) return html + '<p class="hint" style="margin:0">' + ({ near:"No neighbors: the sea is your border.", war:"You're at peace with everyone.", allies:"No allies yet. Send envoys to build trust, then propose an alliance.", all:"" })[tab] + "</p>";
   return html + '<div class="list">' + list.map(q => { const r = Math.round(rel(q.id, h.id)), w = hostile(h, q) || atWar(h, q), a = allied(h, q), n = Math.round(netOf(h, q));
     return '<button class="rowcard nrow" data-goto="' + q.id + '"><i class="sw" style="background:rgb(' + q.col.join(",") + ')"></i>' + portraitTag(q, 30) + '<div><b>' + esc(q.name) + "</b><small>" + pct(q.tiles / LAND * 100) + " · " + fmt(q.troops) + " troops" + (REAL() ? " · " + stabWord(q.stab ?? 65) : "") + (n ? " · spies " + n : "") + "</small></div>" +
@@ -4571,8 +4768,11 @@ function leaderMini(d, h){ const r = Math.round(rel(d.id, h.id)), w = r > 50 ? "
   return '<div class="relbar"><span>Relations</span><i><b style="' + (r >= 0 ? "left:50%;width:" + r / 2 : "left:" + (50 + r / 2) + "%;width:" + -r / 2) + '%" class="' + (r >= 0 ? "pos" : "neg") + '"></b></i><em>' + (r > 0 ? "+" : "") + r + " " + w + "</em></div>"; }
 // a stamped result card for covert operations and other big moments
 function popResult(title, text, kind){ const el = $("pop"); el.className = "pop " + (kind || ""); el.innerHTML = "<b>" + esc(title) + "</b><p>" + esc(text) + "</p>"; void el.offsetWidth; el.classList.add("on"); clearTimeout(UI.popT); UI.popT = setTimeout(() => el.classList.remove("on"), 3600); }
+// a fresh greeting each time you visit, spoken aloud in the leader's own voice
+function greetFor(d, h){ const g = UI.greet; if (g && g.d === d.id && G.tick < g.until && g.h === h.id) return g.text; const text = greeting(d, h); UI.greet = { d:d.id, h:h.id, text, until:G.tick + 900 };
+  setTimeout(() => SFX.voice(d, text, moodOf(d, h)), 120); return text; }
 function leaderCard(d, h){ const L = leaderOf(d), r = rel(d.id, h.id), mood = r > 50 ? ["ok", "Warm"] : r > 15 ? ["ok", "Friendly"] : r > -15 ? ["", "Neutral"] : r > -50 ? ["warn", "Cold"] : ["bad", "Hostile"];
-  return '<div class="leader"><i class="avatar">' + portraitTag(d, 52) + "</i>"+ '<div><b>' + esc(leaderName(d)) + "</b><small>Diplomacy " + L.dip + "/10 · " + TRAITS[L.trait].label + " · Mood <span class=\"" + mood[0] + '">' + mood[1] + "</span>" + (favorOf(d, h) > 0 ? " · owes you" : "") + "</small></div></div>"; }
+  return '<div class="leader"><i class="avatar">' + portraitTag(d, 52) + "</i>"+ '<div><b>' + esc(leaderName(d)) + "</b><small>Diplomacy " + L.dip + "/10 · " + TRAITS[L.trait].label + " · Mood <span class=\"" + mood[0] + '">' + mood[1] + "</span>" + (favorOf(d, h) > 0 ? " · owes you" : "") + "</small><p class=\"quote\">“" + esc(greetFor(d, h)) + "”</p></div></div>"; }
 function talkHTML(h, d){ if (!d || !d.alive) return "<header><h2>Gone</h2><button class=\"x\" aria-label=\"Close\">×</button></header>";
   const R = UI.talkReply && UI.talkReply.d === d.id ? UI.talkReply : null, B = (kind, arg, pay, label) => { const T = TALK[kind]; if (T.can(h, d, arg)) return "";
     const cd = talkCd(d, kind), o = talkOdds(h, d, kind, arg, pay), aa = arg == null ? "" : typeof arg === "string" ? ' data-arg="' + arg + '" data-argk="s"' : Array.isArray(arg) ? ' data-arg="' + arg.join(",") + '" data-argk="a"' : ' data-arg="' + arg.id + '"';
@@ -4592,7 +4792,7 @@ function talkHTML(h, d){ if (!d || !d.alive) return "<header><h2>Gone</h2><butto
     '<button data-fundwar="' + e.id + '" data-amt="1000000"' + (h.gold < 1e6 ? " disabled" : "") + "><span>Bankroll it</span><span>1M</span></button>").join("");
   const threat = B("tribute"), nuc = myFoes.map(e => B("jointNuke", e)).join("");
   return "<header><h2>" + esc(d.name) + '</h2><button class="x" aria-label="Close">×</button></header>' + leaderCard(d, h) +
-    (R ? '<div class="bubble' + (R.ok ? " yes" : R.wait ? "" : " no") + '"><p>“' + esc(R.text) + "”</p>" + (R.got ? "<small>" + esc(R.got) + "</small>" : "") + "</div>" : '<p class="hint" style="margin:0">Their answer depends on how they feel about you, their diplomacy, their temperament, what you offer and the favours you\'ve done them.</p>') +
+    (R ? '<div class="bubble' + (R.ok ? " yes" : R.wait ? "" : " no") + '"><p>“' + esc(R.text) + "”</p>" + (R.got ? "<small>" + esc(R.got) + "</small>" : "") + "</div>" : "") +
     (ask ? '<h3>Ask</h3><div class="actions">' + ask + "</div>" : "") + (land ? '<h3>Land</h3><div class="actions">' + land + "</div>" : "") +
     (treaties ? '<h3>Treaties</h3><div class="actions">' + treaties + "</div>" : "") + (know ? '<h3>Knowledge</h3><div class="actions">' + know + "</div>" : "") + (offer ? '<h3>Offer</h3><div class="actions">' + offer + "</div>" : "") + (threat ? '<h3>Threaten</h3><div class="actions">' + threat + "</div>" : "") + (nuc ? '<h3>Nuclear</h3><div class="actions">' + nuc + "</div>" : "") +
     '<button data-talkback="1">Back to ' + esc(d.name) + "</button>"; }
@@ -4655,21 +4855,21 @@ function rle(arr){ const out = []; const v = n => { do { let b = n & 127; n = Ma
   let s = ""; for (let i = 0; i < out.length; i += 8192) s += String.fromCharCode.apply(null, out.slice(i, i + 8192)); return btoa(s); }
 function save(){ if (!G || G.phase !== "play" || G.over || NET.role === "client") return false; const data = saveData();
   try { localStorage.setItem(SAVE, JSON.stringify(data)); return true; } catch(e){ return false; } }
-function saveData(){ return { v:4, map:MAPID, at:Date.now(), G:{ mode:G.mode, diff:G.diff, tick:G.tick, human:G.human, aid:G.aid, rid:G.rid, camp:G.camp ? G.camp.id : null, cs:G.cs ? { ev:G.cs.ev, flags:G.cs.flags, done:G.cs.done } : null,
+function saveData(){ return { v:4, map:MAPID, seed:MAPDATA.seed, at:Date.now(), G:{ mode:G.mode, diff:G.diff, tick:G.tick, human:G.human, aid:G.aid, rid:G.rid, camp:G.camp ? G.camp.id : null, cs:G.cs ? { ev:G.cs.ev, flags:G.cs.flags, done:G.cs.done } : null,
       day0:G.day0, dpt:G.dpt, yearOnly:G.yearOnly, famineUntil:G.famineUntil, allyCount:G.allyCount, wars:[...G.wars], embargo:[...G.embargo], treaties:G.treaties || [], favor:G.favor || {}, deals:G.deals || [], access:G.access || {}, scars:G.scars || {}, fall:[...G.fall].map(t => [t, fallout[t]]), loans:G.loans, newLand:G.newLand, timeline:G.timeline, lastIntel:G.lastIntel || null },
     owner:rle(owner),
     P:P.map(p => ({ arms:p.arms, armsQ:p.armsQ, name:p.name, human:p.human, alive:p.alive, troops:p.troops, workers:p.workers, gold:p.gold, ratio:p.ratio, stance:p.stance, betrayN:p.betrayN || 0, reclaimed:p.reclaimed || 0, coalAt:p.coalAt, col:p.col, allies:[...p.allies], lastHit:p.lastHit, lastBy:p.lastBy, conquered:p.conquered, peakTiles:p.peakTiles,
-      tech:[...p.tech], res:p.res, rep:p.rep, mom:p.mom, proj:p.proj, talent:p.talent, spec:p.spec, cp:p.cp, lent:p.lent, startTiles:p.startTiles, warsWith:[...p.warsWith], techDay:p.techDay || null, capital:p.capital, lookN:p.lookN, st:p.st, stab:p.stab, tax:p.tax, net:p.net, gen:p.gen })),
+      tech:[...p.tech], look:p.look, mk:p.mk, res:p.res, rep:p.rep, mom:p.mom, proj:p.proj, talent:p.talent, spec:p.spec, cp:p.cp, lent:p.lent, startTiles:p.startTiles, warsWith:[...p.warsWith], techDay:p.techDay || null, capital:p.capital, lookN:p.lookN, st:p.st, stab:p.stab, tax:p.tax, net:p.net, gen:p.gen })),
     rel:rle(Array.from(REL, x => x + 128)), b:G.buildings.map(b => [b.type, b.t, b.o, b.lvl]), atk:G.attacks, routes:G.routes.map(r => [r.src.t, r.dst.t]),
     boats:G.boats.map(b => ({ a:b.a, troops:b.troops, i:b.i, land:b.land, v:b.v, air:!!b.air, path:Array.from(b.path) })) }; }
 function readSave(){ try { const s = localStorage.getItem(SAVE); return s ? JSON.parse(s) : null; } catch(e){ return null; } }
-function load(){ const d = readSave(); if (!d || d.v !== 4 || d.map !== MAPID) return false; return loadData(d); }
+function load(){ const d = readSave(); if (!d || d.v !== 4 || d.map !== MAPID || (d.map === "planet" && d.seed !== MAPDATA.seed)) return false; return loadData(d); }
 function loadData(d, allRoutes){ const g = d.G;
   (g.newLand || []).forEach(t => { if (!land[t]){ let c = -1; each4(t, n => { if (land[n]) c = comp[n]; }); raiseLand(t, Math.max(0, c)); } });
   blankGame(g.mode, g.diff); Object.assign(G, { tick:g.tick, human:g.human, aid:g.aid || 0, rid:g.rid || 0, day0:g.day0, dpt:g.dpt, yearOnly:g.yearOnly, famineUntil:g.famineUntil || 0, allyCount:g.allyCount || 0,
     wars:new Set(g.wars || []), embargo:new Map(g.embargo || []), treaties:g.treaties || [], favor:g.favor || {}, deals:g.deals || [], access:g.access || {}, loans:g.loans || [], newLand:g.newLand || [], timeline:g.timeline || [], lastIntel:g.lastIntel });
   if (g.camp){ const c = CAMPAIGNS.find(x => x.id === g.camp); G.camp = c; G.allowTech = c.eraTechs ? new Set(c.eraTechs) : null; G.allowB = c.buildings ? new Set(c.buildings) : null; G.cs = Object.assign({ ended:false }, g.cs); }
-  d.P.forEach(q => { const p = newPlayer(q.name, q.human, q.col); Object.assign(p, { lookN:q.lookN, st:q.st, stab:q.stab, tax:q.tax, net:q.net, gen:q.gen, alive:q.alive, troops:q.troops, workers:q.workers, gold:q.gold, ratio:q.ratio, stance:q.stance || "balanced", betrayN:q.betrayN || 0, reclaimed:q.reclaimed || 0, coalAt:q.coalAt, allies:new Set(q.allies), lastHit:q.lastHit, lastBy:q.lastBy, conquered:q.conquered || 0, peakTiles:q.peakTiles || 0,
+  d.P.forEach(q => { const p = newPlayer(q.name, q.human, q.col); Object.assign(p, { look:q.look, mk:q.mk, lookN:q.lookN, st:q.st, stab:q.stab, tax:q.tax, net:q.net, gen:q.gen, alive:q.alive, troops:q.troops, workers:q.workers, gold:q.gold, ratio:q.ratio, stance:q.stance || "balanced", betrayN:q.betrayN || 0, reclaimed:q.reclaimed || 0, coalAt:q.coalAt, allies:new Set(q.allies), lastHit:q.lastHit, lastBy:q.lastBy, conquered:q.conquered || 0, peakTiles:q.peakTiles || 0,
     tech:new Set(q.tech || []), arms:q.arms || [], armsQ:q.armsQ || null, strikeCd:0, bombCd:0, res:q.res, rep:q.rep || p.rep, mom:q.mom || p.mom, proj:q.proj || p.proj, talent:q.talent || 1, spec:q.spec || null, cp:q.cp || {}, lent:q.lent || 0, startTiles:q.startTiles || 0, warsWith:new Set(q.warsWith || []), techDay:q.techDay || undefined, capital:q.capital != null ? q.capital : -1 }); });
   initRel(); const r = new Uint8Array(NP * NP); decodeRLE(d.rel, r); for (let i = 0; i < r.length; i++) REL[i] = r[i] - 128;
   G.scars = g.scars || {}; applyScars(G.scars); (g.fall || []).forEach(([t, f]) => { fallout[t] = f; G.fall.add(t); dirty(t); });
@@ -4692,9 +4892,10 @@ function showGame(){ if (G) refreshTouches(); $("start").classList.add("hide"); 
   $("feed").innerHTML = ""; $("alerts")._h = null; $("status")._h = null; $("ops")._k = null; paintAll(); labels(); placeFeed(); setSpeed(1);
   const h = me(); if (h){ $("ratio").value = Math.round(h.ratio * 100); $("ratio").oninput({ target:$("ratio") }); } slider($("atk")); }
 function afterSpawn(){ applyMyName(); const h = me(); labels(); introSpin(h.capital); $("ctl").classList.remove("hide"); placeFeed(); lookAt(h.lx, h.ly, Math.max(minS(), 3.2)); note("Your nation is founded. Tap open land to expand.", "good"); }
-function targetMap(){ return UI.mode === "campaign" ? CAMPAIGNS.find(c => c.id === UI.camp).map : UI.map; }
+function targetMap(){ return UI.mode === "campaign" ? CAMPAIGNS.find(c => c.id === UI.camp).map : UI.mode === "planet" ? "planet" : UI.map; }
 function begin(){ SFX.unlock(); const mode = UI.mode, diff = UI.diff, tm = targetMap();
-  if (tm !== MAPID){ try { localStorage.setItem("worldengine.boot", JSON.stringify({ map:tm, action:"start", ui:{ mode, diff, rivals:UI.rivals, country:UI.country, camp:UI.camp, map:UI.map, myName:UI.myName } })); } catch(e){} location.reload(); return; }
+  if (mode === "leader"){ saveLook(); const back = UI.leaderBack || "fresh"; setMode(back); setStep(2); toast("Your leader is ready. They'll lead every nation you play."); return; }
+  if (tm !== MAPID || tm === "planet" && MAPDATA.seed !== UI.seed){ try { localStorage.setItem("worldengine.boot", JSON.stringify({ map:tm, seed:UI.seed, action:"start", ui:{ mode, diff, rivals:UI.rivals, country:UI.country, camp:UI.camp, map:UI.map, myName:UI.myName, seed:UI.seed } })); } catch(e){} location.reload(); return; }
   if (mode === "campaign"){ startCampaign(UI.camp, diff); showGame(); const h = me(); labels(); lookAt(h.lx, h.ly, Math.max(minS(), Math.min(6, Math.min(VW, VH) / (Math.sqrt(h.tiles) * 4 + 30))));
     UI.ntab = "goals"; setTimeout(() => { if (G && G.camp) openNation(); }, 900); }
   else if (mode === "world"){ if (!(UI.country >= 0 && MAPDATA.countries[UI.country] && MAPDATA.countries[UI.country][2] > 0)){ UI.country = MAPDATA.countries.findIndex(c => c[0] === DEF_COUNTRY[MAPID]); if (UI.country < 0) UI.country = MAPDATA.countries.reduce((b, c, k) => c[2] > MAPDATA.countries[b][2] ? k : b, 0); }
@@ -4714,7 +4915,7 @@ $("oWatch").onclick = () => { $("over").classList.add("hide"); G.watch = true; s
 
 // start screen
 const DEF_COUNTRY = { world:"United States", europe:"France", caribbean:"Cuba" };
-Object.assign(UI, { mode:"world", diff:1, rivals:40, country:-1, map:MAPID === "world" || MAPID === "europe" || MAPID === "caribbean" ? MAPID : "world", camp:CAMPAIGNS[0].id });
+Object.assign(UI, { mode:"world", seed:0, diff:1, rivals:40, country:-1, map:MAPID === "world" || MAPID === "europe" || MAPID === "caribbean" ? MAPID : "world", camp:CAMPAIGNS[0].id });
 const sizeWord = t => t > 6000 ? "Giant" : t > 1500 ? "Large" : t > 300 ? "Medium" : t > 40 ? "Small" : "Tiny";
 const mapCountries = () => (MAPS[UI.map] || MAPDATA).countries;
 function fillNations(q){ q = (q || "").trim().toLowerCase(); const scale = 155000 / Math.max(1, mapCountries().reduce((s, c) => s + c[2], 0));
@@ -4725,26 +4926,97 @@ function fillNations(q){ q = (q || "").trim().toLowerCase(); const scale = 15500
   $("nList").querySelectorAll("[data-k]").forEach(b => b.onclick = () => { UI.country = +b.dataset.k; $("nList").querySelectorAll("[data-k]").forEach(x => x.setAttribute("aria-pressed", x === b)); goLabel(); drawResPrev(); }); }
 function fillCamps(){ $("campList").innerHTML = CAMPAIGNS.map(c => '<button class="camp" data-c="' + c.id + '" aria-pressed="' + (UI.camp === c.id) + '"><em>' + c.when + "</em><strong>" + esc(c.title) + "</strong><small>" + esc(c.blurb) + "</small>" + (achGet()["camp_" + c.id] ? '<small style="color:var(--ally)">Won</small>' : "") + "</button>").join("");
   $("campList").querySelectorAll("[data-c]").forEach(b => b.onclick = () => { UI.camp = b.dataset.c; $("campList").querySelectorAll("[data-c]").forEach(x => x.setAttribute("aria-pressed", x === b)); goLabel(); }); }
-function goLabel(){ const cs = mapCountries(); $("goBtn").textContent = UI.mode === "campaign" ? "Begin: " + CAMPAIGNS.find(c => c.id === UI.camp).title : UI.mode === "fresh" ? "Start on an empty " + (UI.map === "world" ? "Earth" : UI.map === "europe" ? "Europe" : "Caribbean") : UI.country >= 0 && cs[UI.country] ? "Start as " + cs[UI.country][0] : "Pick a nation to start";
-  $("goBtn").disabled = UI.mode === "world" && !(UI.country >= 0 && cs[UI.country]); }
+function goLabel(){ const cs = mapCountries(); $("goBtn").textContent = UI.mode === "leader" ? "Save my leader" : UI.mode === "planet" ? "Land on " + (UI.planet ? UI.planet.name : "the new planet") : UI.mode === "campaign" ? "Begin: " + CAMPAIGNS.find(c => c.id === UI.camp).title : UI.mode === "fresh" ? "Start on an empty " + (UI.map === "world" ? "Earth" : UI.map === "europe" ? "Europe" : "Caribbean") : UI.country >= 0 && cs[UI.country] ? "Start as " + cs[UI.country][0] : "Pick a nation to start";
+  $("goBtn").disabled = UI.mode === "world" && !(UI.country >= 0 && cs[UI.country]) || UI.mode === "planet" && !UI.planet; }
 function fitStart(){ requestAnimationFrame(() => { if (!$("start").classList.contains("hide")) fitBox($("start"), "start" + UI.step); }); }
-function setStep(n){ UI.step = n; $("start").dataset.step = n; $("stepTitle").textContent = { world:"Pick your nation", fresh:"Fresh Earth", campaign:"Pick a campaign", online:"Online match" }[UI.mode] || "Set up"; if (n === 2 && UI.mode === "online") onlinePanel(); fitStart(); }
-$("nextBtn").onclick = () => { haptic("light"); SFX.unlock(); setStep(2); };
-$("backBtn").onclick = () => { haptic("light"); setStep(1); };
+function setStep(n){ UI.step = n; $("start").dataset.step = n; $("menuTitle").textContent = n === "m" ? "Game Modes" : "Play"; $("stepTitle").textContent = { world:"Pick your nation", fresh:"Classic", planet:"Random Planet", campaign:"Pick a campaign", online:"Online match", leader:"Your Leader" }[UI.mode] || "Set up"; if (n === 2 && UI.mode === "planet") makePlanet(); if (n === 2 && UI.mode === "leader") leaderPanel(); if (n === 2 && UI.mode === "online") onlinePanel(); fitStart(); }
+$("nextBtn").onclick = () => { haptic("light"); SFX.unlock(); openMenu("set"); };
+$("backBtn").onclick = () => { haptic("light"); SFX.play("close"); if (UI.mode === "leader"){ setMode(UI.leaderBack || "fresh"); return setStep(2); } setStep(UI.from || "p"); };
+// title → Play → Classic / Game Modes / Online, like a console game's front end
+$("playBtn").onclick = () => { haptic("medium"); SFX.unlock(); SFX.play("open"); setStep("p"); };
+document.querySelectorAll(".backm").forEach(b => b.onclick = () => { haptic("light"); SFX.play("close"); setStep(UI.step === "m" ? "p" : 1); });
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { haptic("light"); SFX.play("page"); setStep(b.dataset.go); });
+$("leaderChip").onclick = () => { haptic("light"); SFX.play("tap"); UI.leaderBack = UI.mode; setMode("leader"); setStep(2); };
 $("helpBtn").onclick = () => { openMenu("help"); };
 function setMode(m){ UI.mode = m; document.querySelectorAll(".mode").forEach(x => x.setAttribute("aria-pressed", x.dataset.mode === m));
   $("resOpts").classList.toggle("hide", m === "campaign"); drawResPrev();
-  $("worldOpts").classList.toggle("hide", m !== "world"); $("freshOpts").classList.toggle("hide", m !== "fresh"); $("mapOpts").classList.toggle("hide", m === "campaign" || m === "online"); $("campOpts").classList.toggle("hide", m !== "campaign");
-  $("onlineOpts").classList.toggle("hide", m !== "online"); $("diffOpts").classList.toggle("hide", m === "online"); $("myName").classList.toggle("hide", m === "campaign" || m === "online"); $("goBtn").classList.toggle("hide", m === "online"); $("resOpts").classList.toggle("hide", m !== "world");
+  $("worldOpts").classList.toggle("hide", m !== "world"); $("freshOpts").classList.toggle("hide", m !== "fresh" && m !== "planet"); $("mapOpts").classList.toggle("hide", m === "campaign" || m === "online" || m === "planet" || m === "leader");
+  $("planetOpts").classList.toggle("hide", m !== "planet"); $("leaderOpts").classList.toggle("hide", m !== "leader"); $("diffOpts").classList.toggle("hide", m === "online" || m === "leader"); $("campOpts").classList.toggle("hide", m !== "campaign");
+  $("onlineOpts").classList.toggle("hide", m !== "online"); $("diffOpts").classList.toggle("hide", m === "online"); $("nameRow").classList.toggle("hide", m === "campaign" || m === "online" || m === "leader"); $("goBtn").classList.toggle("hide", m === "online"); $("resOpts").classList.toggle("hide", m !== "world"); if (m === "leader" || m === "online") $("diffOpts").classList.add("hide");
   goLabel(); if (UI.step === 2) setStep(2); }
-document.querySelectorAll(".mode").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+// one tap on a mode goes straight to its setup, the way iOS drills into a row
+document.querySelectorAll(".mode[data-mode]").forEach(b => b.onclick = () => { haptic("light"); SFX.unlock(); SFX.play("tap"); UI.from = UI.step; setMode(b.dataset.mode); setStep(2); });
 const segPick = (id, f) => document.querySelectorAll("#" + id + " button").forEach(b => b.onclick = () => { document.querySelectorAll("#" + id + " button").forEach(x => x.setAttribute("aria-pressed", x === b)); f(b.dataset.v); });
 const segSet = (id, v) => document.querySelectorAll("#" + id + " button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === String(v)));
 segPick("diff", v => { UI.diff = +v; diffNote(); }); segPick("rivals", v => UI.rivals = +v);
 segPick("mapPick", v => { UI.map = v; const def = DEF_COUNTRY[v]; UI.country = mapCountries().findIndex(c => c[0] === def); fillNations($("nSearch").value); goLabel(); drawResPrev(); });
 $("nSearch").oninput = e => { for (const k in UI.pg) if (k.startsWith("start2:nList")) delete UI.pg[k]; fillNations(e.target.value); fitStart(); };
 $("goBtn").onclick = begin;
-function continueGame(){ SFX.unlock(); const s = readSave(); if (s && s.map && s.map !== MAPID){ try { localStorage.setItem("worldengine.boot", JSON.stringify({ map:s.map, action:"continue" })); } catch(e){} location.reload(); return; }
+
+// ---- pixel icons for the title screen (no emoji anywhere: every icon is drawn) ----
+const MICO = {
+  world:["....BBBB....","..BBGGBBBB..",".BGGGGBBGBB.",".BBGGBBBGGB.","BBBGBBBBGGGB","BBBBBBBBBGGB","BGGBBBBBBGBB","BGGGBBBBBBBB",".BGGGBBBGBB.",".BBGBBBGGBB.","..BBBBBBBB..","....BBBB...."],
+  fresh:["...F........","...FRRRR....","...FRRRRR...","...FRRRR....","...F........","...F........","...F....g...","..GGG..ggg..",".GGGGGGgggg.","GGGGGGGGGGGG","GGGGGGGGGGGG","DDDDDDDDDDDD"],
+  planet:["............","....PPPP...Y","..PPLLPPPPY.",".PPLLPPPPYP.","YYPPPPPPYPP.","Y.YYYYYYYYYY",".YYPPPPPPPP.","..PPPPPPPP..","...PPPPPP...","....PPPP....","............","............"],
+  modes:["GGGGG.PPPPP.","GGGGG.PPPPP.","GGGGG.PPPPP.","GGGGG.PPPPP.","GGGGG.PPPPP.","............","RRRRR.YYYYY.","RRRRR.YYYYY.","RRRRR.YYYYY.","RRRRR.YYYYY.","RRRRR.YYYYY.","............"],
+  campaign2:["..HHHHHHHH..",".HFFFFFFFFH.",".HFDDDDDDFH.",".HFFFFFFFFH.",".HFDDDDDFFH.",".HFFFFFFFFH.",".HFDDDDDDFH.",".HFFFFFFFFH.",".HFDDDFFFFH.",".HFFFFFFRFH.","..HHHHHHHH..","............"],
+  campaign:["S..........S",".S........S.","..S......S..","...S....S...","....S..S....",".....SS.....",".....SS.....","....S..S....","..HHS..SHH..","...H....H...","..H......H..",".H........H."],
+  online:["............","..AA....BB..",".AAAA..BBBB.",".AAAA..BBBB.","..AA....BB..","............",".CCCC..DDDD.","CCCCCCDDDDDD","CCCCCCDDDDDD","CCCCCCDDDDDD","............","............"] };
+const MPAL = { B:"#2f6fd0", G:"#4fbf6a", F:"#e8e8e8", R:"#e0483a", g:"#3c8a4a", D:"#7a5a3a", P:"#9a5ad8", L:"#c79af0", Y:"#ffd34e", S:"#dfe6ee", H:"#b07a3a", A:"#f2c9a0", B2:"#8a5536", C:"#4fb3ff", D2:"#e0483a" };
+function pixIcon(rows, pal){ const c = document.createElement("canvas"); c.width = c.height = 12; const x = c.getContext("2d");
+  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === ".") return; x.fillStyle = pal[ch] || "#fff"; x.fillRect(i, j, 1, 1); })); return c.toDataURL(); }
+document.querySelectorAll(".mico[data-ico]").forEach(el => { const k = el.dataset.ico, pal = k === "online" ? { ...MPAL, B:"#8a5536", D:"#e0483a" } : k === "campaign2" ? { ...MPAL, H:"#8a5a2a", F:"#efe0b8", D:"#5a4a3a", R:"#c0392b" } : k === "modes" ? { ...MPAL, G:"#4fbf6a", P:"#9a5ad8", R:"#e0483a", Y:"#ffd34e" } : MPAL; el.style.backgroundImage = "url(" + pixIcon(MICO[k], pal) + ")"; });
+
+// ---- RANDOM PLANET setup: preview the world before you land on it ----
+function makePlanet(reroll){ if (UI.planet && !reroll) return drawPlanet(); if (reroll || !UI.seed) UI.seed = (Math.random() * 2e9) | 0; UI.planet = null; $("planetName").textContent = "Forming a planet…"; $("planetInfo").textContent = ""; goLabel();
+  setTimeout(() => { const P2 = genPlanet(UI.seed); UI.planet = P2; drawPlanet(); goLabel(); }, 30); }
+function drawPlanet(){ const M = UI.planet, c = $("planetPrev"), x = c.getContext("2d"), im = x.createImageData(500, 243), d = im.data, PAL = [[86,158,84],[126,114,98],[104,142,86],[206,180,118],[228,232,236]];
+  let land = 0, cont = 0; for (let j = 0; j < 243; j++) for (let i = 0; i < 500; i++){ const t = j * 2 * M.W + i * 2, o = (j * 500 + i) * 4; let col;
+    if (M.rle[t]){ col = M.river[t] ? [70,130,210] : PAL[M.terr[t]]; } else { const near = (M.rle[t + 4] || M.rle[t - 4] || M.rle[t + 4 * M.W] || M.rle[t - 4 * M.W]); col = near ? [32,72,128] : [16,38,82]; }
+    d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255; }
+  x.putImageData(im, 0, 0); for (let t = 0; t < M.rle.length; t++) if (M.rle[t]) land++; cont = M.countries.filter(c => !/Isle|isles/.test(c[0])).length;
+  $("planetName").textContent = "Planet " + M.name; $("planetInfo").textContent = cont + " continent" + (cont === 1 ? "" : "s") + ", " + (M.countries.length - cont) + " island groups, " + Math.round(land / M.rle.length * 100) + "% land"; }
+$("planetNew").onclick = () => { haptic("light"); SFX.play("page"); makePlanet(true); };
+
+// ---- YOUR LEADER: a character creator. The look follows you into every game and online ----
+const LOOKS = {
+  fem:[[false,"Man"],[true,"Woman"]],
+  skin:["#f6d7bf","#ecc6a6","#e0b493","#d9a77f","#c38d63","#a5744f","#8a5536","#6e4128","#55301d"],
+  hair:[["short","Short"],["part","Side part"],["slick","Slicked"],["buzz","Buzz cut"],["curly","Curly"],["bald","Bald"],["long","Long"],["bob","Bob"],["bun","Bun"],["wrap","Head wrap"],["hijab","Hijab"]],
+  hairC:["#1a1410","#3a2818","#5a3a22","#6e4a2c","#9a4a22","#c9a65a","#dcc07a","#9a9a9a","#c8c8c8"],
+  face:[["","Clean"],["stache","Moustache"],["beard","Beard"]],
+  hat:[["","None"],["crown","Crown"],["beret","Beret"],["cap","Officer cap"],["turban","Turban"],["helmet","Helmet"],["headband","Headband"]],
+  suit:["#1d2a44","#26282e","#2e3b52","#3b2f2a","#1f3a2e","#4a4f58","#6b1f2a","#e6e6ea"],
+  tie:["#b8322a","#2457a8","#c9a43a","#6b2a7a","#2a8a5a","#e07a2a"],
+  glasses:[[false,"None"],[true,"Glasses"]],
+  mark:[["","None"],["scar","Scar"],["paint","War paint"]] };
+const LOOK_FIRST = ["Amara","Kofi","Mateo","Ines","Ravi","Lena","Tobias","Zuri","Kenji","Nadia","Dario","Selin","Omar","Freya","Malik","Yara"], LOOK_LAST = ["Okafor","Valdez","Laurent","Haddad","Sato","Brennan","Mbeki","Rossi","Kaur","Novak","Duarte","Achebe","Lindqvist","Toussaint"];
+const MYLOOK = (() => { try { return JSON.parse(localStorage.getItem("worldengine.leader") || "null") || {}; } catch(e){ return {}; } })();
+function cleanLook(o){ const r = {}, col = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null, inL = (k, v) => LOOKS[k].some(x => (Array.isArray(x) ? x[0] : x) === v);
+  ["skin","hairC","suit","tie"].forEach(k => { if (col(o[k])) r[k] = o[k]; }); ["hair","hat"].forEach(k => { if (inL(k, o[k])) r[k] = o[k]; });
+  r.fem = !!o.fem; r.beard = !!o.beard; r.stache = !!o.stache; r.glasses = !!o.glasses; r.scar = !!o.scar; r.paint = !!o.paint; r.blouse = r.suit;
+  r.first = String(o.first || "").replace(/[<>"&]/g, "").slice(0, 14); r.last = String(o.last || "").replace(/[<>"&]/g, "").slice(0, 16); r.on = true; return r; }
+function randomLook(){ const pk = a => a[(Math.random() * a.length) | 0], fem = Math.random() < 0.5, hair = pk(fem ? ["long","bob","bun","wrap","hijab","curly","short"] : ["short","part","slick","buzz","curly","bald"]);
+  return cleanLook({ fem, skin:pk(LOOKS.skin), hair, hairC:pk(LOOKS.hairC), beard:!fem && Math.random() < 0.35, stache:!fem && Math.random() < 0.2, hat:pk(["","","","crown","beret","cap","turban","helmet","headband"]), suit:pk(LOOKS.suit), tie:pk(LOOKS.tie), glasses:Math.random() < 0.2, first:pk(LOOK_FIRST), last:pk(LOOK_LAST) }); }
+if (!MYLOOK.skin) Object.assign(MYLOOK, randomLook(), { on:false });
+function saveLook(){ MYLOOK.first = $("lFirst").value.trim() || MYLOOK.first; MYLOOK.last = $("lLast").value.trim(); Object.assign(MYLOOK, cleanLook(MYLOOK)); MYLOOK.on = true; try { localStorage.setItem("worldengine.leader", JSON.stringify(MYLOOK)); } catch(e){} myFace();
+if (MAPID === "planet"){ UI.planet = MAPDATA; UI.seed = MAPDATA.seed; } }
+const lookPlayer = () => ({ id:0, gen:0, lookN:0, col:[48,92,150], capital:0, region:"europe", tiles:10, n:{}, look:{ ...MYLOOK, on:undefined }, leader:{ first:MYLOOK.first, last:MYLOOK.last, fem:MYLOOK.fem, dip:6, trait:"builder", _mine:"" } });
+function myFace(){ try { const url = portrait(lookPlayer()); document.querySelectorAll(".myface,#myFace").forEach(el => el.style.backgroundImage = "url(" + url + ")"); return url; } catch(e){ return ""; } }
+function leaderPanel(){ $("lFirst").value = MYLOOK.first || ""; $("lLast").value = MYLOOK.last || ""; drawLook(); }
+function drawLook(){ const url = myFace(), c = $("lcv"), x = c.getContext("2d"), im = new Image(); im.onload = () => { x.clearRect(0, 0, 24, 24); x.drawImage(im, 0, 0); }; im.src = url;
+  const val = (k, v) => { const L = LOOKS[k], i = L.findIndex(o => (Array.isArray(o) ? o[0] : o) === v); return Math.max(0, i); };
+  const face = MYLOOK.beard ? "beard" : MYLOOK.stache ? "stache" : "", mark = MYLOOK.scar ? "scar" : MYLOOK.paint ? "paint" : "";
+  const rows = [["fem","Leader",val("fem", !!MYLOOK.fem)],["skin","Skin",val("skin", MYLOOK.skin)],["hair","Hair",val("hair", MYLOOK.hair)],["hairC","Hair colour",val("hairC", MYLOOK.hairC)],
+    ["face","Face",val("face", face)],["hat","Headwear",val("hat", MYLOOK.hat || "")],["suit","Outfit",val("suit", MYLOOK.suit)],["tie","Accent",val("tie", MYLOOK.tie)],["glasses","Glasses",val("glasses", !!MYLOOK.glasses)],["mark","Marks",val("mark", mark)]];
+  $("lRows").innerHTML = rows.map(([k, lab, i]) => { const o = LOOKS[k][i], txt = Array.isArray(o) ? '<b>' + o[1] + "</b>" : '<b><i style="background:' + o + '"></i>' + (k === "skin" ? "Tone " : "Colour ") + (i + 1) + "</b>";
+    return '<div class="lrow"><button data-lk="' + k + '" data-d="-1" aria-label="Previous ' + lab + '">‹</button><span><small>' + lab + "</small>" + txt + '</span><button data-lk="' + k + '" data-d="1" aria-label="Next ' + lab + '">›</button></div>'; }).join("");
+  $("lRows").querySelectorAll("[data-lk]").forEach(b => b.onclick = () => { const k = b.dataset.lk, L = LOOKS[k], cur = rows.find(r => r[0] === k)[2], ni = (cur + +b.dataset.d + L.length) % L.length, o = L[ni], v = Array.isArray(o) ? o[0] : o;
+    if (k === "face"){ MYLOOK.beard = v === "beard"; MYLOOK.stache = v === "stache"; } else if (k === "mark"){ MYLOOK.scar = v === "scar"; MYLOOK.paint = v === "paint"; } else MYLOOK[k] = v;
+    if (k === "suit") MYLOOK.blouse = v; if (k === "fem" && v){ MYLOOK.beard = MYLOOK.stache = false; } haptic("light"); SFX.play("tap"); drawLook(); }); }
+$("lRand").onclick = () => { Object.assign(MYLOOK, randomLook()); $("lFirst").value = MYLOOK.first; $("lLast").value = MYLOOK.last; haptic("light"); SFX.play("page"); drawLook(); };
+myFace();
+function continueGame(){ SFX.unlock(); const s = readSave(); if (s && s.map && (s.map !== MAPID || s.map === "planet" && s.seed !== MAPDATA.seed)){ try { localStorage.setItem("worldengine.boot", JSON.stringify({ map:s.map, seed:s.seed, action:"continue" })); } catch(e){} location.reload(); return; }
   if (load()){ showGame(); const h = me(); labels(); if (h && h.alive) lookAt(h.lx, h.ly, Math.max(minS(), 3), 1); toast("Welcome back"); } else toast("That save could not be read"); }
 $("contBtn").onclick = continueGame;
 function openStart(){ G = null; ["hud","side","ctl","banner","sheet","prompt","eventCard"].forEach(i => $(i).classList.add("hide")); $("start").classList.remove("hide"); $("menu").classList.add("hide");
@@ -4841,7 +5113,7 @@ $("claimDone").onclick = () => { const C = G.claim; if (!C) return; endClaim(tru
 const DIFF_NOTE = ["Slower rivals and a forgiving world.", "A fair fight.", "Rivals grow faster, research more and punish betrayal. Coalitions can form against you.", "Rivals are relentless and rich. The world unites quickly against bullies and oath-breakers.", "Brutal rivals plus real politics. Stability decides how well your nation works, land beyond what your cities and institutions can govern drags you down, alliances must be earned with envoys and trust, and every rival runs spy networks. Caught spies start wars."];
 const diffNote = () => { const el = $("diffNote"); if (el) el.textContent = DIFF_NOTE[UI.diff] || ""; };
 $("myName").oninput = e => { UI.myName = e.target.value.trim().slice(0, 28); };
-function applyMyName(){ const h = me(); if (!h || !UI.myName) return; h.name = UI.myName; h.customName = true; labels(); }
+function applyMyName(){ const h = me(); if (h && MYLOOK.on){ h.look = { ...MYLOOK }; delete h.look.on; h.leader = null; } if (!h || !UI.myName) return; h.name = UI.myName; h.customName = true; labels(); }
 document.querySelectorAll("#scope button").forEach(b => b.onclick = () => { UI.scope = b.dataset.sc; document.querySelectorAll("#scope button").forEach(x => x.setAttribute("aria-pressed", (x === b) + "")); haptic("light");
   toast(UI.scope === "local" ? "Attacks now take only the area around where you tap, then stop" : "Attacks push on until you stop them"); });
 
@@ -4942,15 +5214,15 @@ function clientMsg(m){ if (m.type === "full"){ const first = !NET.loaded; loadDa
   else if (m.type === "res"){ const r = m.r;
     if (m.name === "covert" && r) popResult(r.ok ? "Operation succeeded" : "Operation failed", r.text, r.ok ? (r.seen ? "warn" : "good") : "bad");
     else if (m.name === "stealTech" && r) popResult(r.ok ? "Stolen" : "Failed", r.text, r.ok ? "good" : "bad");
-    else if (m.name === "talk" && r){ UI.talkReply = { d:UI.sheet && UI.sheet.d, ok:r.ok, wait:r.wait, text:r.text, got:r.got }; SFX.play(r.ok ? "agree" : "refuse"); if (UI.sheet) UI.refreshSheet(true); }
+    else if (m.name === "talk" && r){ UI.talkReply = { d:UI.sheet && UI.sheet.d, ok:r.ok, wait:r.wait, text:r.text, got:r.got }; SFX.play(r.ok ? "agree" : "refuse"); if (UI.sheet && P[UI.sheet.d]) SFX.voice(P[UI.sheet.d], r.text, r.ok ? 30 : -30); if (UI.sheet) UI.refreshSheet(true); }
     else if (typeof r === "string") toast(r); } }
 
 // ---- connections ----
 function netCode(){ let s = ""; for (let i = 0; i < 5; i++) s += CODE_ABC[(Math.random() * CODE_ABC.length) | 0]; return s; }
 function netName(){ return ($("olName").value || "").trim().slice(0, 24) || "Player " + ((Math.random() * 90 + 10) | 0); }
 function netStatus(t, bad){ const el = $("olStatus"); el.textContent = t; el.className = "hint" + (bad ? " bad" : ""); }
-function lobbyList(){ const L = [{ name:NET.myName + " (host)" }].concat(NET.conns.filter(c => c.open && c.name).map(c => ({ name:c.name }))), items = NET.role === "client" ? NET.players : L;
-  $("olPlayers").innerHTML = items.map(p => '<li class="rowcard"><div><b>' + esc(p.name) + "</b></div></li>").join(""); $("olStart").classList.toggle("hide", NET.role !== "host"); $("olStart").disabled = NET.role !== "host" || !NET.conns.some(c => c.open);
+function lobbyList(){ const L = [{ name:NET.myName + " (host)" }].concat(NET.conns.filter(c => c.open && c.name).map(c => ({ name:c.name }))), items = NET.role === "client" ? NET.players : NET.role === "host" ? L : [];
+  $("olPlayers").innerHTML = (items || []).map(p => '<li class="rowcard"><div><b>' + esc(p.name) + "</b></div></li>").join(""); $("olStart").classList.toggle("hide", NET.role !== "host"); $("olStart").disabled = NET.role !== "host" || !NET.conns.some(c => c.open);
   if (NET.role === "host") NET.all({ type:"lobby", players:L }); fitStart(); }
 function needWorld(role, code){ if (MAPID === "world") return false; try { localStorage.setItem("worldengine.boot", JSON.stringify({ map:"world", action:"online", role, code, name:netName() })); } catch(e){} location.reload(); return true; }
 function netHost(){ if (typeof Peer === "undefined") return netStatus("Online play needs an internet connection", true); if (needWorld("host")) return;
@@ -4959,7 +5231,7 @@ function netHost(){ if (typeof Peer === "undefined") return netStatus("Online pl
   peer.on("open", () => { netStatus("Room code: " + NET.code + ". Friends tap Online, Join, and enter it."); $("olCode").value = NET.code; lobbyList(); });
   peer.on("error", e => { netStatus(e.type === "unavailable-id" ? "That code is taken, try again" : "Couldn't reach the online service (" + (e.type || "error") + ")", true); });
   peer.on("connection", c => { if (G && G.phase !== "spawn" && NET.started){ c.on("open", () => { c.send({ type:"full_room" }); setTimeout(() => c.close(), 500); }); return; }
-    NET.conns.push(c); c.on("data", m => { if (m.type === "hello"){ c.name = String(m.name || "Friend").slice(0, 24); lobbyList(); haptic("light"); SFX.play("ally", 0); } else if (m.type === "rpc") rpcExec(c, m); });
+    NET.conns.push(c); c.on("data", m => { if (m.type === "hello"){ c.name = String(m.name || "Friend").slice(0, 24); c.look = m.look && typeof m.look === "object" ? cleanLook(m.look) : null; lobbyList(); haptic("light"); SFX.play("ally", 0); } else if (m.type === "rpc") rpcExec(c, m); });
     c.on("close", () => { const p = c.pid != null && P[c.pid]; if (p && G){ p.remote = false; p.human = false; note(p.name + " left. Their nation is now run by the AI.", "war"); } NET.conns = NET.conns.filter(x => x !== c); if (!NET.started) lobbyList(); }); });
   haptic("light"); }
 function netJoin(){ const code = ($("olCode").value || "").trim().toUpperCase(); if (code.length !== 5) return netStatus("Enter the five-letter room code", true);
@@ -4967,22 +5239,22 @@ function netJoin(){ const code = ($("olCode").value || "").trim().toUpperCase();
   netLeave(); NET.role = "client"; NET.myName = netName(); NET.loaded = false; netStatus("Connecting to " + code + "…");
   const peer = NET.peer = new Peer(undefined, window.WE_PEER || { debug:0 });
   peer.on("open", () => { const c = NET.host = peer.connect(PEER_PRE + code, { reliable:true });
-    c.on("open", () => { c.send({ type:"hello", name:NET.myName }); netStatus("Joined. Waiting for the host to start…"); });
+    c.on("open", () => { c.send({ type:"hello", name:NET.myName, look:MYLOOK.on ? MYLOOK : null }); netStatus("Joined. Waiting for the host to start…"); });
     c.on("data", m => { if (m.type === "lobby"){ NET.players = m.players; lobbyList(); } else if (m.type === "you"){ NET.pid = m.pid; } else if (m.type === "start"){ netStatus("The match is starting…"); } else if (m.type === "full_room") netStatus("That match has already started", true); else clientMsg(m); });
     c.on("close", () => { if (NET.role === "client"){ toast("Disconnected from the host"); NET.role = null; if (G && !G.over) openStart(); } }); });
   peer.on("error", e => netStatus(e.type === "peer-unavailable" ? "No room with that code" : "Couldn't reach the online service (" + (e.type || "error") + ")", true)); haptic("light"); }
 function netLeave(){ clearInterval(NET.timer); try { if (NET.peer) NET.peer.destroy(); } catch(e){} NET.peer = null; NET.host = null; NET.conns = []; NET.role = null; NET.chg = null; NET.started = false; }
 function netStart(){ if (NET.role !== "host") return; NET.started = true; UI.mode = "fresh"; UI.map = "world"; UI.rivals = 40; NET.all({ type:"start" }); begin();
-  NET.conns.filter(c => c.open && c.name).forEach((c, i) => { const p = spawnRemote(c.name, i); c.pid = p ? p.id : null; c.send({ type:"you", pid:c.pid }); });
+  NET.conns.filter(c => c.open && c.name).forEach((c, i) => { const p = spawnRemote(c.name, i); if (p && c.look) p.look = c.look; c.pid = p ? p.id : null; c.send({ type:"you", pid:c.pid }); });
   initRelKeep(); labels(); NET.chg = []; NET.k = 0; NET.timer = setInterval(hostPump, 200); NET.all({ type:"full", d:saveData() }); }
 // friends added after the rivals: grow the relations table without losing anything
 function initRelKeep(){ if (REL && REL.length === P.length * P.length) return; const old = REL, o = NP; NP = P.length; REL = new Int8Array(NP * NP); if (old) for (let a = 0; a < o; a++) for (let b = 0; b < o; b++) REL[a * NP + b] = old[a * o + b]; }
 function onlinePanel(){ const el = $("onlineOpts"); if (el._built) return lobbyList(); el._built = true;
-  el.innerHTML = '<input id="olName" class="field" maxlength="24" placeholder="Your name" autocomplete="off">' +
+  el.innerHTML = '<button id="olLeader" class="olLeader"><i class="mico myface"></i><span><b>Your Leader</b><small>Design how you look to other players</small></span></button><input id="olName" class="field" maxlength="24" placeholder="Your name" autocomplete="off">' +
     '<div class="row2"><button id="olHost" class="primary">Host a game</button><button id="olJoin">Join</button></div>' +
     '<input id="olCode" class="field" maxlength="5" placeholder="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
     '<p id="olStatus" class="hint" style="margin:0">Fresh Earth on the world map, 40 AI nations. Everyone needs an internet connection.</p><ul id="olPlayers" class="list"></ul><button id="olStart" class="primary big hide">Start the match</button>';
-  $("olName").value = UI.myName || ""; $("olHost").onclick = netHost; $("olJoin").onclick = netJoin; $("olStart").onclick = netStart; lobbyList(); }
+  $("olName").value = UI.myName || (MYLOOK.on ? (MYLOOK.first + " " + MYLOOK.last).trim() : ""); $("olLeader").onclick = () => { haptic("light"); SFX.play("tap"); UI.leaderBack = "online"; setMode("leader"); setStep(2); }; myFace(); $("olHost").onclick = netHost; $("olJoin").onclick = netJoin; $("olStart").onclick = netStart; lobbyList(); }
 if (BOOT && BOOT.action === "online") setTimeout(() => { UI.mode = "online"; setMode("online"); setStep(2); $("olName").value = BOOT.name || ""; if (BOOT.role === "host") netHost(); else { $("olCode").value = BOOT.code || ""; netJoin(); } }, 120);
 Object.assign(window.WE, { attack, boat, airdrop, build, upgrade, upgradeMany, startResearch, makeRoute, startProject, declareWar, ally, embargo, lend, incite, stealTech, covert, envoy, strike, airStrike, bombRun, nuke, startArm, halt, makePeace, talk, reclaim, setMine, netStart, netHost, netJoin });
 window.WE.NET = NET; window.WE.spawnRemote = spawnRemote; window.WE.hostPump = hostPump;
