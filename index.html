@@ -710,7 +710,7 @@ body.feedhide #feed{display:none!important}
       <label class="switchrow" for="setMusic">Music<input type="checkbox" switch id="setMusic"></label>
       <label class="switchrow" for="setHaptic">Haptics<input type="checkbox" switch id="setHaptic"></label>
       <label class="switchrow" for="setShake">Screen shake<input type="checkbox" switch id="setShake"></label>
-      <div class="switchrow">Music style<div class="seg" id="setTrack" role="group" aria-label="Music style"><button data-tr="mix">Mix</button><button data-tr="kompa">Kompa</button><button data-tr="calm">Calm</button></div></div>
+      <div class="switchrow">Music style<div class="seg" id="setTrack" role="group" aria-label="Music style"><button data-tr="region">Regional</button><button data-tr="kompa">Kompa</button><button data-tr="calm">Calm</button></div></div>
       <div class="switchrow">Graphics<div class="seg" id="setGfx" role="group" aria-label="Graphics quality"><button data-g="auto">Auto</button><button data-g="high">High</button><button data-g="low">Low</button></div></div>
       <p class="fine" id="mInstall"></p>
     </div>
@@ -867,11 +867,21 @@ function raiseLand(t, comp0){ if (land[t]) return; land[t] = 1; sea[t] = 0; LAND
 /* ------------------- Settings & feel: sound, haptics, shake ------------------- */
 const SET = Object.assign({ sound:true, music:true, haptics:true, shake:true, layer:false, gfx:"auto" }, (() => { try { return JSON.parse(localStorage.getItem("worldengine.settings")) || {}; } catch(e){ return {}; } })());
 const saveSet = () => { try { localStorage.setItem("worldengine.settings", JSON.stringify(SET)); } catch(e){} };
+// a tiny silent loop: on iOS a playing <audio> element moves the page into the "playback" audio session
+const SILENT_WAV = (() => { const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, s) => [...s].forEach((c, i) => b[o + i] = c.charCodeAt(0));
+  w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+  w(36, "data"); v.setUint32(40, n, true); b.fill(128, 44); let s = ""; b.forEach(x => s += String.fromCharCode(x)); return "data:audio/wav;base64," + btoa(s); })();
+// any tap wakes the sound back up (first launch, after a reload, or after iOS paused it in the background)
+["touchend", "pointerup", "keydown"].forEach(ev => addEventListener(ev, () => { if (!SFX.ac || SFX.ac.state !== "running" || (SFX.keep && SFX.keep.paused)){ if (SFX.keep && SFX.keep.paused) SFX.keep.play().catch(() => {}); SFX.unlock(); } }, { passive:true, capture:true }));
 const SFX = { ac:null, out:null, noiseBuf:null, last:{},
   unlock(){ try { if (!this.ac){ const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; this.ac = new AC(); this.out = this.ac.createGain(); this.out.gain.value = 0.55;
       const comp = this.ac.createDynamicsCompressor(); this.out.connect(comp); comp.connect(this.ac.destination);
       const len = this.ac.sampleRate * 2, buf = this.ac.createBuffer(1, len, this.ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; this.noiseBuf = buf; }
-    if (this.ac.state === "suspended") this.ac.resume(); } catch(e){} },
+    if (this.ac.state !== "running") this.ac.resume();
+    // iPhone: play through the silent switch like a game should, not like a ringtone
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch(e){}
+    if (!this.keep){ try { const a = this.keep = new Audio(SILENT_WAV); a.loop = true; a.setAttribute("playsinline", ""); a.volume = 0.01; a.play().catch(() => { this.keep = null; }); } catch(e){ this.keep = null; } }
+  } catch(e){} },
   tone(t, o){ const a = this.ac, osc = a.createOscillator(), g = a.createGain(); osc.type = o.type || "sine"; osc.frequency.setValueAtTime(o.f0, t); if (o.f1) osc.frequency.exponentialRampToValueAtTime(o.f1, t + o.dur);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.vol, t + (o.atk || 0.008)); g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
     let node = osc; if (o.lp){ const f = a.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = o.lp; osc.connect(f); node = f; } node.connect(g); g.connect(this.out); osc.start(t); osc.stop(t + o.dur + 0.05); },
@@ -1541,7 +1551,7 @@ function setOwner(t, v){ const o = owner[t]; if (o === v) return; const x = t % 
   if (o){ const p = P[o - 1]; p.tiles--; p.hab -= HAB[t]; p.sx -= x; p.sy -= y; p.border.delete(t); }
   if (o && v && G && G.phase === "play"){ const a = P[o - 1], b = P[v - 1], w = a.workers / Math.max(1, a.tiles + 1) * (b.spoils || 0.3); a.workers -= w; b.workers += w; }   // conquered people join you
   if (v){ const p = P[v - 1]; p.tiles++; p.hab += HAB[t]; p.sx += x; p.sy += y; if (p.tiles > p.peakTiles) p.peakTiles = p.tiles; }
-  owner[t] = v; if (NET.chg) NET.chg.push(t); const b = G.bmap.get(t); if (b) captureBuilding(b, v);
+  owner[t] = v; if (NET.chg) NET.chg.push(t); if (G && v === G.human + 1){ G.gainAt = t; G.gainN = (G.gainN || 0) + 1; } const b = G.bmap.get(t); if (b) captureBuilding(b, v);
   refresh(t); each4(t, refresh); }
 function rebuildTerritory(){ P.forEach(p => { p.tiles = 0; p.hab = 0; p.sx = 0; p.sy = 0; p.border.clear(); });
   for (let t = 0; t < N; t++){ const o = owner[t]; if (o){ const p = P[o - 1]; p.tiles++; p.hab += HAB[t]; p.sx += t % W; p.sy += (t / W) | 0; } }
@@ -3472,6 +3482,29 @@ const STYLES = {
       if ([0, 2, 3, 6, 8, 10, 11, 14].includes(i)) I.lead(t, hz(r - 12 + ([6, 14].includes(i) ? 3 : 0)), 0.16, 0.07, "horn");
       if (i === 0) I.pad(t, [r, r + 3, r + 7].map(n => hz(n + 12)), spb * 16, 0.04);
       if (MUS.phrase && MUS.phrase[i] && bar % 4 >= 2) I.lead(t, MUS.phrase[i] * 2, 0.22, 0.03, "horn"); } },
+  // Brazil: samba batucada: surdo on the two, tamborim, ganzá shaker and cavaquinho
+  samba:{ bpm:100, sub:4, bar:16, phrase:() => motif([0, 2, 4, 5, 7, 9, 12], 16, 72, 0.35),
+    play(t, i, bar, w){ const ch = [[50, 54, 57], [55, 59, 62], [52, 55, 59], [57, 61, 64]][(bar - 1) % 4];
+      if (i === 4 || i === 12) I.drum(t, 55, 0.5, 0.55, 0.03, 300); if (i === 0 || i === 8) I.drum(t, 62, 0.25, 0.3, 0.05, 400);
+      I.noise(t, 6500, 0.04, i % 4 === 0 ? 0.05 : 0.025); if ([0, 3, 6, 10, 13].includes(i)) I.drum(t, 520, 0.05, 0.1, 0.5, 5000);
+      if (i % 2 === 1 || i === 6) I.lead(t, hz(ch[(i >> 1) % 3] + 12), 0.1, 0.022, "pluck"); if (i % 8 === 0) I.lead(t, hz(ch[0] - 12), 0.3, 0.07, "pluck");
+      if (w > 0 && i % 2 === 0) I.drum(t, 300, 0.06, 0.1, 0.4, 4000); if (MUS.phrase && MUS.phrase[i] && bar % 4 >= 2) I.lead(t, MUS.phrase[i], 0.2, 0.03, "flute"); } },
+  // the Middle East: darbuka (doum and tek) under an oud in maqam hijaz
+  maqam:{ bpm:96, sub:4, bar:16, phrase:() => motif([0, 1, 4, 5, 7, 8, 10, 12], 16, 62, 0.3),
+    play(t, i, bar, w){ const doum = [0, 6, 8], tek = [3, 4, 10, 12, 14]; if (doum.includes(i)) I.drum(t, 75, 0.35, 0.45, 0.06, 400); if (tek.includes(i)) I.drum(t, 640, 0.05, 0.12, 0.6, 5000);
+      if (i === 0) I.lead(t, hz(50), 1.2, 0.04, "violin"); if (w > 0 && i % 2 === 1) I.drum(t, 420, 0.04, 0.06, 0.5, 4500);
+      if (MUS.phrase && MUS.phrase[i]) I.lead(t, MUS.phrase[i], 0.18, 0.035, "pluck"); } },
+  // South Asia: tabla teental over a tanpura drone, sitar phrases in raga yaman
+  tabla:{ bpm:88, sub:4, bar:16, phrase:() => motif([0, 2, 4, 6, 7, 9, 11, 12], 16, 62, 0.35),
+    play(t, i, bar, w, spb){ if (i === 0) [50, 57, 62, 45].forEach((n, k) => I.lead(t + k * spb * 4, hz(n), spb * 4, 0.02, "violin"));
+      const dha = [0, 4, 8, 12], na = [1, 2, 3, 5, 6, 7, 13, 14, 15]; if (dha.includes(i)) { I.drum(t, 85, 0.4, 0.4, 0.05, 400); I.drum(t, 420, 0.15, 0.12, 0.3, 3000); }
+      else if (na.includes(i) && (i !== 9)) I.drum(t, 520 + (i % 3) * 60, 0.08, 0.08, 0.4, 4000);
+      if (MUS.phrase && MUS.phrase[i] && bar % 4 >= 1) I.lead(t, MUS.phrase[i], 0.28, 0.035, "pluck"); } },
+  // East Asia: taiko and a koto in a pentatonic scale
+  koto:{ bpm:84, sub:4, bar:16, phrase:() => motif([0, 2, 5, 7, 9, 12, 14], 16, 69, 0.4),
+    play(t, i, bar, w){ if ([0, 10].includes(i)) I.drum(t, 48, 0.7, 0.55, 0.06, 300); if (w > 0 && [4, 6, 12, 14].includes(i)) I.drum(t, 90, 0.3, 0.3, 0.1, 800);
+      if (i % 4 === 2) I.wood(t, 900, 0.05); if (i === 0 && bar % 2) I.lead(t, hz(57), 1.4, 0.02, "flute");
+      if (MUS.phrase && MUS.phrase[i]) I.lead(t, MUS.phrase[i], 0.4, 0.035, "pluck"); } },
   // the modern world: calm pads, a soft pulse, more drive in wartime
   modern:{ bpm:84, sub:4, bar:16, phrase:() => motif([0, 3, 7, 10, 12, 14], 16, 69, 0.55),
     play(t, i, bar, w, spb){ const chords = [[45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59], [40, 47, 52, 55]];
@@ -3480,13 +3513,22 @@ const STYLES = {
       if (MUS.phrase && MUS.phrase[i] && bar % 4 >= 2) I.lead(t, MUS.phrase[i], 0.5, 0.025, "pluck"); } } };
 function musicFor(){ if (!G) return "modern"; if (G.camp) return G.camp.music || { napoleon:"march", haiti:"haiti", jamaica:"jamaica", aztec:"aztec", maya:"maya" }[G.camp.id] || "modern";
   return { world:"modern", europe:"orchestral", caribbean:"caribbean" }[MAPID] || "modern"; }
-// free play rotates through a playlist; wars bring in the war theme; the Music setting can pin a style
-const PLAYLIST = { mix:["modern","kompa","highlife","synth","kompalove","orchestral"], kompa:["kompa","kompalove"], calm:["modern","orchestral","kompalove"] };
-function stepMusic(){ const h = me(), war = h && P.some(q => q.alive && q !== h && hostile(h, q) && G.attacks.some(A => !A.done && (A.a === q.id && A.d === h.id || A.a === h.id && A.d === q.id)));
-  MUS.intensity = war ? 1 : 0; let want = musicFor();
-  if (!G || !G.camp){ const pl = PLAYLIST[SET.track || "mix"] || PLAYLIST.mix; const now = performance.now();
-    if (!MUS.plAt || now - MUS.plAt > 150000 || !pl.includes(MUS.pl)){ MUS.plAt = now; MUS.pl = pl[((MUS.plN = (MUS.plN || 0) + 1)) % pl.length]; }
-    want = war && SET.track !== "calm" ? "war" : (MAPID === "caribbean" && SET.track !== "calm" ? (MUS.pl === "modern" ? "kompa" : MUS.pl) : MUS.pl); }
+// regional beats: the music follows the land you're taking. Conquer into the Caribbean and kompa starts.
+function musicRegion(t){ if (t == null || t < 0) return null; const la = latOf((t / W) | 0), lo = LON0 + ((t % W) + 0.5) / W * (LON1 - LON0), r = regionAt(t);
+  if (la > 9 && la < 27.5 && lo > -90 && lo < -59) return "caribbean"; if (r === "latin" && la < 6 && lo > -75) return "brazil"; return r; }
+const REGION_MUSIC = { caribbean:["kompa","kompalove"], brazil:["samba"], latin:["son","jarabe"], meso:["jarabe","aztec"], africa:["highlife"], mideast:["maqam"], southasia:["tabla"], eastasia:["koto"], europe:["orchestral","march"], anglo:["modern","synth"] };
+const REGION_LABEL = { caribbean:"Caribbean kompa", brazil:"Brazilian samba", latin:"Latin son and jarabe", meso:"Mexican jarabe", africa:"West African highlife", mideast:"Middle Eastern darbuka and oud", southasia:"South Asian tabla", eastasia:"East Asian taiko and koto", europe:"European orchestra", anglo:"modern synth" };
+function stepMusic(){ const h = me(); MUS.intensity = h && P.some(q => q.alive && q !== h && hostile(h, q) && G.attacks.some(A => !A.done && (A.a === q.id && A.d === h.id || A.a === h.id && A.d === q.id))) ? 1 : 0;
+  let want = musicFor();
+  if (!G.camp && h){ const tr = SET.track || "region";
+    if (tr === "kompa") want = (G.tick / 3000 | 0) % 2 ? "kompalove" : "kompa";
+    else if (tr === "calm") want = "modern";
+    else { // follow the most recent conquest; fall back to home
+      const t = G.gainAt != null && owner[G.gainAt] === h.id + 1 ? G.gainAt : h.capital, rg = musicRegion(t) || "anglo";
+      // only switch once the new front has lasted a little while, so border skirmishes don't flip the music
+      if (rg !== MUS.region && MUS.region){ if (MUS.cand !== rg){ MUS.cand = rg; MUS.candAt = G.tick; } if (G.tick - MUS.candAt < 250) { want = MUS.rgPick || "modern"; if (SET.music && MUS.style !== want) MUS.start(want); return; } }
+      if (rg !== MUS.region){ const prev = MUS.region; MUS.region = rg; MUS.rgPick = REGION_MUSIC[rg][(Math.random() * REGION_MUSIC[rg].length) | 0]; if (prev && SET.music) toast("Now playing: " + REGION_LABEL[rg]); }
+      want = MUS.rgPick || "modern"; } }
   if (SET.music && MUS.style !== want) MUS.start(want); }
 // extra sound effects
 Object.assign(SOUNDS, {
@@ -4435,7 +4477,7 @@ function openMenu(tab){ $("menu").classList.remove("hide"); const inGame = !!G &
 function menuTab(t){ UI.mtab = t; document.querySelectorAll("#mTabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mt === t)); $("mSet").classList.toggle("hide", t !== "set"); $("mHelpBox").classList.toggle("hide", t !== "help");
   requestAnimationFrame(() => fitBox($("menu"), "menu")); }
 document.querySelectorAll("#mTabs button").forEach(b => b.onclick = () => { haptic("light"); menuTab(b.dataset.mt); });
-document.querySelectorAll("#setTrack button").forEach(b => { b.setAttribute("aria-pressed", (SET.track || "mix") === b.dataset.tr); b.onclick = () => { SET.track = b.dataset.tr; saveSet(); document.querySelectorAll("#setTrack button").forEach(x => x.setAttribute("aria-pressed", x === b)); MUS.plAt = 0; haptic("light"); }; });
+document.querySelectorAll("#setTrack button").forEach(b => { b.setAttribute("aria-pressed", (SET.track && SET.track !== "mix" ? SET.track : "region") === b.dataset.tr); b.onclick = () => { SET.track = b.dataset.tr; saveSet(); document.querySelectorAll("#setTrack button").forEach(x => x.setAttribute("aria-pressed", x === b)); MUS.region = null; haptic("light"); }; });
 $("mClose").onclick = () => $("menu").classList.add("hide");
 $("menuBtn").onclick = () => openMenu("set");
 $("mResume").onclick = () => $("menu").classList.add("hide");
