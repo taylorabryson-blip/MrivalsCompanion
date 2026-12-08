@@ -5107,7 +5107,8 @@ function showGame(){ if (G) refreshTouches(); $("start").classList.add("hide"); 
   const h = me(); if (h){ $("ratio").value = Math.round(h.ratio * 100); $("ratio").oninput({ target:$("ratio") }); } slider($("atk")); }
 function afterSpawn(){ applyMyName(); const h = me(); labels(); introSpin(h.capital); $("ctl").classList.remove("hide"); placeFeed(); lookAt(h.lx, h.ly, Math.max(minS(), 3.2)); note("Your nation is founded. Tap open land to expand.", "good"); }
 function targetMap(){ return UI.mode === "campaign" ? CAMPAIGNS.find(c => c.id === UI.camp).map : UI.mode === "planet" ? "planet" : UI.map; }
-function begin(){ SFX.unlock(); const mode = UI.mode, diff = UI.diff, tm = targetMap();
+// a solo game must never inherit an old online session (that made every tap go to a host that wasn't there)
+function begin(){ SFX.unlock(); if (!NET.started && NET.role) netLeave(); const mode = UI.mode, diff = UI.diff, tm = targetMap();
   if (mode !== "leader" && mode !== "online" && !NET.role && UI.slot == null){ const f = freeSlot(); if (f < 0){ UI.replace = true; slotsPanel(); setStep("l"); return; } UI.slot = f; }
   if (mode === "leader"){ saveLook(); const back = UI.leaderBack || "fresh"; setMode(back); setStep(2); toast("Your leader is ready. They'll lead every nation you play."); return; }
   if (tm !== MAPID || tm === "planet" && MAPDATA.seed !== UI.seed){ try { localStorage.setItem("worldengine.boot", JSON.stringify({ map:tm, seed:UI.seed, action:"start", ui:{ mode, diff, spawn:UI.spawn, rivals:UI.rivals, country:UI.country, camp:UI.camp, map:UI.map, myName:UI.myName, seed:UI.seed, slot:UI.slot } })); } catch(e){} location.reload(); return; }
@@ -5161,7 +5162,7 @@ function setMode(m){ UI.mode = m; document.querySelectorAll(".mode").forEach(x =
   $("onlineOpts").classList.toggle("hide", m !== "online"); $("diffOpts").classList.toggle("hide", m === "online"); $("nameRow").classList.toggle("hide", m === "campaign" || m === "online" || m === "leader"); $("goBtn").classList.toggle("hide", m === "online"); $("resOpts").classList.toggle("hide", m !== "world"); if (m === "leader" || m === "online") $("diffOpts").classList.add("hide");
   goLabel(); if (UI.step === 2) setStep(2); }
 // one tap on a mode goes straight to its setup, the way iOS drills into a row
-document.querySelectorAll(".mode[data-mode]").forEach(b => b.onclick = () => { haptic("light"); SFX.unlock(); SFX.play("tap"); UI.from = UI.step; setMode(b.dataset.mode); setStep(2); });
+document.querySelectorAll(".mode[data-mode]").forEach(b => b.onclick = () => { haptic("light"); SFX.unlock(); SFX.play("tap"); UI.from = UI.step; if (b.dataset.mode !== "online" && NET.role) netLeave(); setMode(b.dataset.mode); setStep(2); });
 const segPick = (id, f) => document.querySelectorAll("#" + id + " button").forEach(b => b.onclick = () => { document.querySelectorAll("#" + id + " button").forEach(x => x.setAttribute("aria-pressed", x === b)); f(b.dataset.v); });
 const segSet = (id, v) => document.querySelectorAll("#" + id + " button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === String(v)));
 segPick("diff", v => { UI.diff = +v; diffNote(); }); segPick("spawnPick", v => { UI.spawn = v; SET.spawn = v; saveSet(); goLabel(); }); segPick("rivals", v => UI.rivals = +v);
@@ -5232,7 +5233,7 @@ function drawLook(){ const url = myFace(), c = $("lcv"), x = c.getContext("2d"),
     if (k === "suit") MYLOOK.blouse = v; if (k === "fem" && v){ MYLOOK.beard = MYLOOK.stache = false; } haptic("light"); SFX.play("tap"); drawLook(); }); }
 $("lRand").onclick = () => { Object.assign(MYLOOK, randomLook()); $("lFirst").value = MYLOOK.first; $("lLast").value = MYLOOK.last; haptic("light"); SFX.play("page"); drawLook(); };
 myFace();
-function continueGame(slot){ SFX.unlock(); if (slot == null || typeof slot === "object") slot = lastSlot(); const s = readSave(slot); if (s && s.map && (s.map !== MAPID || s.map === "planet" && s.seed !== MAPDATA.seed)){ try { localStorage.setItem("worldengine.boot", JSON.stringify({ map:s.map, seed:s.seed, action:"continue", slot })); } catch(e){} location.reload(); return; }
+function continueGame(slot){ SFX.unlock(); if (NET.role) netLeave(); if (slot == null || typeof slot === "object") slot = lastSlot(); const s = readSave(slot); if (s && s.map && (s.map !== MAPID || s.map === "planet" && s.seed !== MAPDATA.seed)){ try { localStorage.setItem("worldengine.boot", JSON.stringify({ map:s.map, seed:s.seed, action:"continue", slot })); } catch(e){} location.reload(); return; }
   if (load(slot)){ G.slot = slot; showGame(); const h = me(); labels(); if (h && h.alive) lookAt(h.lx, h.ly, Math.max(minS(), 3), 1); toast("Welcome back"); } else toast("That save could not be read"); }
 $("contBtn").onclick = () => continueGame();
 $("loadBtn").onclick = () => { haptic("light"); SFX.play("page"); UI.replace = false; slotsPanel(); setStep("l"); };
@@ -5247,7 +5248,7 @@ function slotsPanel(){ const m = slotMeta(), DW = ["Easy","Normal","Hard","Bruta
   $("slotList").querySelectorAll("[data-sover]").forEach(b => b.onclick = () => { const i = +b.dataset.sover; deleteSlot(i); UI.slot = i; haptic("medium"); begin(); }); fitStart(); }
 function refreshCont(){ const k = lastSlot(), x = k >= 0 ? slotMeta()[k] : null; $("contBtn").classList.toggle("hide", !x); $("loadBtn").classList.toggle("hide", !slotMeta().some(Boolean));
   if (x) $("contBtn").textContent = "Continue " + x.name + " · " + new Date(x.at).toLocaleString([], { month:"short", day:"numeric", hour:"numeric", minute:"2-digit" }); }
-function openStart(){ G = null; ["hud","side","ctl","banner","sheet","prompt","eventCard"].forEach(i => $(i).classList.add("hide")); $("start").classList.remove("hide"); $("menu").classList.add("hide");
+function openStart(){ if (NET.role) netLeave(); G = null; ["hud","side","ctl","banner","sheet","prompt","eventCard"].forEach(i => $(i).classList.add("hide")); $("start").classList.remove("hide"); $("menu").classList.add("hide");
   refreshCont();
   if (UI.country < 0) UI.country = mapCountries().findIndex(c => c[0] === DEF_COUNTRY[UI.map]);
   segSet("mapPick", UI.map); segSet("diff", UI.diff); segSet("spawnPick", UI.spawn); segSet("rivals", UI.rivals); fillNations($("nSearch").value); fillCamps(); setMode(UI.mode); setStep(1); }
