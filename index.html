@@ -628,6 +628,7 @@ body.feedhide #feed{display:none!important}
 #start .list1 .mode strong{font-size:18px}#start .list1 .mode small{font-size:12.5px}#start .mode[data-go=m]{border-bottom-color:#b06bd8}
 .namerow{display:flex;gap:8px;align-items:stretch}.namerow input{flex:1;min-width:0}#leaderChip{flex:none;width:50px;padding:4px}#leaderChip .mico{display:block;width:100%;height:100%;background-size:contain;image-rendering:pixelated;background-repeat:no-repeat;background-position:center}
 .olLeader{display:flex!important;align-items:center;gap:12px;text-align:left;padding:8px 12px}.olLeader .mico{width:44px;height:44px;flex:none;background-size:contain;image-rendering:pixelated;background-repeat:no-repeat}.olLeader b{display:block;font-size:14px}.olLeader small{display:block;color:var(--muted);font-size:11.5px;font-weight:400}
+#olDiff,#olMap,#olRiv{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr}#olDiff button,#olMap button,#olRiv button{min-width:0;padding:0 4px}
 .titleblk{text-align:center}.titleblk .brand{font-size:30px}.titleblk .tag{margin-top:6px;font-size:13px}
 #start .modes{grid-template-columns:1fr 1fr!important;gap:10px!important}
 #start .mode{min-height:0!important;padding:12px!important;gap:3px!important;display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;border-bottom:4px solid #2a3d63}
@@ -5462,47 +5463,76 @@ function clientMsg(m){ if (m.type === "full"){ const first = !NET.loaded; loadDa
 function netCode(){ let s = ""; for (let i = 0; i < 5; i++) s += CODE_ABC[(Math.random() * CODE_ABC.length) | 0]; return s; }
 function netName(){ return ($("olName").value || "").trim().slice(0, 24) || "Player " + ((Math.random() * 90 + 10) | 0); }
 function netStatus(t, bad){ const el = $("olStatus"); el.textContent = t; el.className = "hint" + (bad ? " bad" : ""); }
-function lobbyList(){ const L = [{ name:NET.myName + " (host)" }].concat(NET.conns.filter(c => c.open && c.name).map(c => ({ name:c.name }))), items = NET.role === "client" ? NET.players : NET.role === "host" ? L : [];
-  $("olPlayers").innerHTML = (items || []).map(p => '<li class="rowcard"><div><b>' + esc(p.name) + "</b></div></li>").join(""); $("olStart").classList.toggle("hide", NET.role !== "host"); $("olStart").disabled = NET.role !== "host" || !NET.conns.some(c => c.open);
-  if (NET.role === "host") NET.all({ type:"lobby", players:L }); fitStart(); }
-function needWorld(role, code){ if (MAPID === "world") return false; try { localStorage.setItem("worldengine.boot", JSON.stringify({ map:"world", action:"online", role, code, name:netName() })); } catch(e){} location.reload(); return true; }
-function netHost(){ if (typeof Peer === "undefined") return netStatus("Online play needs an internet connection", true); if (needWorld("host")) return;
-  netLeave(); NET.role = "host"; NET.myName = netName(); NET.code = netCode(); NET.conns = []; netStatus("Opening a room…");
-  peerOpts().then(o => netHostOpen(o)); haptic("light"); }
+// ---- the lobby: who's in, and what the host has picked ----
+const cfgText = c => (c.map === "planet" ? "Random Planet " + (MAPID === "planet" ? MAPDATA.name : "") : "Classic: Fresh Earth") + " · " + c.rivals + " AI nations · " + ["Easy","Normal","Hard","Brutal"][c.diff];
+function lobbyList(){ const L = [{ name:NET.myName + " (host)" }].concat(NET.conns.filter(c => c.open && c.name).map(c => ({ name:c.name }))), items = NET.role === "client" ? NET.players : NET.role === "host" ? L : [], host = NET.role === "host", c = NET.cfg;
+  $("olPlayers").innerHTML = (items || []).map((p, i) => '<li class="rowcard"><div><b>' + esc(p.name) + "</b><small>" + (i === 0 ? "Host" : "Ready") + "</small></div></li>").join("");
+  $("olStart").classList.toggle("hide", !host); $("olStart").disabled = !host || !NET.conns.some(c => c.open); $("olStart").textContent = NET.conns.some(c => c.open) ? "Start the match" : "Waiting for a friend to join…";
+  $("olSetup").classList.toggle("hide", !host); $("olWhat").classList.toggle("hide", !NET.role || !c); if (NET.role && c) $("olWhat").textContent = "Match: " + cfgText(c);
+  $("olPick").classList.toggle("hide", !!NET.role); $("olCode").classList.toggle("hide", NET.role === "host"); $("olLeave").classList.toggle("hide", !NET.role);
+  if (host){ segSet("olMap", c.map); segSet("olRiv", String(c.rivals)); segSet("olDiff", String(c.diff)); $("olPlanet").classList.toggle("hide", c.map !== "planet"); if (MAPID === "planet") $("olPlanetName").textContent = "Planet " + MAPDATA.name; NET.all({ type:"lobby", players:L, cfg:c }); }
+  fitStart(); }
+const onMap = c => c.map === MAPID && (c.map !== "planet" || c.seed === MAPDATA.seed);
+// moving everyone to a different world means a quick reload, then the room reopens with the same code and everyone rejoins
+function bootTo(role, c, extra){ try { localStorage.setItem("worldengine.boot", JSON.stringify(Object.assign({ map:c.map, seed:c.seed, action:"online", role, code:NET.code || ($("olCode").value || "").trim().toUpperCase(), name:netName(), cfg:c }, extra || {}))); } catch(e){} location.reload(); }
+function setCfg(k, v){ if (NET.role !== "host") return; const c = NET.cfg; c[k] = v; if (k === "map" && v === "planet" && !c.seed) c.seed = (Math.random() * 2e9) | 0;
+  if (!onMap(c)){ netStatus("Moving the lobby to the new world…"); NET.all({ type:"reload", cfg:c }); setTimeout(() => bootTo("host", c), 350); return; }
+  haptic("light"); SFX.play("tap"); lobbyList(); }
+function netHost(code, cfg){ if (typeof Peer === "undefined") return netStatus("Online play needs an internet connection", true);
+  netLeave(); NET.role = "host"; NET.myName = netName(); NET.code = typeof code === "string" ? code : netCode(); NET.conns = []; NET.tries = 0;
+  NET.cfg = cfg || { map:MAPID === "planet" ? "planet" : "world", seed:MAPDATA.seed || 0, rivals:40, diff:1 }; if (!onMap(NET.cfg)) return bootTo("host", NET.cfg);
+  netStatus("Opening a room…"); peerOpts().then(o => netHostOpen(o)); haptic("light"); lobbyList(); }
 function netHostOpen(opts){ if (NET.role !== "host") return; const peer = NET.peer = new Peer(PEER_PRE + NET.code, opts); keepPeer(peer);
   peer.on("open", () => { netStatus("Room code: " + NET.code + ". Share it, then keep this screen open while friends join."); $("olCode").value = NET.code; $("olShare").classList.remove("hide"); lobbyList(); });
-  peer.on("error", e => { netStatus(e.type === "unavailable-id" ? "That code is taken, try again" : "Couldn't reach the online service (" + (e.type || "error") + ")", true); });
+  peer.on("error", e => { if (e.type === "unavailable-id" && NET.tries++ < 10){ netStatus("Reopening room " + NET.code + "…"); try { peer.destroy(); } catch(_){} return setTimeout(() => { if (NET.role === "host") peerOpts().then(o => netHostOpen(o)); }, 2500); }
+    netStatus(e.type === "unavailable-id" ? "That code is taken, try again" : "Couldn't reach the online service (" + (e.type || "error") + ")", true); });
   peer.on("connection", c => { if (G && G.phase !== "spawn" && NET.started){ c.on("open", () => { c.send({ type:"full_room" }); setTimeout(() => c.close(), 500); }); return; }
-    NET.conns.push(c); c.on("data", m => { if (m.type === "hello"){ c.name = String(m.name || "Friend").slice(0, 24); c.look = m.look && typeof m.look === "object" ? cleanLook(m.look) : null; lobbyList(); haptic("light"); SFX.play("ally", 0); } else if (m.type === "rpc") rpcExec(c, m); });
-    c.on("close", () => { const p = c.pid != null && P[c.pid]; if (p && G){ p.remote = false; p.human = false; note(p.name + " left. Their nation is now run by the AI.", "war"); } NET.conns = NET.conns.filter(x => x !== c); if (!NET.started) lobbyList(); }); }); }
+    NET.conns.push(c); c.on("data", m => { if (m.type === "hello"){ c.name = String(m.name || "Friend").slice(0, 24); c.look = m.look && typeof m.look === "object" ? cleanLook(m.look) : null; try { c.send({ type:"cfg", cfg:NET.cfg }); } catch(e){}
+        lobbyList(); haptic("medium"); SFX.play("ally"); toast(c.name + " joined your lobby"); netStatus(c.name + " joined. Room " + NET.code + ". Start when everyone's in."); }
+      else if (m.type === "rpc") rpcExec(c, m); });
+    c.on("close", () => { const p = c.pid != null && P[c.pid]; if (p && G){ p.remote = false; p.human = false; note(p.name + " left. Their nation is now run by the AI.", "war"); } NET.conns = NET.conns.filter(x => x !== c); if (!NET.started){ if (c.name) toast(c.name + " left the lobby"); lobbyList(); } }); }); }
 function netJoin(){ const code = ($("olCode").value || "").trim().toUpperCase(); if (code.length !== 5) return netStatus("Enter the five-letter room code", true);
-  if (typeof Peer === "undefined") return netStatus("Online play needs an internet connection", true); if (needWorld("client", code)) return;
-  netLeave(); NET.role = "client"; NET.myName = netName(); NET.loaded = false; netStatus("Connecting to " + code + "…");
+  if (typeof Peer === "undefined") return netStatus("Online play needs an internet connection", true); const rj = NET.rejoin, tr = NET.tries || 0;
+  netLeave(); NET.rejoin = rj; NET.tries = tr; NET.role = "client"; NET.myName = netName(); NET.loaded = false; NET.code = code; netStatus("Connecting to " + code + "…"); lobbyList();
   peerOpts().then(o => netJoinOpen(o, code)); haptic("light"); }
 function netJoinOpen(opts, code){ if (NET.role !== "client") return; const peer = NET.peer = new Peer(undefined, opts); keepPeer(peer);
   peer.on("open", () => { const c = NET.host = peer.connect(PEER_PRE + code, { reliable:true });
     // if the link never opens, say why instead of spinning forever
     clearTimeout(NET.joinT); NET.joinT = setTimeout(() => { if (NET.host === c && !c.open) netStatus("Found the room but couldn't link up. Your networks are blocking a direct connection: try both phones on the same Wi-Fi" + (TURN_KEY ? ", or try again" : ""), true); }, 15000);
     c.on("open", () => { clearTimeout(NET.joinT); c.send({ type:"hello", name:NET.myName, look:MYLOOK.on ? MYLOOK : null }); netStatus("Joined. Waiting for the host to start…"); });
-    c.on("data", m => { if (m.type === "lobby"){ NET.players = m.players; lobbyList(); } else if (m.type === "you"){ NET.pid = m.pid; } else if (m.type === "start"){ netStatus("The match is starting…"); } else if (m.type === "full_room") netStatus("That match has already started", true); else clientMsg(m); });
+    c.on("data", m => { if (m.type === "cfg" || m.type === "reload"){ NET.cfg = m.cfg; if (!onMap(m.cfg)){ netStatus("Loading the host's world…"); return setTimeout(() => bootTo("client", m.cfg), 200); } lobbyList(); }
+      else if (m.type === "lobby"){ const had = (NET.players || []).map(p => p.name); NET.players = m.players; if (m.cfg) NET.cfg = m.cfg; m.players.forEach(p => { if (had.length && !had.includes(p.name)) toast(p.name + " joined the lobby"); }); lobbyList(); } else if (m.type === "you"){ NET.pid = m.pid; } else if (m.type === "start"){ netStatus("The match is starting…"); } else if (m.type === "full_room") netStatus("That match has already started", true); else clientMsg(m); });
     c.on("close", () => { if (NET.role === "client"){ toast("Disconnected from the host"); NET.role = null; if (G && !G.over) openStart(); } }); });
-  peer.on("error", e => netStatus(e.type === "peer-unavailable" ? "No room with that code. Check the code, and keep the host's app open on the lobby" : e.type === "network" || e.type === "server-error" ? "Couldn't reach the online service. Check your internet and try again" : "Online error (" + (e.type || "error") + "). Try again", true)); }
+  peer.on("error", e => { if (e.type === "peer-unavailable" && NET.rejoin && NET.tries++ < 12){ netStatus("Waiting for the host's room to reopen…"); try { peer.destroy(); } catch(_){} return setTimeout(() => { if (NET.role === "client") peerOpts().then(o => netJoinOpen(o, code)); }, 2000); }
+    netStatus(e.type === "peer-unavailable" ? "No room with that code. Check the code, and keep the host's app open on the lobby" : e.type === "network" || e.type === "server-error" ? "Couldn't reach the online service. Check your internet and try again" : "Online error (" + (e.type || "error") + "). Try again", true); }); }
 function netLeave(){ clearInterval(NET.timer); try { if (NET.peer) NET.peer.destroy(); } catch(e){} NET.peer = null; NET.host = null; NET.conns = []; NET.role = null; NET.chg = null; NET.started = false; }
-function netStart(){ if (NET.role !== "host") return; NET.started = true; UI.mode = "fresh"; UI.map = "world"; UI.rivals = 40; NET.all({ type:"start" }); begin();
+function netStart(){ if (NET.role !== "host" || NET.started) return; const c = NET.cfg; NET.started = true;
+  UI.mode = c.map === "planet" ? "planet" : "fresh"; UI.map = "world"; UI.seed = c.seed; UI.planet = MAPID === "planet" ? MAPDATA : null; UI.rivals = c.rivals; UI.diff = c.diff; UI.spawn = "pick"; NET.all({ type:"start" }); begin();
   NET.conns.filter(c => c.open && c.name).forEach((c, i) => { const p = spawnRemote(c.name, i); if (p && c.look) p.look = c.look; c.pid = p ? p.id : null; c.send({ type:"you", pid:c.pid }); });
   initRelKeep(); labels(); NET.chg = []; NET.k = 0; NET.timer = setInterval(hostPump, 200); NET.all({ type:"full", d:saveData() }); }
 // friends added after the rivals: grow the relations table without losing anything
 function initRelKeep(){ if (REL && REL.length === P.length * P.length) return; const old = REL, o = NP; NP = P.length; REL = new Int8Array(NP * NP); if (old) for (let a = 0; a < o; a++) for (let b = 0; b < o; b++) REL[a * NP + b] = old[a * o + b]; }
 function onlinePanel(){ const el = $("onlineOpts"); if (el._built) return lobbyList(); el._built = true;
   el.innerHTML = '<button id="olLeader" class="olLeader"><i class="mico myface"></i><span><b>Your Leader</b><small>Design how you look to other players</small></span></button><input id="olName" class="field" maxlength="24" placeholder="Your name" autocomplete="off">' +
-    '<div class="row2"><button id="olHost" class="primary">Host a game</button><button id="olJoin">Join</button></div>' +
-    '<input id="olCode" class="field" maxlength="5" placeholder="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="olShare" class="hide">Share the room code</button>' +
-    '<p id="olStatus" class="hint" style="margin:0">Fresh Earth on the world map, 40 AI nations. Everyone needs an internet connection.</p><ul id="olPlayers" class="list"></ul><button id="olStart" class="primary big hide">Start the match</button>';
-  $("olName").value = UI.myName || (MYLOOK.on ? (MYLOOK.first + " " + MYLOOK.last).trim() : ""); $("olLeader").onclick = () => { haptic("light"); SFX.play("tap"); UI.leaderBack = "online"; setMode("leader"); setStep(2); }; myFace(); $("olHost").onclick = netHost; $("olJoin").onclick = netJoin; $("olStart").onclick = netStart;
+    '<input id="olCode" class="field" maxlength="5" placeholder="Room code (to join)" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
+    '<div class="row2" id="olPick"><button id="olHost" class="primary">Host a game</button><button id="olJoin">Join</button></div>' +
+    '<p id="olStatus" class="hint" style="margin:0">Host a room and share its code, or enter a friend\'s code and tap Join. Everyone needs an internet connection.</p>' +
+    '<div id="olSetup" class="col hide" style="gap:8px;margin:0"><h3>Match</h3><div class="seg wide" id="olMap"><button data-v="world">Classic Earth</button><button data-v="planet">Random Planet</button></div>' +
+      '<div id="olPlanet" class="prow hide"><span><b id="olPlanetName">Planet</b><small>Everyone plays on the same planet</small></span><button id="olNewPlanet">New planet</button></div>' +
+      '<div class="seg wide" id="olRiv"><button data-v="20">20 AI</button><button data-v="40">40 AI</button><button data-v="60">60 AI</button></div>' +
+      '<div class="seg wide" id="olDiff"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><button data-v="3">Brutal</button></div>' +
+      '<button id="olShare">Share the room code</button></div>' +
+    '<p id="olWhat" class="hint hide" style="margin:0"></p><ul id="olPlayers" class="list"></ul><button id="olStart" class="primary big hide">Start the match</button><button id="olLeave" class="hide">Leave the lobby</button>';
+  $("olName").value = UI.myName || (MYLOOK.on ? (MYLOOK.first + " " + MYLOOK.last).trim() : ""); $("olLeader").onclick = () => { haptic("light"); SFX.play("tap"); UI.leaderBack = "online"; setMode("leader"); setStep(2); }; myFace(); $("olHost").onclick = () => netHost(); $("olJoin").onclick = () => { NET.rejoin = false; NET.tries = 0; netJoin(); }; $("olStart").onclick = netStart;
+  $("olLeave").onclick = () => { netLeave(); netStatus("You left the lobby."); lobbyList(); };
+  segPick("olMap", v => setCfg("map", v)); segPick("olRiv", v => setCfg("rivals", +v)); segPick("olDiff", v => setCfg("diff", +v));
+  $("olNewPlanet").onclick = () => { setCfg("seed", (Math.random() * 2e9) | 0); };
   $("olShare").onclick = async () => { const msg = "Join my World Engine match! Open the app, tap Play, Online, Join, and enter code " + NET.code + "\n" + location.href.split("#")[0];
     try { if (navigator.share) await navigator.share({ text:msg }); else { await navigator.clipboard.writeText(msg); toast("Invite copied"); } } catch(e){} };
   lobbyList(); }
-if (BOOT && BOOT.action === "online") setTimeout(() => { UI.mode = "online"; setMode("online"); setStep(2); $("olName").value = BOOT.name || ""; if (BOOT.role === "host") netHost(); else { $("olCode").value = BOOT.code || ""; netJoin(); } }, 120);
+// after a reload into the match's world: the host reopens the same room and friends rejoin it on their own
+if (BOOT && BOOT.action === "online") setTimeout(() => { UI.mode = "online"; setMode("online"); setStep(2); $("olName").value = BOOT.name || "";
+  if (BOOT.role === "host") netHost(BOOT.code, BOOT.cfg); else { $("olCode").value = BOOT.code || ""; NET.rejoin = true; NET.tries = 0; netJoin(); } }, 120);
 Object.assign(window.WE, { attack, boat, airdrop, build, upgrade, upgradeMany, startResearch, makeRoute, startProject, declareWar, ally, embargo, lend, incite, stealTech, covert, envoy, strike, airStrike, bombRun, nuke, startArm, halt, makePeace, talk, reclaim, setMine, netStart, netHost, netJoin });
 window.WE.NET = NET; window.WE.spawnRemote = spawnRemote; window.WE.hostPump = hostPump;
 </script>
