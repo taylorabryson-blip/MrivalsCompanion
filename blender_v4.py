@@ -1386,6 +1386,27 @@ def intel(L):
     lattice_tower(0.85, 0.75, 0, 1.1, 0.07, C["steel"], 8); lattice_tower(-0.85, 0.8, 0, 0.9, 0.06, C["steel"], 7)
     flag(0.0, 0.25, 0.7, C["navy"], 0.3)
 
+def fbi(L):
+    plot("concrete")
+    if L == 1:   # brick field office behind bollards, black SUVs and a flag
+        box(0.0, 0.2, 0, 1.15, 0.7, 0.42, C["fac_brick"]); box(0.0, 0.2, 0.42, 1.18, 0.73, 0.04, C["dark"])
+        box(0.0, -0.18, 0, 0.35, 0.08, 0.3, C["fac_glass2"]); box(0.0, -0.2, 0.3, 0.45, 0.14, 0.03, C["concrete"])
+        for i in range(7): cyl(-0.6 + i * 0.2, -0.45, 0, 0.03, 0.09, C["concrete"], v=10)
+        for i in range(3): car(-0.55 + i * 0.3, -0.75, 0.0, C["black"])
+        flag(0.75, -0.3, 0, C["navy"], 0.6)
+        lattice_tower(-0.8, 0.75, 0, 0.6, 0.05, C["steel"], 5)
+        return
+    # headquarters: a heavy brutalist block with an inner courtyard and deep-set windows
+    for (x, y, w, d) in [(0, 0.62, 1.6, 0.36), (0, -0.42, 1.6, 0.36), (-0.62, 0.1, 0.36, 0.7), (0.62, 0.1, 0.36, 0.7)]:
+        box(x, y, 0, w, d, 0.78 if y > 0.5 else 0.5, C["fac_cream"])
+    box(0, 0.62, 0.78, 1.64, 0.4, 0.05, C["concrete"]); box(0, -0.42, 0.5, 1.64, 0.4, 0.05, C["concrete"])
+    box(0, 0.1, 0, 0.88, 0.7, 0.03, mat("courtgrass", (0.25, 0.42, 0.22)))
+    for i in range(8): box(-0.7 + i * 0.2, -0.61, 0.06, 0.1, 0.01, 0.38, C["dark"])
+    box(0, -0.62, 0, 0.36, 0.04, 0.22, C["fac_glass2"])
+    flag(-0.3, -0.85, 0, C["navy"], 0.55); flag(0.3, -0.85, 0, C["red"] if "red" in C else C["navy"], 0.55)
+    for i in range(4): car(0.75, -0.95 + i * 0.0, 0.0, C["black"]) if i == 0 else None
+    lattice_tower(0.85, 0.85, 0.78, 0.5, 0.05, C["steel"], 4)
+
 def sea_plot():
     o = box(0, 0, -0.16, 2.3, 2.3, 0.12, C["water"], bv=0.0); bevel(o, 0.08, 4)
 
@@ -1427,7 +1448,7 @@ def windfarm(L):
         cyl(x, y, -0.12, 0.07, 0.12, C["yellow"], v=12); turbine(x, y, 0.0, 0.85 if L == 1 else 0.7, 1.0 if L == 1 else 0.8, i * 0.7)
     if L == 2: box(0.95, -0.95, -0.05, 0.3, 0.3, 0.2, C["darksteel"])
 
-BUILD = {"housing": (housing, 3), "intel": (intel, 2), "rig": (oilrig, 2), "fishfarm": (fishfarm, 2), "windfarm": (windfarm, 2), "city": (city, 3), "factory": (factory, 3), "bank": (bank, 3), "hospital": (hospital, 3), "univ": (univ, 3), "techhub": (techhub, 2), "port": (port, 3),
+BUILD = {"housing": (housing, 3), "intel": (intel, 2), "fbi": (fbi, 2), "rig": (oilrig, 2), "fishfarm": (fishfarm, 2), "windfarm": (windfarm, 2), "city": (city, 3), "factory": (factory, 3), "bank": (bank, 3), "hospital": (hospital, 3), "univ": (univ, 3), "techhub": (techhub, 2), "port": (port, 3),
          "embassy": (embassy, 3), "culture": (culture, 3), "post": (post, 3), "barracks": (barracks, 3), "airbase": (airbase, 3), "silo": (silo, 1), "shield": (shield, 2),
          "farm": (farm, 3), "lumber": (lumber, 3), "mine": (mine, 3), "oilwell": (oilwell, 3), "nuclear": (nuclear, 2),
          "fin": (fin, 2), "silicon": (silicon, 2), "steel": (steel, 2), "petro": (petro, 2), "temple": (temple, 2), "terraces": (terraces, 2), "reserve": (reserve, 2),
