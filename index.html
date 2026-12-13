@@ -629,6 +629,9 @@ body.feedhide #feed{display:none!important}
 .namerow{display:flex;gap:8px;align-items:stretch}.namerow input{flex:1;min-width:0}#leaderChip{flex:none;width:50px;padding:4px}#leaderChip .mico{display:block;width:100%;height:100%;background-size:contain;image-rendering:pixelated;background-repeat:no-repeat;background-position:center}
 .olLeader{display:flex!important;align-items:center;gap:12px;text-align:left;padding:8px 12px}.olLeader .mico{width:44px;height:44px;flex:none;background-size:contain;image-rendering:pixelated;background-repeat:no-repeat}.olLeader b{display:block;font-size:14px}.olLeader small{display:block;color:var(--muted);font-size:11.5px;font-weight:400}
 #olDiff,#olMap,#olRiv{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr}#olDiff button,#olMap button,#olRiv button{min-width:0;padding:0 4px}
+.tico{display:inline-block;background-size:contain;background-repeat:no-repeat;image-rendering:pixelated;flex:none;vertical-align:middle}
+.tnode .tico{display:block;margin:0 auto 4px}
+#sheet .tstep{grid-template-columns:auto 28px 1fr auto!important;column-gap:8px}
 .titleblk{text-align:center}.titleblk .brand{font-size:30px}.titleblk .tag{margin-top:6px;font-size:13px}
 #start .modes{grid-template-columns:1fr 1fr!important;gap:10px!important}
 #start .mode{min-height:0!important;padding:12px!important;gap:3px!important;display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;border-bottom:4px solid #2a3d63}
@@ -761,7 +764,8 @@ body.wide #np small{max-width:320px}
       <div class="seg wide" id="mapPick"><button data-v="world" aria-pressed="true">World</button><button data-v="europe" aria-pressed="false">Europe</button><button data-v="caribbean" aria-pressed="false">Caribbean</button></div>
     </div>
     <div id="planetOpts" class="col hide" style="gap:10px;margin:0" data-step="2">
-      <div class="pcard"><canvas id="planetPrev" width="500" height="243"></canvas><div class="prow"><span><b id="planetName">Forming…</b><small id="planetInfo"></small></span><button id="planetNew">New planet</button></div></div>
+      <div class="pcard"><canvas id="planetPrev" width="500" height="243"></canvas><div class="prow"><span><b id="planetName">Forming…</b><small id="planetInfo"></small></span><button id="planetNew">New planet</button></div>
+        <div class="seg wide" id="planetSize"><button data-v="1" aria-pressed="true">Standard</button><button data-v="1.5" aria-pressed="false">Large</button><button data-v="2" aria-pressed="false">Huge</button></div></div>
     </div>
     <div id="leaderOpts" class="col hide" style="gap:8px;margin:0" data-step="2">
       <div class="lhead"><canvas id="lcv" width="24" height="24"></canvas><div class="col" style="gap:6px;margin:0;flex:1;min-width:0"><input id="lFirst" class="field" maxlength="14" placeholder="First name" autocomplete="off" spellcheck="false"><input id="lLast" class="field" maxlength="16" placeholder="Last name" autocomplete="off" spellcheck="false"><button id="lRand">Surprise me</button></div></div>
@@ -892,19 +896,28 @@ const BOOT = (() => { try { const b = JSON.parse(localStorage.getItem("worldengi
 const PLANET_SYL = ["ka","ra","to","vel","mor","an","is","zu","dor","li","sa","nek","ul","tha","bri","go","ven","ash","kor","mi","el","qua","rin","tor","ost","ny","fa","dun","sol","va","ix","ber","lo","the","gar","ar","om","sha","pel","kri"];
 function planetRng(seed){ let a = seed >>> 0 || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function planetWord(r, n){ let w = ""; n = n || 2 + (r() < 0.4 ? 1 : 0); for (let i = 0; i < n; i++) w += PLANET_SYL[(r() * PLANET_SYL.length) | 0]; return w[0].toUpperCase() + w.slice(1); }
-function genPlanet(seed){ const W = 1000, H = 486, N = W * H, r = planetRng(seed), ox = r() * 9e3, oy = r() * 9e3;
+// size rides along in the seed: Standard, Large (+3e9) or Huge (+6e9), so a saved planet always rebuilds the same
+const planetSize = seed => seed >= 6e9 ? 2 : seed >= 3e9 ? 1.5 : 1;
+function genPlanet(seed0){ const F = planetSize(seed0), seed = seed0 % 3e9, W = Math.round(1000 * F), H = Math.round(486 * F), N = W * H, r = planetRng(seed), ox = r() * 9e3, oy = r() * 9e3;
   const hsh = (x, y, k) => { let h = (x * 374761393 + y * 668265263 + k * 2147483647 + seed * 97) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const vn = (x, y, s, k) => { const fx = (x + ox) / s, fy = (y + oy) / s, ix = Math.floor(fx), iy = Math.floor(fy), ax = fx - ix, ay = fy - iy, sx = ax * ax * (3 - 2 * ax), sy = ay * ay * (3 - 2 * ay);
     const a = hsh(ix, iy, k), b = hsh(ix + 1, iy, k), c = hsh(ix, iy + 1, k), d = hsh(ix + 1, iy + 1, k); return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy; };
   const fbm = (x, y, s, k, o) => { let v = 0, amp = 1, tot = 0; for (let i = 0; i < o; i++){ v += vn(x, y, s, k + i * 31) * amp; tot += amp; amp *= 0.5; s *= 0.5; } return v / tot; };
   // continents: several separate landmasses of very different sizes and shapes, spaced apart by ocean like Earth's,
   // each with a mountain spine along one coast, plus big islands, archipelagos and lone volcanic islands
-  const conts = [], nC = 4 + ((r() * 4) | 0), area = W * H;
-  for (let i = 0; i < nC * 40 && conts.length < nC; i++){ const big = conts.length < 2, rad = big ? 75 + r() * 70 : 30 + r() * 55, cx = 70 + r() * (W - 140), cy = 50 + r() * (H - 100);
+  const conts = [], nC = Math.round((4 + ((r() * 4) | 0)) * F * F * 0.85), area = W * H;
+  for (let i = 0; i < nC * 40 && conts.length < nC; i++){ const big = conts.length < 2 * F, rad = (big ? 75 + r() * 70 : 30 + r() * 55) * (0.8 + F * 0.2), cx = 70 + r() * (W - 140), cy = 50 + r() * (H - 100);
     if (conts.some(c => Math.hypot((c.x - cx) / 1, (c.y - cy) * 1.4) < (c.r + rad) * 0.95)) continue;
     const ang = r() * Math.PI, el = 1 + r() * 1.1; conts.push({ x:cx, y:cy, r:rad, ca:Math.cos(ang), sa:Math.sin(ang), el, spine:r() * 6.283, k:conts.length * 17 + 3 }); }
-  for (let i = 0; i < 4 + r() * 5; i++) conts.push({ x:40 + r() * (W - 80), y:30 + r() * (H - 60), r:9 + r() * 18, ca:1, sa:0, el:1 + r() * 2, spine:r() * 6.283, k:100 + i * 13, isle:1 });
-  const arcs = []; for (let i = 0; i < 5 + r() * 7; i++){ let x = r() * W, y = 30 + r() * (H - 60); const a = r() * 6.28, n2 = 5 + r() * 12; for (let k = 0; k < n2; k++){ arcs.push([x, y, 2 + r() * r() * 11]); x += Math.cos(a + (r() - 0.5) * 0.8) * (7 + r() * 12); y += Math.sin(a + (r() - 0.5) * 0.8) * 11; } }
+  // big islands (a Madagascar, a Borneo, a Britain): elongated, ragged, out in their own seas
+  for (let i = 0; i < (5 + r() * 6) * F * F; i++) conts.push({ x:40 + r() * (W - 80), y:30 + r() * (H - 60), r:(9 + r() * r() * 30) * (0.9 + F * 0.1), ca:Math.cos(i * 1.7), sa:Math.sin(i * 1.7), el:1 + r() * 2.2, spine:r() * 6.283, k:100 + i * 13, isle:1 });
+  const arcs = [];
+  // island chains: offshore arcs that follow a continent's coast (a Japan, a Philippines), then scattered chains in open ocean
+  for (const c of conts.slice(0, nC)){ if (r() > 0.55) continue; let a = r() * 6.283; const d = c.r * (1.25 + r() * 0.25), n2 = 8 + r() * 14;
+    for (let k = 0; k < n2; k++){ arcs.push([c.x + Math.cos(a) * d * c.el, c.y + Math.sin(a) * d * 0.8, 2 + r() * r() * 12]); a += (5 + r() * 7) / d; } }
+  for (let i = 0; i < (6 + r() * 8) * F * F; i++){ let x = r() * W, y = 30 + r() * (H - 60); const a = r() * 6.28, n2 = 4 + r() * 12; for (let k = 0; k < n2; k++){ arcs.push([x, y, 1.5 + r() * r() * 10]); x += Math.cos(a + (r() - 0.5) * 0.9) * (6 + r() * 12); y += Math.sin(a + (r() - 0.5) * 0.9) * 10; } }
+  // atolls: rings of tiny islands around a lagoon
+  for (let i = 0; i < 4 * F * F; i++){ const x = 40 + r() * (W - 80), y = 30 + r() * (H - 60), rr = 4 + r() * 5; for (let a = 0; a < 6.283; a += 0.5 + r() * 0.5) arcs.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr, 1.2 + r() * 1.5]); }
   const low = (f, st) => { const gw = Math.ceil(W / st) + 2, gh = Math.ceil(H / st) + 2, g = new Float32Array(gw * gh); for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) g[j * gw + i] = f(i * st, j * st);
     return (x, y) => { const fx = x / st, fy = y / st, i = fx | 0, j = fy | 0, ax = fx - i, ay = fy - j, k = j * gw + i; return (g[k] * (1 - ax) + g[k + 1] * ax) * (1 - ay) + (g[k + gw] * (1 - ax) + g[k + gw + 1] * ax) * ay; }; };
   const WX = low((x, y) => (fbm(x, y, 90, 11, 3) - 0.5) * 90, 4), WY = low((x, y) => (fbm(x, y, 90, 23, 3) - 0.5) * 70, 4), WET = low((x, y) => fbm(x, y, 110, 150, 4), 4);
@@ -928,7 +941,7 @@ function genPlanet(seed){ const W = 1000, H = 486, N = W * H, r = planetRng(seed
       if (sp > 0.72 && rg > 0.72 || rg > 0.95 && u > 0.55 || u > 0.985) T[t] = 1; else if (sp > 0.55 && rg > 0.55 || rg > 0.88 && u > 0.4 || u > 0.93) T[t] = 2;
       else if (la > 60 + (wet - 0.5) * 14) T[t] = 4; else if (wet < 0.42 && la > 14 && la < 38 || wet < 0.33) T[t] = 3; } }
   // rivers run downhill from the high country to the sea
-  for (let k = 0; k < 260; k++){ let t = (r() * N) | 0; if (!C[t] || T[t] !== 1 && T[t] !== 2) continue;
+  for (let k = 0; k < 260 * F * F; k++){ let t = (r() * N) | 0; if (!C[t] || T[t] !== 1 && T[t] !== 2) continue;
     for (let s = 0; s < 400 && C[t]; s++){ if (s > 2) Rv[t] = 1; let b = -1, bh = h[t] + 0.002; const x = t % W;
       for (const u of [x > 0 ? t - 1 : -1, x < W - 1 ? t + 1 : -1, t - W, t + W]) if (u >= 0 && u < N && h[u] < bh){ bh = h[u]; b = u; }
       if (b < 0){ h[t] += 0.004; continue; } t = b; } }
@@ -937,10 +950,10 @@ function genPlanet(seed){ const W = 1000, H = 486, N = W * H, r = planetRng(seed
   for (let s0 = 0; s0 < N; s0++){ if (!C[s0] || id[s0] >= 0) continue; let hd = 0, tl = 0; q[tl++] = s0; id[s0] = n;
     while (hd < tl){ const t = q[hd++], x = t % W; for (const u of [x > 0 ? t - 1 : -1, x < W - 1 ? t + 1 : -1, t - W, t + W]) if (u >= 0 && u < N && C[u] && id[u] < 0){ id[u] = n; q[tl++] = u; } } sizes.push(tl); n++; }
   const order = sizes.map((z, i) => i).sort((a, b) => sizes[b] - sizes[a]), slot = new Int32Array(n), countries = [], nr = planetRng(seed * 7 + 3);
-  order.forEach((i, k) => { if (k < 40 && sizes[i] >= 25){ slot[i] = countries.length + 1; countries.push([planetWord(nr) + (sizes[i] > 6000 ? "" : sizes[i] > 400 ? " Isle" : " Islets"), "0", 0]); } else slot[i] = 0; });
+  order.forEach((i, k) => { if (k < 40 * F * F && sizes[i] >= 25){ slot[i] = countries.length + 1; countries.push([planetWord(nr) + (sizes[i] > 6000 ? "" : sizes[i] > 400 ? " Isle" : " Islets"), "0", 0]); } else slot[i] = 0; });
   countries.push(["Scattered isles", "0", 0]); const misc = countries.length;
   for (let t = 0; t < N; t++) if (C[t]) C[t] = slot[id[t]] || misc;
-  return { id:"planet", seed, W, H, lon0:-180, lon1:180, lat0:-56, lat1, rle:C, terr:T, river:Rv, countries, name:planetWord(planetRng(seed * 13 + 1), 3) }; }
+  return { id:"planet", seed:seed0, W, H, lon0:-180, lon1:180, lat0:-56, lat1, rle:C, terr:T, river:Rv, countries, name:planetWord(planetRng(seed * 13 + 1), 3) }; }
 if (BOOT && BOOT.map === "planet") MAPS.planet = genPlanet(BOOT.seed || 1);
 const MAPDATA = MAPS[BOOT && MAPS[BOOT.map] ? BOOT.map : "world"], MAPID = MAPDATA.id;
 const W = MAPDATA.W, H = MAPDATA.H, N = W * H, UNCLAIMED = 65535;
@@ -2626,7 +2639,7 @@ function tick(){ if (!G || G.phase !== "play") return; G.tick++;
     if (p.embassyLv && (G.tick + p.id) % 50 === 0) for (const q of P) if (q !== p && q.alive && !hostile(p, q)) relAdd(q.id, p.id, Math.min(3, p.embassyLv)); }
   for (const A of G.attacks.slice()) if (!A.done) stepAttack(A);
   G.attacks = G.attacks.filter(A => !A.done);
-  stepBoats(); stepRoutes(); stepMissiles(); stepLoans(); stepFlights(); polTick(); stepBatteries(); stepShells(); stepAiAllies();
+  stepBoats(); stepRoutes(); stepMissiles(); stepLoans(); stepFlights(); polTick(); stepBatteries(); stepShells(); stepAiAllies(); worldTick();
   for (const p of P) if (p.alive && !p.human && (G.tick + p.id) % D.think === 0) aiThink(p);
   if (G.tick % 50 === 0){ for (let i = 0; i < REL.length; i++) REL[i] += REL[i] > 0 ? -1 : REL[i] < 0 ? 1 : 0; P.forEach(p => { if (p.allies && p.rep && has(p, "diplomacy")) P.forEach(q => { if (q !== p && q.alive && !hostile(p, q) && rnd() < 0.2) relAdd(q.id, p.id, 1); }); }); }
   if (G.tick % 10 === 0) stepAllyHelp(); if (G.tick % 300 === 150) stepJointNuke(); if (G.tick % 600 === 300) stepCoalition(); if (G.tick % 50 === 25) rebuildDmz(); if (G.tick % 20 === 0) stepMusic(); if (G.tick % 50 === 25) stepLeaderAsks();
@@ -2819,6 +2832,14 @@ function genResources(M){
     // grow a little field over matching ground
     let n = 3 + ((hs(x, y, 5) * (r === rid("grain") || r === rid("timber") ? 12 : 6)) | 0), cur = t;
     for (let k = 0; k < n * 4 && n > 0; k++){ if (C[cur] && !R[cur] && (T[cur] === tt || r === rid("fish"))){ R[cur] = r; n--; } const d = [1, -1, W, -W][(hs(cur % W, (cur / W) | 0, 6 + k) * 4) | 0], nx = cur + d; if (nx >= 0 && nx < N && Math.abs((nx % W) - (cur % W)) <= 1 && C[nx]) cur = nx; } }
+  // islands are rich: spice gardens, gold and gem seams, rubber, oil offshore. Reason enough to sail out and hold them
+  { const id = new Int32Array(N).fill(-1), q = new Int32Array(N); let n = 0;
+    for (let s0 = 0; s0 < N; s0++){ if (!C[s0] || id[s0] >= 0) continue; let hd = 0, tl = 0; q[tl++] = s0; id[s0] = n;
+      while (hd < tl){ const t = q[hd++], x = t % W; for (const u of [x > 0 ? t - 1 : -1, x < W - 1 ? t + 1 : -1, t - W, t + W]) if (u >= 0 && u < N && C[u] && id[u] < 0){ id[u] = n; q[tl++] = u; } }
+      if (tl >= 15 && tl <= 4000){ const rich = ["spices","gold","diamonds","rubber","oil","rare","silver","gold","spices"], k = 1 + Math.min(5, (tl / 160) | 0);
+        for (let j = 0; j < k; j++){ let t = q[(hash(s0 + j * 131, j * 17 + 3) * tl) | 0]; const r = RK.indexOf(rich[(hash(s0 * 7 + j, 11) * rich.length) | 0]) + 1; if (r < 1) continue;
+          for (let m = 0, put = 0; m < 30 && put < 6; m++){ if (C[t] && !R[t]){ R[t] = r; put++; } const d = [1, -1, W, -W][(hash(t, m) * 4) | 0], u = t + d; if (u >= 0 && u < N && C[u]) t = u; } } }
+      n++; } }
   // drop lone specks so deposits read as fields
   for (let pass = 0; pass < 2; pass++) for (let t = W; t < N - W; t++){ const r = R[t]; if (!r) continue; let k = 0; for (const d of [-1, 1, -W, W, -W - 1, -W + 1, W - 1, W + 1]) if (R[t + d] === r) k++; if (k < 2) R[t] = 0; }
   // every island holds at least one deposit, so islands are always worth taking
@@ -3475,13 +3496,15 @@ const offerPromptW = (d, text, a, b, y, n) => offerPrompt(text, a, b, y, n, d);
 const SPEAKERS = { natives:["Elder", "of the native nations", { hat:"headband", paint:true, hair:"long" }], strike:["Union leader", "Factory workers' union", { hat:"cap" }], press:["Editor", "The national press", { glasses:true }],
   refugees:["Spokesperson", "Refugees at the border", { hat:"" }], generals:["Spymaster", "Your intelligence service", { glasses:true }], harvest:["Minister", "Agriculture", { hat:"" }],
   spyring:["Commissioner", "National police", { hat:"cap" }], plague:["Chief physician", "Ministry of Health", { glasses:true }] };
-function speaker(h, id){ const S = SPEAKERS[id]; if (!S) return null; const rg = regionOf(h), pool = LNAMES[rg] || LNAMES.europe, k = ((G.tick * 7 + id.length * 131) >>> 0);
+function speaker(h, id){ const S = SPEAKERS[id]; if (!S) return null; const rg = regionOf(h), pool = LNAMES[rg] || LNAMES.europe; let k = ((G.tick * 7 + id.length * 131) >>> 0);
   const first = pool[0][k % pool[0].length], last = pool[1][(k >>> 3) % pool[1].length], fem = (k % pool[0].length) % 2 === 1;
   const fake = { id:900 + (k % 97), gen:0, lookN:k % 13, col:h.col, capital:h.capital, name:"", region:rg, tiles:1, n:{}, leader:{ first, last, fem, dip:5, trait:"pragmatic" } };
   const L = leaderLookGen(fake); fake.look = { ...L, ...S[2], fem, crown:false }; if (fem){ fake.look.beard = fake.look.stache = false; }
   if (id === "natives"){ fake.look.suit = "#7a4a2a"; fake.look.tie = "#c0392b"; fake.look.blouse = "#7a4a2a"; }
   if (id === "generals" || id === "spyring") fake.look.suit = "#2e3b2a";
-  return { p:fake, name:S[0] + " " + first + " " + last, role:S[1], mood:id === "natives" || id === "strike" ? -30 : 0 }; }
+  // native elders get names of their own people, not the empire's
+  if (id === "natives") return { p:fake, name:"Elder " + planetWord(() => ((k = (k * 1103515245 + 12345) >>> 0) / 4294967296), 2) + " of the " + ["River", "Hill", "Lake", "Pine", "Stone", "Coast", "Cedar", "Plains"][k % 8] + " Clans", role:S[1], mood:-30 };
+  return { p:fake, name:S[0] + " " + first + " " + last, role:S[1], mood:id === "strike" ? -30 : 0 }; }
 /* ============================== Politics ==============================
    Spy networks and covert operations, taxes, and (in Realism) stability,
    administration and relationship-driven diplomacy. */
@@ -3514,6 +3537,8 @@ const stabMul = p => REAL() ? 0.55 + (p.stab ?? 65) * 0.0065 : 1;
 const stabWord = s => s >= 80 ? "United" : s >= 60 ? "Stable" : s >= 40 ? "Uneasy" : s >= 25 ? "Unrest" : "Crisis";
 function polMul(p, k){ const T = taxOf(p); let m = k === "gold" ? T.gold : k === "grow" ? T.grow * growWays(p).reduce((a, w) => a * (1 + w.v), 1) : k === "army" ? T.army : 1;
   if (REAL()){ m *= stabMul(p); if (k === "gold") m /= 1 + Math.min(0.7, overload(p) * 0.35); }
+  if (k === "gold"){ m *= 1 + islandB(p) + (p.natTrade > G.tick && (p.nat ? p.nat.rel : 50) >= 35 ? 0.08 : 0); if (p.natEmbargo > G.tick) m *= 0.8; }
+  if (k === "grow" && p.natSlow > G.tick) m *= 0.9;
   // empires stretch thin: past a tenth of the world, every extra share costs gold, growth and recruits
   if (!G.camp){ const sh = p.tiles / LAND; if (sh > 0.1 && (k === "gold" || k === "grow" || k === "army")) m /= 1 + (sh - 0.1) * (k === "army" ? 2.5 : 1.8); }
   if (k === "gold" && (p.saboUntil || 0) > G.tick) m *= 0.65; if (k === "grow" && (p.qUntil || 0) > G.tick) m *= 0.5; return m; }
@@ -3628,18 +3653,18 @@ function growWays(p){ if (p._gwAt === G.tick) return p._gw; const W_ = [];
 // ---- decisions: your people and the world ask you to choose ----
 const EVENTS = [
   { id:"natives", say:"Your settlers are taking our hunting grounds. Pay what you owe us, or our people will not forget.", text:p => "Native nations in your land say settlers are taking their hunting grounds and demand payment.", no:"Refuse", yes:"Pay", cost:p => Math.round(p.gold * 0.12 / 1000) * 1000,
-    y:p => { p.stabHit = Math.max(0, (p.stabHit || 0) - 8); p.vuln = null; }, n:p => { p.stabHit = (p.stabHit || 0) + 10; p.vuln = { v:0.15, until:G.tick + 2400 }; },
+    y:p => { p.stabHit = Math.max(0, (p.stabHit || 0) - 8); p.vuln = null; nat(p).rel = Math.min(100, nat(p).rel + 10); }, n:p => { p.stabHit = (p.stabHit || 0) + 10; p.vuln = { v:0.15, until:G.tick + 2400 }; nat(p).rel = Math.max(0, nat(p).rel - 15); if (rnd() < 0.4) plot(p, "raid", 2000 + ((rnd() * 1500) | 0)); },
     after:["Paid. The nations are at peace with you, and nobody will help foreign agents among them.", "Refused. Resentment spreads: foreign spies find friends there for the next few minutes."] },
   { id:"strike", say:"We run your factories. Pay us fairly or the machines stay quiet.", text:p => "Factory workers are on strike for higher pay.", no:"Hold firm", yes:"Raise wages", cost:p => Math.round(p.gold * 0.08 / 1000) * 1000,
-    y:p => { p.stabHit = Math.max(0, (p.stabHit || 0) - 5); }, n:p => { p.saboUntil = G.tick + 600; p.stabHit = (p.stabHit || 0) + 6; }, after:["Wages raised. Production goes on.", "The strike drags on: gold income falls 35% for a minute."] },
+    y:p => { p.stabHit = Math.max(0, (p.stabHit || 0) - 5); }, n:p => { p.saboUntil = G.tick + 600; p.stabHit = (p.stabHit || 0) + 6; if (rnd() < 0.3) plot(p, "uprising", 2400 + ((rnd() * 1800) | 0)); }, after:["Wages raised. Production goes on.", "The strike drags on: gold income falls 35% for a minute, and the strikers are organising."] },
   { id:"press", say:"We have the documents. Your ministers have been taking bribes. We print tomorrow.", text:p => "Journalists have uncovered corruption in your government.", no:"Suppress it", yes:"Clean house", cost:p => Math.round(p.gold * 0.05 / 1000) * 1000,
     y:p => { p.ci = (p.ci || 0); p.vuln = null; p.stabHit = (p.stabHit || 0) + 4; p.cleanUntil = G.tick + 3000; }, n:p => { p.vuln = { v:0.2, until:G.tick + 3000 }; p.stabHit = Math.max(0, (p.stabHit || 0) - 3); },
     after:["Officials resigned. A short dip in confidence, but your agencies are clean and hard to buy.", "Quiet for now. Bribed officials make you easy pickings for foreign spies for five minutes."] },
   { id:"refugees", say:"We lost everything to the war. Please, let us in. We will work.", text:p => "Refugees fleeing war are arriving at your border.", no:"Turn them away", yes:"Welcome them", cost:() => 0,
     y:p => { p.workers += maxPop(p) * 0.06; p.stabHit = (p.stabHit || 0) + 3; }, n:p => { p.rep.aggr += 0.3; }, after:["They settle and get to work: your workforce grows.", "They move on. Other nations take note."] },
   { id:"generals", say:"Quietly: some of your generals meet at night. I believe they're planning something.", text:p => "Rumors say your generals are plotting.", no:"Ignore it", yes:"Purge the officers", cost:() => 0,
-    y:p => { p.troops *= 0.9; p.stabHit = Math.max(0, (p.stabHit || 0) - 10); }, n:p => { if (rnd() < 0.35){ p.troops *= 0.8; p.stabHit = (p.stabHit || 0) + 18; noteTo(p, "A failed coup: part of the army deserted", "war"); } },
-    after:["The plotters are gone, along with a tenth of the army.", "You let it go."] },
+    y:p => { p.troops *= 0.9; p.stabHit = Math.max(0, (p.stabHit || 0) - 10); }, n:p => { if (rnd() < 0.65) plot(p, "coup", 1800 + ((rnd() * 1800) | 0)); },
+    after:["The plotters are gone, along with a tenth of the army.", "You let it go. The officers keep meeting."] },
   { id:"harvest", say:"A record harvest! The barns are bursting. The people are asking for a festival.", text:p => "A record harvest! The people want a festival.", no:"Sell the surplus", yes:"Throw a festival", cost:p => Math.round(p.gold * 0.04 / 1000) * 1000,
     y:p => { p.stabHit = Math.max(0, (p.stabHit || 0) - 12); p.workers += maxPop(p) * 0.03; }, n:p => { p.gold += Math.max(50e3, goldRate(p) * 300); }, after:["The country celebrates: happier and growing.", "The surplus sold well."] },
   { id:"spyring", say:"We've caught a foreign spy ring red-handed. What shall we do with them?", text:p => "Your police have caught a foreign spy ring.", no:"Expel them", yes:"Turn them into double agents", cost:() => 0,
@@ -3729,6 +3754,122 @@ function stepAiAllies(){ if (G.tick % 40 || G.camp) return;
   for (const A of G.attacks){ if (A.done || A.aiHelp || A.troops < 15e3) continue; const d = P[A.d], a = P[A.a]; if (!d || !a || d.human || !d.alive) continue; A.aiHelp = true;
     for (const i of d.allies){ const q = P[i]; if (!q.alive || q.human || q === a || hostile(q, a) || allied(q, a) || q.troops < a.troops * 0.3) continue;
       if (rnd() < 0.18 + leaderOf(q).dip * 0.025){ declareWar(q, a); if (a.human) note(q.name + " joins " + d.name + " in its war against you", "war"); } } } }
+/* ============================ A living world ============================
+   Plots and their consequences, the native nations, island holdings, world events
+   (prodigies, great scientists, nations in need) and natural disasters. */
+
+// ---------- plots: choices come back to bite you, and good intelligence sees them coming ----------
+// a plot ripens over time; diplomacy, intelligence agencies and counter-intelligence can expose it early
+const PLOT = { coup:["a coup", "Officers in the capital"], uprising:["an uprising", "Agitators in the provinces"], raid:["a native war party", "Native warriors on your frontier"] };
+function plot(p, kind, delay){ if (!p.human || G.camp) return; (G.plots = G.plots || []).push({ p:p.id, kind, at:G.tick + delay, warned:false }); }
+const insight = p => (leaderOf(p).dip || 5) / 10 * 0.5 + Math.min(0.4, (p.n.intel || 0) * 0.12) + (has(p, "espionage") ? 0.15 : 0);
+function stepPlots(){ const L = G.plots; if (!L || !L.length) return;
+  for (let i = L.length - 1; i >= 0; i--){ const o = L[i], p = P[o.p]; if (!p || !p.alive){ L.splice(i, 1); continue; }
+    // the warning: about halfway there, if you can see it
+    if (!o.warned && G.tick > o.at - 900){ o.warned = true; if (rnd() < insight(p) && G.prompt == null){ const P_ = PLOT[o.kind], cost = Math.round(Math.max(20e3, p.gold * 0.06) / 1000) * 1000, who = speaker(p, o.kind === "raid" ? "natives" : "generals");
+        offerPrompt("“" + P_[1] + " are planning " + P_[0] + ". We have names and places. Say the word and we move tonight.” <b>" + fmt(cost) + " gold</b>", "Let it play out", "Stop it now",
+          () => { if (p.gold < cost) return toast("Not enough gold"); p.gold -= cost; L.splice(L.indexOf(o), 1); p.stabHit = Math.max(0, (p.stabHit || 0) - 4); note("The plot was broken up before it started", "good"); SFX.play("spy"); }, () => note("You let it be. Brace yourself."), who); continue; } }
+    if (G.tick < o.at) continue; L.splice(i, 1);
+    if (o.kind === "coup"){ p.troops *= 0.75; p.stabHit = (p.stabHit || 0) + 20; revolt(p, false); noteTo(p, "Coup! Part of the army has turned on you and seized land", "war"); }
+    else if (o.kind === "uprising"){ revolt(p, false); p.stabHit = (p.stabHit || 0) + 8; }
+    else nativeWar(p); SFX.play("alert"); haptic("heavy"); } }
+// low stability breeds plots on its own
+function stirUnrest(p){ if (!p.human || G.camp || (p.stab ?? 65) > 38 || (G.plots || []).some(o => o.p === p.id)) return; if (rnd() < 0.03) plot(p, (p.stab ?? 65) < 22 && rnd() < 0.4 ? "coup" : "uprising", 1500 + ((rnd() * 1500) | 0)); }
+
+// ---------- the native nations: they notice how fast you grow, and they remember how you treat them ----------
+const nat = p => p.nat || (p.nat = { rel:55, asks:0, next:G.tick + 1800, council:G.tick + 6000, tiles:p.tiles });
+const natOn = () => !G.camp && G.mode !== "world" ? true : G.mode === "world" ? "light" : false;
+const NATASK = [
+  { q:"Your settlers cross into our hunting grounds. Will you hold them back for a season?", no:"We need the land", yes:"Hold them back", y:p => { p.natSlow = G.tick + 1800; return 12; }, n:() => -14, after:["Your expansion slows for three minutes. The elders are pleased.", "Your settlers press on. The elders are angry."] },
+  { q:"Winter was hard. Our children are hungry. Will you share your stores?", cost:p => Math.round(Math.max(8e3, p.gold * 0.05) / 1000) * 1000, no:"We can't spare it", yes:"Send food", y:() => 14, n:() => -10, after:["Wagons of food reach their camps.", "They go hungry, and they remember."] },
+  { q:"Your traders want our furs and herbs. We want your tools. Shall we trade?", no:"Not interested", yes:"Open trade", y:p => { p.natTrade = G.tick + 6000; return 8; }, n:() => -4, after:["Trade opens: +8% gold while relations hold.", "No trade, for now."] },
+  { q:"Another nation's soldiers raid our villages. Will you warn them off?", no:"Not our fight", yes:"Warn them", y:p => { const q = P.filter(q => q.alive && q !== p && !q.human).sort((a, b) => Math.hypot(a.lx - p.lx, a.ly - p.ly) - Math.hypot(b.lx - p.lx, b.ly - p.ly))[0]; if (q) relAdd(q.id, p.id, -12); return 16; }, n:() => -8, after:["You stand up for them. Your neighbour is annoyed; the elders are grateful.", "You look away."] },
+  { q:"You built near the old sacred grove. Will you honour it with a gift?", cost:p => Math.round(Math.max(5e3, p.gold * 0.03) / 1000) * 1000, no:"It's just trees", yes:"Honour it", y:() => 10, n:() => -16, after:["A ceremony is held together. Trust grows.", "The grove is cleared. Word spreads fast."] },
+  { q:"Our young people want to learn your ways. Will you open your schools to them?", no:"No room", yes:"Welcome them", y:p => { addSci(p, sciRate(p) * 120); return 10; }, n:() => -5, after:["New students arrive: a burst of research.", "They are turned away."] },
+  { q:"Why do your people cut down the old forests?", no:"We need the timber", yes:"We'll replant", cost:p => Math.round(Math.max(3e3, p.gold * 0.02) / 1000) * 1000, y:() => 7, n:p => { p.gold += 15e3; return -6; }, after:["Saplings go into the ground. The elders nod.", "The timber sells well. The elders frown."] } ];
+function stepNatives(p){ const mode = natOn(); if (!mode || !p.human || !p.alive || G.over) return; const N_ = nat(p);
+  // the faster you swallow land and fill it with people, the more often they come to talk
+  if (G.tick >= N_.next && G.prompt == null){ const grew = Math.max(0, p.tiles - N_.tiles); N_.tiles = p.tiles;
+    N_.next = G.tick + Math.max(1200, (mode === "light" ? 5400 : 3600) - grew * 6 - Math.sqrt(p.workers) * 0.8);
+    const A = NATASK[(rnd() * NATASK.length) | 0], c = A.cost ? A.cost(p) : 0, who = speaker(p, "natives"); N_.asks++;
+    who.role = "Native nations · relations " + Math.round(N_.rel) + "/100";
+    offerPrompt("“" + esc(A.q) + "”" + (c ? " <b>" + fmt(c) + " gold</b>" : ""), A.no, A.yes,
+      () => { if (p.gold < c){ toast("Not enough gold: you had to refuse"); N_.rel = Math.max(0, N_.rel + A.n(p)); return note(A.after[1]); } p.gold -= c; N_.rel = Math.min(100, N_.rel + A.y(p)); note(A.after[0], "good"); },
+      () => { N_.rel = Math.max(0, N_.rel + A.n(p)); note(A.after[1]); }, who); return; }
+  // every so often their council weighs the whole relationship
+  if (G.tick >= N_.council && N_.asks >= 2 && G.prompt == null){ N_.council = G.tick + 6000 + ((rnd() * 2400) | 0); const r = N_.rel, who = speaker(p, "natives"); who.role = "Native council · relations " + Math.round(r) + "/100";
+    if (r >= 65){ const g = Math.round(Math.max(30e3, goldRate(p) * 200) / 1000) * 1000; p.gold += g; p.troops += 4000; who.mood = 40;
+      offerPrompt("“The council has spoken. You have been a good neighbour. Take these gifts, and our scouts will ride with your army.” <b>+" + fmt(g) + " gold, +4K troops</b>", "", "Thank them", () => {}, () => {}, who); SFX.play("cash"); }
+    else if (r >= 35) offerPrompt("“The council is watching you. Some of our young warriors want war. Do better.”", "", "Understood", () => {}, () => {}, who);
+    else { who.mood = -60; if (rnd() < 0.5){ offerPrompt("“You have taken too much and given nothing back. The council has chosen war.”", "", "Prepare", () => {}, () => {}, who); setTimeout(() => nativeWar(p), 400); }
+      else { p.natEmbargo = G.tick + 3000; offerPrompt("“We will not trade with you, guide you, or feed you. Not until you change.” Native trade cut: −20% gold for five minutes.", "", "Understood", () => {}, () => {}, who); } } } }
+function nativeWar(p){ revolt(p, false); const r = P[P.length - 1]; if (r && r !== p){ r.name = (["First Nations of ", "Free Tribes of ", "Confederacy of "][(rnd() * 3) | 0]) + p.name.replace(/^.* of /, ""); r.troops *= 1.4; labels(); }
+  nat(p).rel = 40; noteTo(p, "The native nations have gone to war with you", "war"); }
+
+// ---------- islands: rich, and worth owning outright ----------
+// each island you hold completely runs a trading post: +4% gold apiece, up to +40%
+function islandB(p){ if (!G.islT || G.tick - G.islT >= 600){ G.islT = G.tick; const cnt = new Map();   // one pass over the map for every nation at once
+    for (let t = 0; t < N; t++){ const o = owner[t]; if (!o) continue; const c = comp[t], z = compSize[c]; if (z < 12 || z > 6000) continue; const k = o * 1e6 + c; cnt.set(k, (cnt.get(k) || 0) + 1); }
+    const n = new Map(); cnt.forEach((v, k) => { const c = k % 1e6, o = (k / 1e6) | 0; if (v >= compSize[c] * 0.85) n.set(o, (n.get(o) || 0) + 1); });
+    P.forEach(q => { const v = n.get(q.id + 1) || 0; if (q.human && v > (q.islN || 0)) noteTo(q, "Island trading post: you hold " + v + " island" + (v === 1 ? "" : "s") + " outright (+" + Math.min(40, v * 4) + "% gold)", "gold"); q.islN = v; }); }
+  return Math.min(0.4, (p.islN || 0) * 0.04); }
+
+// ---------- world events: chances every nation competes for ----------
+const NEED_NAMES = ["Valdoria", "the Kesh Isles", "Marrowmere", "Tal Sorra", "Ostrevia", "the Amberlands", "Qirat", "Nova Halden"];
+function eduScore(p){ return (p.n.univ || 0) * 3 + (p.n.techhub || 0) * 2 + [...p.tech].filter(k => TK[k] && TK[k].branch === "Science").length * 2 + Math.sqrt(p.workers) * 0.02; }
+function stepWorldEvents(){ const h = me(); if (!h || !h.alive || G.camp || G.over || G.prompt != null || NET.role === "client") return;
+  if (!G.wNext) G.wNext = G.tick + 4200; if (G.tick < G.wNext) return; G.wNext = G.tick + 5400 + ((rnd() * 3000) | 0);
+  const al = P.filter(p => p.alive && p.tiles), place = rnd() < 0.5 ? (al[(rnd() * al.length) | 0] || h).name : NEED_NAMES[(rnd() * NEED_NAMES.length) | 0];
+  const rank = (f) => al.slice().sort((a, b) => f(b) - f(a)).indexOf(h) + 1, er = rank(eduScore), wr = rank(p => goldRate(p) + p.gold * 0.001);
+  const k = (rnd() * 3) | 0;
+  if (k < 2){ // a prodigy, or a great scientist, chooses where to study
+    const prod = k === 0, iq = 130 + ((rnd() * 30) | 0), cost = Math.round(Math.max(40e3, h.gold * 0.1) / 1000) * 1000, odds = Math.max(0.1, Math.min(0.92, 1.05 - er * 0.09 - wr * 0.04));
+    const who = { p:{ id:950 + (G.tick % 40), gen:0, lookN:G.tick % 11, col:[120, 160, 220], capital:h.capital, name:"", tiles:1, n:{}, leader:{ first:"", last:"", fem:rnd() < 0.5, dip:5, trait:"pragmatic" } }, name:prod ? "A young prodigy" : "Dr. " + ["Anaya", "Okoro", "Lindqvist", "Haddad", "Sato", "Moreau"][(rnd() * 6) | 0], role:prod ? "IQ " + iq + ", currently in " + place : "One of the world's leading scientists" };
+    offerPrompt((prod ? "Rumours of a child with an IQ of " + iq + ", living in " + esc(place) + ". Every nation wants them." : "A world-leading scientist is choosing a new home, and listening to offers.") + " Your schools rank #" + er + " and your wealth #" + wr + ". Chance they choose you: <b>" + Math.round(odds * 100) + "%</b>. Scholarship: <b>" + fmt(cost) + " gold</b>",
+      "Pass", "Make an offer", () => { if (h.gold < cost) return toast("Not enough gold"); h.gold -= cost;
+        if (rnd() < odds){ h.sciB = (h.sciB || 0) + (prod ? 0.6 : 0.9); addSci(h, sciRate(h) * 200); milestone((prod ? "The prodigy" : who.name) + " chose to study in " + h.name + ": research permanently faster"); SFX.play("win"); }
+        else { const q = al.filter(q => q !== h).sort((a, b) => eduScore(b) - eduScore(a))[0]; if (q) q.sciB = (q.sciB || 0) + 0.6; h.gold += Math.round(cost * 0.5); note("They chose " + (q ? q.name : "another nation") + ". Half your offer was returned.", "bad"); } },
+      () => { const q = al.filter(q => q !== h).sort((a, b) => eduScore(b) - eduScore(a))[0]; if (q){ q.sciB = (q.sciB || 0) + 0.6; note((prod ? "The prodigy" : who.name) + " moved to " + q.name); } }, who); return; }
+  // a nation in need after a disaster
+  const q = G.lastHit && P[G.lastHit] && P[G.lastHit].alive && P[G.lastHit] !== h ? P[G.lastHit] : al.filter(x => x !== h)[(rnd() * (al.length - 1)) | 0]; if (!q || hostile(h, q)) return;
+  const cost = Math.round(Math.max(25e3, h.gold * 0.08) / 1000) * 1000;
+  offerPrompt(esc(q.name) + " is reeling from a disaster: cities flattened, families homeless. The world is watching who helps. Aid package: <b>" + fmt(cost) + " gold</b>", "Stay out of it", "Send aid",
+    () => { if (h.gold < cost) return toast("Not enough gold"); h.gold -= cost; relAdd(q.id, h.id, 35); P.forEach(o => { if (o !== h && o.alive) relAdd(o.id, h.id, 4); }); h.stabHit = Math.max(0, (h.stabHit || 0) - 5); h.rep.dip = (h.rep.dip || 0) + 1; milestone("Sent aid to " + q.name + ": they and the world won't forget it"); SFX.play("ally"); },
+    () => note("You stayed out of it."), { p:q, name:leaderName(q), role:q.name, mood:20 }); }
+
+// ---------- natural disasters ----------
+const DIS = { tsunami:{ name:"Tsunami", r:16 }, quake:{ name:"Earthquake", r:12 }, hurricane:{ name:"Hurricane", r:14 }, volcano:{ name:"Volcanic eruption", r:7 } };
+function stepDisasters(){ if (G.camp || NET.role === "client" || G.phase !== "play") return; if (!G.dNext) G.dNext = G.tick + 3000 + ((rnd() * 2000) | 0); if (G.tick < G.dNext) return;
+  G.dNext = G.tick + 2600 + ((rnd() * 3400) | 0); const kinds = ["tsunami", "quake", "hurricane", "volcano"], k = kinds[(rnd() * 4) | 0];
+  // somewhere people live: mostly near someone, sometimes right on top of you
+  let t = -1; const h = me(), near = h && rnd() < 0.3 ? h : P.filter(p => p.alive && p.tiles > 20)[(rnd() * P.filter(p => p.alive && p.tiles > 20).length) | 0];
+  for (let i = 0; i < 400 && t < 0; i++){ const c = near ? [...near.border][(rnd() * near.border.size) | 0] : (rnd() * N) | 0; if (c == null) break;
+    const ok = k === "tsunami" || k === "hurricane" ? land[c] && coast[c] : k === "volcano" ? land[c] && (TERR[c] === 1 || rnd() < 0.05) : land[c]; if (ok) t = c; }
+  if (t < 0) return; disaster(k, t); }
+function disaster(k, t){ const D = DIS[k], x0 = t % W, y0 = (t / W) | 0, R = D.r, hit = new Map(); let ruined = 0;
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++){ const d = Math.hypot(dx, dy); if (d > R) continue; const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= W || y >= H) continue; const u = y * W + x;
+    if (k === "tsunami" && !(land[u] && dCoast[u] <= 3)) continue; if (k === "hurricane" && !(land[u] && dCoast[u] <= 6)) continue; const o = owner[u]; if (o) hit.set(o - 1, (hit.get(o - 1) || 0) + (1 - d / R));
+    const b = G.bmap.get(u); if (b && rnd() < (1 - d / R) * (k === "quake" ? 0.6 : k === "volcano" ? 0.9 : 0.5)){ if (b.lvl > 1 && k !== "volcano"){ b.lvl--; } else { G.buildings.splice(G.buildings.indexOf(b), 1); G.bmap.delete(u); } ruined++; if (P[b.o]) P[b.o].bdirty = true; } }
+  // armies caught in it are thrown about: attack columns and boats lose men
+  G.attacks.forEach(A => { if (A.done) return; const p = P[A.a]; if (p && hit.has(A.d) && hit.has(A.a)) A.troops *= 0.8; });
+  G.boats.forEach(b => { if (b.done || !b.path) return; const i = Math.min(b.path.length - 1, b.i | 0), c = b.path[i]; if (Math.hypot(c % W - x0, ((c / W) | 0) - y0) < R * 1.3){ b.troops *= 0.5; if (rnd() < 0.3) b.done = true; } });
+  let worst = -1, wv = 0; hit.forEach((v, i) => { const p = P[i]; if (!p) return; const f = Math.min(0.35, v / Math.max(30, p.tiles) * (k === "volcano" ? 3 : 2)); p.troops *= 1 - f * 0.6; p.workers *= 1 - f; p.stabHit = (p.stabHit || 0) + 6; if (v > wv){ wv = v; worst = i; } if (p.recalc) p.recalc = true; });
+  G.lastHit = worst >= 0 ? worst : G.lastHit; (G.dis = G.dis || []).push({ k, x:x0 + 0.5, y:y0 + 0.5, r:R, t0:G.tick });
+  if (k === "volcano"){ G.blasts.push({ x:x0 + 0.5, y:y0 + 0.5, r:3, t0:G.tick }); for (let i = 0; i < 6; i++) G.blasts.push({ x:x0 + 0.5 + (rnd() - 0.5) * 6, y:y0 + 0.5 + (rnd() - 0.5) * 6, r:1.2, t0:G.tick + i * 6, air:true }); }
+  const h = me(), mine = h && hit.has(h.id), where = worst >= 0 ? P[worst].name : "open country";
+  if (mine){ noteTo(h, D.name + " strikes " + h.name + ": " + ruined + " building" + (ruined === 1 ? "" : "s") + " ruined, people and soldiers lost", "war"); SFX.play(k === "quake" ? "crumble" : "blast"); haptic("heavy"); UI.shake = G.tick; }
+  else note(D.name + " hits " + where, "gold"); }
+function drawDisasters(X, Y, s){ const L = G.dis; if (!L || !L.length) return; const ft = G.tick + (typeof acc === "number" ? acc : 0);
+  for (let i = L.length - 1; i >= 0; i--){ const d = L[i], k = (ft - d.t0) / 90; if (k > 1){ L.splice(i, 1); continue; } const x = X(d.x), y = Y(d.y), R = d.r * s, px = Math.max(2, Math.round(s * 0.6));
+    ctx.save(); ctx.imageSmoothingEnabled = false;
+    if (d.k === "tsunami" || d.k === "hurricane"){ // rings of white water rolling outward, pixel by pixel
+      for (let w = 0; w < 3; w++){ const rr = R * Math.min(1, k * 1.3 + w * 0.12); ctx.fillStyle = d.k === "tsunami" ? "rgba(225,245,255," + (0.75 * (1 - k)) + ")" : "rgba(210,220,230," + (0.6 * (1 - k)) + ")";
+        for (let a = 0; a < 6.283; a += 0.09){ const aa = d.k === "hurricane" ? a + k * 9 + w : a; const r2 = d.k === "hurricane" ? rr * (0.3 + 0.7 * ((a / 6.283 + w / 3) % 1)) : rr; ctx.fillRect(Math.round(x + Math.cos(aa) * r2), Math.round(y + Math.sin(aa) * r2 * 0.9), px, px); } } }
+    else if (d.k === "quake"){ ctx.fillStyle = "rgba(60,40,25," + (0.8 * (1 - k)) + ")"; const rr = R * Math.min(1, k * 2); for (let j = 0; j < 9; j++){ let cx = x, cy = y; const a = j * 0.7 + d.t0; for (let st = 0; st < rr; st += px){ cx += Math.cos(a + Math.sin(st * 0.3) * 0.6) * px; cy += Math.sin(a + Math.sin(st * 0.3) * 0.6) * px; ctx.fillRect(Math.round(cx), Math.round(cy), px, px); } } }
+    else { ctx.fillStyle = "rgba(255,90,20," + (0.5 * (1 - k)) + ")"; for (let j = 0; j < 40; j++){ const a = j * 2.4, rr = R * k * ((j * 37) % 10) / 10; ctx.fillRect(Math.round(x + Math.cos(a) * rr), Math.round(y + Math.sin(a) * rr), px, px); } }
+    ctx.restore(); } }
+
+function worldTick(){ if (G.tick % 10) return; const h = me(); stepPlots(); if (h){ stirUnrest(h); stepNatives(h); } stepWorldEvents(); stepDisasters(); }
 /* ------------------------------ Music ------------------------------
    Procedural soundtracks, synthesized live (no files, works offline). Each campaign and map has its own:
    Saint-Domingue Vodou drumming in 12/8 with the ogan bell, Jamaican Akan drums and the abeng horn,
@@ -4231,7 +4372,8 @@ function drawResLayer(X, Y, s){ const hr = UI.heat || 0, lite = SET.layer === "l
     if (taken.some(([a, b]) => Math.abs(a - x) < fs * 1.3 && Math.abs(b - y) < fs * 1.3)) continue; taken.push([x, y]);
     ctx.beginPath(); ctx.arc(x, y, fs * 0.78, 0, 7); ctx.fillStyle = "rgba(6,14,22,.72)"; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "rgb(" + RDEF[RK[c.r - 1]].col.join(",") + ")"; ctx.stroke();
     if (RESIMG.complete){ const ri = RES_ICONS.indexOf(RK[c.r - 1]), w = fs * 1.25; if (ri >= 0) ctx.drawImage(RESIMG, ri * 64, 0, 64, 64, x - w / 2, y - w / 2, w, w); } if (++k > (lite ? 90 : 140)) break; } ctx.globalAlpha = 1; }
-function draw(){ const d = DPR; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.fillStyle = "#08121b"; ctx.fillRect(0, 0, VW, VH);
+function draw(){ const d = DPR, sk = G && UI.shake && G.tick - UI.shake < 24 ? (24 - (G.tick - UI.shake)) * 0.35 : 0;   // the ground shakes in an earthquake
+  ctx.setTransform(d, 0, 0, d, sk ? (Math.random() - 0.5) * sk * d : 0, sk ? (Math.random() - 0.5) * sk * d : 0); ctx.fillStyle = "#08121b"; ctx.fillRect(0, 0, VW, VH);
   if (!G) return; flush();
   let ox = 0, oy = 0; if (shake > 0.4){ ox = (Math.random() * 2 - 1) * shake; oy = (Math.random() * 2 - 1) * shake; shake *= 0.9; } else shake = 0;
   cam.x += ox; cam.y += oy; drawWorld(); cam.x -= ox; cam.y -= oy; }
@@ -4294,7 +4436,7 @@ function drawWorld(){ const s = cam.s;
   if (s >= 1.6) for (const A of G.attacks){ if (A.done || A.lt == null) continue; const a = P[A.a], u = hasArm(a, "armor") ? "tank" : hasArm(a, "motor") ? "truck" : null; if (!u) continue;
     const x = X(A.lt % W + 0.5), y = Y(((A.lt / W) | 0) + 0.5); if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) continue;
     const ang = Math.atan2(((A.lt / W) | 0) + 0.5 - (a.sy / Math.max(1, a.tiles)), A.lt % W + 0.5 - a.sx / Math.max(1, a.tiles)); unitSprite(u, x, y, Math.max(22, Math.min(48, s * 5)), ang, a.col.join(","), true); }
-  drawWalls(X, Y, s); drawShells(X, Y, s);
+  drawWalls(X, Y, s); drawShells(X, Y, s); drawDisasters(X, Y, s);
   drawZones(X, Y, s);
   drawCaps(X, Y, s);
   drawFx(X, Y, s);
@@ -4903,19 +5045,29 @@ function buildingsHTML(h){ const all = myBuildings(h);
         (max ? '<span class="bmax">Max</span>' : '<button class="small" data-bup="' + b.t + '"' + (why ? " disabled" : "") + ">" + (why && !/^Need/.test(why) ? esc(why.replace("Research ", "Needs ")) : "↑ " + fmt(upCost(k, L + 1))) + "</button>") + "</div>"; }).join(""); }
   return html + "</div>"; }
 // research as a branching tree: tiers by how deep each technology sits in its branch, lines from what it needs
+// ---- research icons: a hand-drawn pixel logo for every technology, outlined so it reads on any panel ----
+const TICO = {"banking":["....YYYY....","...YOOOOY...","..YO.YY.OY..","..YO.Y..OY..","..YO.YY.OY..","..YO..Y.OY..","..YO.YY.OY..","...YOOOOY...","....YYYY....","............","GGGGGGGGGGGG","DDDDDDDDDDDD"],"guilds":["...NNNNNN...","..N......N..","..N.YY.YY.N.","..NNNNNNNN..","...W.WW.W...","...W.WW.W...","...W.WW.W...","..NNNNNNNN..","............","..YY....YY..",".YOOY..YOOY.","..YY....YY.."],"industry":["..........D.","..........D.","..D...D...D.","..D...D...D.",".GGG.GGG.GDG","GGGGGGGGGGGG","GWGWGWGWGWGG","GGGGGGGGGGGG","GWGWGWGWGWGG","GGGGGGGGGGGG","DDDDDDDDDDDD","............"],"centralbank":[".....WW.....","...WWWWWW...",".WWWWWWWWWW.","............",".W.W.W.W.W..",".W.W.W.W.W..",".W.W.W.W.W..",".W.W.W.W.W..","WWWWWWWWWWWW","GGGGGGGGGGGG","....YYYY....","...YOOOOY..."],"markets":["...........E","..........EE",".........E..","....E...E...","...E.E.E....","..E...E.....",".E..........","E...........","GGGGGGGGGGGG","G.G.G.G.G.G.","............","............"],"corporations":[".....BB.....","....BLLB....","....BLLB....","...BBLLBB...","...BLBBLB...","...BLBBLB...","..BBLBBLBB..","..BLBBBBLB..","..BLBLLBLB..","..BLBLLBLB..","DDDDDDDDDDDD","............"],"agri":["..Y.Y.Y.Y...","..YYYYYYY...","...Y.Y.Y....","...YYYYY....","....YYY.....",".....N......",".....N......","NNNNNNNNNNNN","N.N.N.N.N.N.","EEEEEEEEEEEE","FFFFFFFFFFFF","............"],"sanit":[".....L......","....LL......","....LLL.....","...LLLL.....","...LLWLL....","..LLLWLLL...","..LLWLLLL...","..LLLLLLL...","...LLLLL....","....LLL.....","GGGGGGGGGGGG","............"],"medicine":["............","....RRRR....","....RRRR....","....RRRR....",".RRRRRRRRRR.",".RRRRRRRRRR.",".RRRRRRRRRR.",".RRRRRRRRRR.","....RRRR....","....RRRR....","....RRRR....","............"],"urban":[".......BB...",".......BB...","...GG..BB...","...GG.BBBB..","...GGGBLBB..","..GGGGBBBB..","..GWGGBLBBG.","..GGGGBBBBG.","..GWGGBLBBGG","GGGGGGBBBBGG","DDDDDDDDDDDD","............"],"greenrev":["............",".....E......","....EEE.....","...EEEEE.E..","..E.EEE.EEE.",".EEE.E.EEEEE","EEEEEEEEE.E.",".....E......",".....E......","NNNNNNNNNNNN","NNNNNNNNNNNN","............"],"schools":["......R.....","......RR....","......R.....",".....NNN....","....NNNNN...","...NNNNNNN..","..NNNNNNNNN.","..NWNNWNNWN.","..NWNNWNNWN.","..NNNNWNNNN.","..NNNNWNNNN.","GGGGGGGGGGGG"],"method":["....WWWW....","....GWWG....",".....WW.....",".....WW.....","....WWWW....","...WEEEEW...","..WEEEEEEW..","..WEEEEEEW..",".WEEEEEEEEW.",".WEEEEEEEEW.","..WWWWWWWW..","............"],"electric":["......YY....",".....YY.....","....YY......","...YYYYYY...","......YY....",".....YY.....","....YY......","...YY.......","..YY........","..Y.........","............","............"],"computing":["GGGGGGGGGGGG","GBBBBBBBBBBG","GBEBBEEBBBBG","GBBBBBBBBBBG","GBEEBBEBBBBG","GBBBBBBBBBBG","GGGGGGGGGGGG",".....GG.....","....GGGG....","DDDDDDDDDDDD","D.D.D.D.D.DD","DDDDDDDDDDDD"],"rocketry":[".....WW.....","....WRRW....","....WWWW....","....WBBW....","....WWWW....","....WWWW....","...WWWWWW...","..RWWWWWWR..","..R.OYYO.R..",".....OO.....","....Y..Y....","............"],"fission":["............","....PP......","...P..P.....","..P.YY.P..P.","..P.YY.P.P..","...P..P.P...","....PP.P....","......P..PP.","..PP..P.P..P",".P..P.P.P..P",".P..P..P.PP.","..PP........"],"fusion":["....Y..Y....",".Y..YYYY..Y.","..YYOOOOYY..","..YOOWWOOY..","YYOOWWWWOOYY","..YOOWWOOY..","..YYOOOOYY..",".Y..YYYY..Y.","....Y..Y....","............","............","............"],"drill":[".....D......","....D.D.....","....D.D.....","...D.D.D....","...DD.DD....","..D..D..D...","..DD.D.DD...",".D...D...D..",".DDDDDDDDD..","....DKD.....","....DKD.....","GGGGGGGGGGGG"],"rifles":["............","DDDDDDDDDD..","NNNNNNNDDDD.","NNNNN.......","NNNN........","NNN.........","............","............","............","............","............","............"],"mountain":["............",".....W......","....WGW.....","...WGGGW....","...GGGGG..W.","..GGDGGGGWGW",".GGDDGGGGGGG",".GDDDDGGGGGG","GGDDDDDGGGGG","GDDDDDDDGGGG","DDDDDDDDDDGG","............"],"desertwar":["...Y.....Y..","....Y.Y.Y...","..Y.YYYYY...","....YOOOY.Y.","..YYOOOOOYY.","....YOOOY...","...Y.YYY.Y..","............","..O....OO...",".OOO..OOOO..","OOOOOOOOOOOO","OOOOOOOOOOOO"],"arctic":[".....L......","..L..L..L...","...L.L.L....","....LLL.....","LLLLLWLLLLL.","....LLL.....","...L.L.L....","..L..L..L...",".....L......","............","WWWWWWWWWWWW","LLLLLLLLLLLL"],"engineers":["............",".GG.........","GGGG........",".GGG........","...GG.......","....GG......",".....GN.....","......NN....",".......NN...","........NN..",".........NN.","............"],"prospect":["............","....DDDD....","...D....D...","..D..LL..D..","..D.L....D..","..D......D..","...D....D...","....DDDDNN..","........NN..",".........NN.","..........N.","............"],"artillery":["............","............","..........D.",".........DD.","........DD..",".......DD...","..GGGGDD....",".GGGGGGG....",".NNG..GNN...","NWWN..NWWN..","NWWN..NWWN..",".NN....NN..."],"mech":["............","............",".....EEEDDDD","...EEEEE....","..EEEEEEEE..",".EEEEEEEEEE.","DDDDDDDDDDDD","DGDGDGDGDGDD","DDDDDDDDDDDD","............","............","............"],"aviation":[".....GG.....",".....GG.....","....GGGG....","GGGGGGGGGGGG",".GGGGGGGGGG.",".....GG.....",".....GG.....",".....GG.....","....GGGG....","...GGGGGG...","............","............"],"radar":["............","..GGGGGG....","..G....GG...","...G...G.G..","....G..G..G.",".....GGG...G","......G.....","......G.....",".....GGG....","....GGGGG...","GGGGGGGGGGGG","............"],"missiledef":["...BBBBBB...","..BLLLLLLB..",".BLLLLLLLLB.",".BLLLWWLLLB.",".BLLLWWLLLB.",".BLLWWWWLLB.","..BLLLLLLB..","..BLLLLLLB..","...BLLLLB...","....BLLB....",".....BB.....","............"],"diplomacy":["............","..SS....SS..",".SSSS..SSSS.","SSSSSSSSSSSS",".SSSSSSSSSS.","..SSSSSSSS..","...SSSSSS...","....SSSS....",".....SS.....","............","............","............"],"law":[".....YY.....","YYYYYYYYYYYY",".....YY.....","Y....YY....Y","YY...YY...YY","Y.Y..YY..Y.Y","YYYY.YY.YYYY",".....YY.....",".....YY.....","...YYYYYY...","..YYYYYYYY..","............"],"arts":["....NNNN....","..NNNNNNNN..",".NNRNNNNNNN.",".NNNNNBNNNN.","NNYNNNNN.NNN","NNNNNNNN..NN","NNNNENNN..NN",".NNNNNNN.NNN",".NNNNNNNNNN.","..NNNNNNNN..","............","............"],"espionage":["............","............","...WWWWWW...","..WW....WW..",".WW..DD..WW.","WW..DDDD..WW",".WW..DD..WW.","..WW....WW..","...WWWWWW...","............","............","............"],"media":["G..........G",".G........G.","..G......G..","GGGGGGGGGGGG","GBBBBBBBBBGG","GBLLBBBBBBGG","GBBBBBBBBBGG","GBBBBBBBBBGG","GBBBBBBBBBGG","GGGGGGGGGGGG","..GG....GG..","............"],"un":["....LLLL....","..LLWLLWLL..",".LWLLWWLLWL.",".LLWWWWWWLL.","LWLLWLLWLLWL","LWWWWWWWWWWL","LWLLWLLWLLWL",".LLWWWWWWLL.",".LWLLWWLLWL.","..LLWLLWLL..","....LLLL....","............"],"irrigation":["............","....L.......","...LL.......","...LLL......","..LLLLL.....","..LLLLL.....","...LLL..EEE.","........E.E.","NNNNNNNNNNNN","LLLLLLLLLLLL","NNNNNNNNNNNN","............"],"nuclearpower":["...G....G...","...GG..GG...","..GGGGGGGG..","..GGGGGGGG..","..GGGYYGGG..","..GGYKKYGG..","..GGGYYGGG..",".GGGGGGGGGG.",".GGGGGGGGGG.","GGGGGGGGGGGG","DDDDDDDDDDDD","............"],"biotech":["B.........R.",".B.......R..","..BWWWWWR...","...B...R....","....BWR.....",".....R......","....RWB.....","...R...B....","..RWWWWWB...",".R.......B..","R.........B.","............"],"cyber":["....GGGG....","...G....G...","...G....G...","..EEEEEEEE..","..EEEEEEEE..","..EEE..EEE..","..EEE..EEE..","..EEEEEEEE..","..EEEEEEEE..","............","............","............"],"satellites":["............","BBB......BBB","BLB......BLB","BBB.GGGG.BBB","BLBGGWWGGBLB","BBBGGWWGGBBB","BLB.GGGG.BLB","BBB..GG..BBB",".....GG.....","....G..G....","............","............"],"treaties":["...WWWWWWWW.","..WWWWWWWWWW","..WGGGGGGWW.","..WWWWWWWWW.","..WGGGGGWWW.","..WWWWWWWWW.","..WGGGGGGWW.","..WWWWWWWWW.","..WWWWRRWWW.","..WWWWRRWWW.",".WWWWWWWWWW.","............"]};
+const TPAL = { Y:"#ffd34e", O:"#e08a1e", W:"#eef2f6", G:"#9aa3ad", D:"#4a515c", B:"#2f6fd0", L:"#8fd0ff", R:"#e0483a", E:"#4fbf6a", F:"#2b7a3e", N:"#9a6236", P:"#b07ae8", K:"#1a1c22", S:"#e8b48a", C:"#4fd8d8" };
+const TICO_URL = {};
+function techIcon(id){ if (TICO_URL[id]) return TICO_URL[id]; const rows = TICO[id]; if (!rows) return ""; const c = document.createElement("canvas"); c.width = c.height = 14; const x = c.getContext("2d");
+  const on = (i, j) => j >= 0 && j < 12 && i >= 0 && i < 12 && rows[j][i] !== ".";
+  for (let j = -1; j <= 12; j++) for (let i = -1; i <= 12; i++){ if (on(i, j)) continue; if (on(i - 1, j) || on(i + 1, j) || on(i, j - 1) || on(i, j + 1)){ x.fillStyle = "#0b0f16"; x.fillRect(i + 1, j + 1, 1, 1); } }
+  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === ".") return; x.fillStyle = TPAL[ch] || "#fff"; x.fillRect(i + 1, j + 1, 1, 1); }));
+  return TICO_URL[id] = c.toDataURL(); }
+const tIco = (id, sz) => TICO[id] ? '<i class="tico" style="width:' + (sz || 28) + "px;height:" + (sz || 28) + 'px;background-image:url(' + techIcon(id) + ')"></i>' : "";
 function techPathHTML(h, br){ const list = TECH.filter(t => t.branch === br && allowedTech(t.id)), ids = new Set(list.map(t => t.id)), depth = {}, cur = h.res.cur;
   const dep = t => depth[t.id] != null ? depth[t.id] : (depth[t.id] = t.req.filter(r => ids.has(r)).reduce((m, r) => Math.max(m, dep(TK[r]) + 1), 0)); list.forEach(dep);
   list.sort((a, b) => depth[a.id] - depth[b.id]); let first = true;
   return '<div class="list tpath">' + list.map(t => { const done = has(h, t.id), on = cur === t.id, ok = canResearch(h, t.id), pr = h.res.prog[t.id] || 0, need = t.req.filter(r => !has(h, r));
     const st = done ? "Done" : on ? "Researching " + Math.floor(pr / t.cost * 100) + "%" : ok ? fmt(t.cost) + (pr ? " · " + Math.floor(pr / t.cost * 100) + "% saved" : "") : "Needs " + need.map(tName).join(" + ");
     const sel = !done && first && (ok || on) ? (first = false, " data-sel=\"1\"") : "";
-    return '<button class="tstep' + (done ? " done" : on ? " cur" : ok ? " av" : " lock") + '"' + (ok && !on ? ' data-t="' + t.id + '"' : ' data-tinfo="' + t.id + '"') + sel + '><i class="tdot"></i><span><b>' + esc(tName(t.id)) + "</b><small>" + esc(t.text) + '</small></span><em>' + esc(st) + "</em></button>"; }).join("") + "</div>"; }
+    return '<button class="tstep' + (done ? " done" : on ? " cur" : ok ? " av" : " lock") + '"' + (ok && !on ? ' data-t="' + t.id + '"' : ' data-tinfo="' + t.id + '"') + sel + '><i class="tdot"></i>' + tIco(t.id, 28) + '<span><b>' + esc(tName(t.id)) + "</b><small>" + esc(t.text) + '</small></span><em>' + esc(st) + "</em></button>"; }).join("") + "</div>"; }
 function techTreeHTML(h, br){ const list = TECH.filter(t => t.branch === br && allowedTech(t.id)), ids = new Set(list.map(t => t.id)), depth = {};
   const dep = t => depth[t.id] != null ? depth[t.id] : (depth[t.id] = t.req.filter(r => ids.has(r)).reduce((m, r) => Math.max(m, dep(TK[r]) + 1), 0));
   list.forEach(dep); const tiers = []; list.forEach(t => (tiers[depth[t.id]] = tiers[depth[t.id]] || []).push(t)); const cur = h.res.cur;
   return '<div class="ttree"><svg class="tlinks" aria-hidden="true"></svg>' + tiers.map(row => '<div class="trow">' + row.map(t => { const done = has(h, t.id), on = cur === t.id, ok = canResearch(h, t.id), pr = h.res.prog[t.id] || 0;
     const cross = t.req.filter(r => !ids.has(r)), st = done ? "Done" : on ? "Researching" : ok ? fmt(t.cost) + (pr ? " · " + Math.floor(pr / t.cost * 100) + "%" : "") : "Locked";
-    return '<button class="tnode' + (done ? " done" : on ? " cur" : ok ? " av" : " lock") + '" data-t="' + t.id + '" data-req="' + t.req.filter(r => ids.has(r)).join(",") + '"' + (done || !ok ? " disabled" : "") + "><strong>" + esc(tName(t.id)) + "</strong>" +
+    return '<button class="tnode' + (done ? " done" : on ? " cur" : ok ? " av" : " lock") + '" data-t="' + t.id + '" data-req="' + t.req.filter(r => ids.has(r)).join(",") + '"' + (done || !ok ? " disabled" : "") + ">" + tIco(t.id, 30) + "<strong>" + esc(tName(t.id)) + "</strong>" +
       (cross.length ? '<em>+ ' + cross.map(r => esc(tName(r))).join(" + ") + "</em>" : "") + "<small>" + esc(t.text) + '</small><span class="st">' + esc(st) + "</span></button>"; }).join("") + "</div>").join("") + "</div>"; }
 function treeLinks(tree){ const svg = tree.querySelector(".tlinks"), R = tree.getBoundingClientRect(); if (!svg || !R.width) return; svg.setAttribute("width", R.width); svg.setAttribute("height", R.height); let out = "";
   tree.querySelectorAll(".tnode").forEach(n => { const req = n.dataset.req; if (!req || !n.offsetParent) return; const b = n.getBoundingClientRect(), x1 = b.left + b.width / 2 - R.left, y1 = b.top - R.top;
@@ -4933,10 +5085,10 @@ function inspect(t){ if (!G || G.phase !== "play") return; const v = owner[t]; i
 // prompts can come from a person: a nation's leader or someone at home (a chief, a union boss, a general). They appear and speak.
 function offerPrompt(text, noLabel, yesLabel, onYes, onNo, who){ if (G.prompt != null) return; G.prompt = -2; const pr = $("prompt");
   const sp = who ? (who.alive !== undefined ? { p:who, name:leaderName(who), role:who.name } : who) : null;
-  pr.innerHTML = (sp ? '<div class="pwho">' + portraitTag(sp.p, 46) + "<div><b>" + esc(sp.name) + "</b><small>" + esc(sp.role) + "</small></div></div>" : "") + "<p>" + text + '</p><div class="row" style="justify-content:flex-end"><button id="prNo">' + esc(noLabel) + '</button><button id="prYes" class="good">' + esc(yesLabel) + "</button></div>";
+  pr.innerHTML = (sp ? '<div class="pwho">' + portraitTag(sp.p, 46) + "<div><b>" + esc(sp.name) + "</b><small>" + esc(sp.role) + (NET.role ? "" : " · game paused") + "</small></div></div>" : "") + "<p>" + text + '</p><div class="row" style="justify-content:flex-end">' + (noLabel ? '<button id="prNo">' + esc(noLabel) + "</button>" : '<span id="prNo" hidden></span>') + '<button id="prYes" class="good">' + esc(yesLabel) + "</button></div>";
   pr.classList.remove("hide"); SFX.play("ally"); haptic("light"); if (sp){ const said = (pr.querySelector("p").textContent.match(/“([^”]+)”/) || [0, pr.querySelector("p").textContent])[1]; setTimeout(() => SFX.voice(sp.p, said, sp.mood ?? 0), 250); }
   const done = () => { pr.classList.add("hide"); G.prompt = null; clearTimeout(UI.prT); };
-  $("prYes").onclick = () => { onYes(); haptic("medium"); done(); }; $("prNo").onclick = () => { if (onNo) onNo(); haptic("light"); done(); }; UI.prT = setTimeout(() => { if (onNo) onNo(); done(); }, 25000); }
+  $("prYes").onclick = () => { onYes(); haptic("medium"); done(); }; $("prNo").onclick = () => { if (onNo) onNo(); haptic("light"); done(); }; if (NET.role) UI.prT = setTimeout(() => { if (onNo) onNo(); done(); }, 25000); }   // solo games wait for you (the clock is paused)
 const capFirst = s => s.charAt(0).toUpperCase() + s.slice(1);
 // what another nation knows, compared with you
 function techSummary(h, d){ const theirs = [...d.tech].filter(k => !h.tech.has(k)), mine = [...h.tech].filter(k => !d.tech.has(k)), cur = d.res && d.res.cur;
@@ -5116,7 +5268,9 @@ function loadData(d, allRoutes){ const g = d.G;
 let acc = 0, last = performance.now(), frame = 0;
 function loop(now){ requestAnimationFrame(loop); const dt = Math.min(250, now - last); last = now; gfxWatch(dt);
   if (anim) anim();
-  if (G && G.phase === "play" && G.speed && NET.role !== "client" && !document.hidden && $("menu").classList.contains("hide")){ acc += dt / 100 * G.speed; let n = 0; while (acc >= 1 && n < 8){ tick(); acc -= 1; n++; } if (n === 8) acc = 0; }
+  // a decision on screen stops the clock (solo games), so nothing can kill you while you read it
+  const deciding = !NET.role && !$("prompt").classList.contains("hide");
+  if (G && G.phase === "play" && G.speed && NET.role !== "client" && !document.hidden && $("menu").classList.contains("hide") && !deciding){ acc += dt / 100 * G.speed; let n = 0; while (acc >= 1 && n < 8){ tick(); acc -= 1; n++; } if (n === 8) acc = 0; }
   if (G && G.tick % 10 === 0 && G._lt !== G.tick){ G._lt = G.tick; labels(); }
   draw(); if (++frame % 6 === 0 && G && G.phase === "play") UI.hud();
   if (G && G.phase === "play" && G.tick && G.tick % 600 === 0 && G._st !== G.tick){ G._st = G.tick; save(); } }
@@ -5203,15 +5357,18 @@ function pixIcon(rows, pal){ const c = document.createElement("canvas"); c.width
 document.querySelectorAll(".mico[data-ico]").forEach(el => { const k = el.dataset.ico, pal = k === "online" ? { ...MPAL, B:"#8a5536", D:"#e0483a" } : k === "campaign2" ? { ...MPAL, H:"#8a5a2a", F:"#efe0b8", D:"#5a4a3a", R:"#c0392b" } : k === "modes" ? { ...MPAL, G:"#4fbf6a", P:"#9a5ad8", R:"#e0483a", Y:"#ffd34e" } : MPAL; el.style.backgroundImage = "url(" + pixIcon(MICO[k], pal) + ")"; });
 
 // ---- RANDOM PLANET setup: preview the world before you land on it ----
-function makePlanet(reroll){ if (UI.planet && !reroll) return drawPlanet(); if (reroll || !UI.seed) UI.seed = (Math.random() * 2e9) | 0; UI.planet = null; $("planetName").textContent = "Forming a planet…"; $("planetInfo").textContent = ""; goLabel();
+const sizeOff = f => f >= 2 ? 6e9 : f >= 1.5 ? 3e9 : 0;
+function makePlanet(reroll){ if (UI.planet && !reroll) return drawPlanet(); if (reroll || !UI.seed) UI.seed = ((Math.random() * 2e9) | 0) + sizeOff(UI.psize || 1); UI.planet = null; $("planetName").textContent = "Forming a planet…"; $("planetInfo").textContent = ""; goLabel();
   setTimeout(() => { const P2 = genPlanet(UI.seed); UI.planet = P2; drawPlanet(); goLabel(); }, 30); }
-function drawPlanet(){ const M = UI.planet, c = $("planetPrev"), x = c.getContext("2d"), im = x.createImageData(500, 243), d = im.data, PAL = [[86,158,84],[126,114,98],[104,142,86],[206,180,118],[228,232,236]];
-  let land = 0, cont = 0; for (let j = 0; j < 243; j++) for (let i = 0; i < 500; i++){ const t = j * 2 * M.W + i * 2, o = (j * 500 + i) * 4; let col;
+function drawPlanet(){ const M = UI.planet, c = $("planetPrev"), x = c.getContext("2d"), im = x.createImageData(500, 243), d = im.data, st = M.W / 500, PAL = [[86,158,84],[126,114,98],[104,142,86],[206,180,118],[228,232,236]];
+  let land = 0, cont = 0; for (let j = 0; j < 243; j++) for (let i = 0; i < 500; i++){ const t = Math.min(M.H - 1, Math.round(j * st)) * M.W + Math.round(i * st), o = (j * 500 + i) * 4; let col;
     if (M.rle[t]){ col = M.river[t] ? [70,130,210] : PAL[M.terr[t]]; } else { const near = (M.rle[t + 4] || M.rle[t - 4] || M.rle[t + 4 * M.W] || M.rle[t - 4 * M.W]); col = near ? [32,72,128] : [16,38,82]; }
     d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255; }
   x.putImageData(im, 0, 0); for (let t = 0; t < M.rle.length; t++) if (M.rle[t]) land++; cont = M.countries.filter(c => !/Isle|isles/.test(c[0])).length;
-  $("planetName").textContent = "Planet " + M.name; $("planetInfo").textContent = cont + " continent" + (cont === 1 ? "" : "s") + ", " + (M.countries.length - cont) + " island groups, " + Math.round(land / M.rle.length * 100) + "% land"; }
+  $("planetName").textContent = "Planet " + M.name + (M.W > 1200 ? (M.W >= 2000 ? " · Huge" : " · Large") : ""); segSet("planetSize", String(planetSize(M.seed))); $("planetInfo").textContent = cont + " continent" + (cont === 1 ? "" : "s") + ", " + (M.countries.length - cont) + " island groups, " + Math.round(land / M.rle.length * 100) + "% land"; }
 $("planetNew").onclick = () => { haptic("light"); SFX.play("page"); makePlanet(true); };
+// bigger worlds: more continents, more islands, more room. Huge maps are heavy on older phones
+segPick("planetSize", v => { UI.psize = +v; const base = (UI.seed || 0) % 3e9; UI.seed = base + sizeOff(UI.psize); UI.planet = null; makePlanet(); toast(+v >= 2 ? "Huge: four times the land. Best on newer phones and laptops" : +v >= 1.5 ? "Large: more than twice the land" : "Standard size"); });
 
 // ---- YOUR LEADER: a character creator. The look follows you into every game and online ----
 const LOOKS = {
@@ -5303,7 +5460,7 @@ resize(); openStart(); requestAnimationFrame(loop);
 if (BOOT && BOOT.action === "start" && BOOT.ui){ Object.assign(UI, BOOT.ui); setTimeout(begin, 50); }
 else if (BOOT && BOOT.action === "continue") setTimeout(() => continueGame(BOOT.slot), 50);
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
-window.WE = { frontReport, borderTiles, fortifyBorder, stepEvents, sting, randomSpawn, slotMeta, get LAND(){ return LAND; }, toast, showEvent, askPlayer, note, closeSheet, popResult, saveData, loadData, UI, startClaim, claimTap, spawnHuman, RK, RLIST, resStep, satOf, resMul, adminCap, covert, opOdds, exposeOdds, OPS, stabTarget, envoy, TAX, owner, get N(){ return N; }, coast, comp, compSize, RES, buildCost, hostile, nuke, land, build, aiThink, declareWar, get cam(){ return cam; }, ARMS, startArm, airStrike, bombRun, get G(){ return G; }, get P(){ return P; }, tick, aiThink, attack, owner, get LAND(){ return LAND; }, MAPID, startWorld, startFresh, startCampaign, spawnHuman, showGame, me, save, load, lookAt, labels, cam, UI, build, upgrade, nuke, BT, TECH,
+window.WE = { disaster, plot, nat, stepNatives, stepPlots, frontReport, borderTiles, fortifyBorder, stepEvents, sting, randomSpawn, slotMeta, get LAND(){ return LAND; }, toast, showEvent, askPlayer, note, closeSheet, popResult, saveData, loadData, UI, startClaim, claimTap, spawnHuman, RK, RLIST, resStep, satOf, resMul, adminCap, covert, opOdds, exposeOdds, OPS, stabTarget, envoy, TAX, owner, get N(){ return N; }, coast, comp, compSize, RES, buildCost, hostile, nuke, land, build, aiThink, declareWar, get cam(){ return cam; }, ARMS, startArm, airStrike, bombRun, get G(){ return G; }, get P(){ return P; }, tick, aiThink, attack, owner, get LAND(){ return LAND; }, MAPID, startWorld, startFresh, startCampaign, spawnHuman, showGame, me, save, load, lookAt, labels, cam, UI, build, upgrade, nuke, BT, TECH,
   startResearch, makeRoute, routeCands, ensure, TERR, startProject, lend, embargo, airdrop, PROJECTS, CAMPAIGNS, curDay, fmtDay, tileAt, dependence, repTag, periodic, begin, setMode, HAB, RES, NUKE, fallout, rel, relAdd, allied, ally, jointCandidates, jointCandidatesFor, stepJointNuke, aiNuke, talk, TALK, leaderOf, upgradeMany, myBuildings, spriteAt, openBuildings, openResearch, openSheet, W, powerOf, get scars(){ return G.scars; }, signTreaty, rebuildDmz, stealable, strike, startClaim, coalitionThreat, upriseInfo, halt, reclaim, unrest, stepCoalition, BT, ORD, AK, get claim(){ return G.claim; }, incite, stealTech, makePeace }; 
 
 // ---- war room: posture, fronts, ordnance and defenses in one place ----
